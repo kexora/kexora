@@ -16,7 +16,7 @@ export const SchemaBuilderTool: React.FC = () => {
     'Organization' | 'ProfessionalService' | 'WebSite'
   >('Organization');
   const [companyName, setCompanyName] = useState('Kexora');
-  const [siteUrl, setSiteUrl] = useState('https://kexora.in');
+  const [siteUrl, setSiteUrl] = useState('https://kexora.in/');
   const [founderName, setFounderName] = useState('Rajan Singh');
   const [city, setCity] = useState('Siwan');
   const [state, setState] = useState('Bihar');
@@ -140,7 +140,7 @@ export const SchemaBuilderTool: React.FC = () => {
                 type="url"
                 value={siteUrl}
                 onChange={(e) => setSiteUrl(e.target.value)}
-                placeholder="https://www.yourdomain.com"
+                placeholder="https://yourdomain.com/"
                 className="w-full px-3.5 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white border border-zinc-300 rounded-xl text-xs text-zinc-950 focus:outline-none focus:border-zinc-950 transition-colors"
               />
             </div>

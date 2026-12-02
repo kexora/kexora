@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   CANONICAL_ORIGIN,
   SEO_ROUTES,
+  getCanonicalUrl,
   resolveRoute,
   getRouteSeo,
   getSuggestedRoutes,
@@ -16,11 +17,45 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
-// 1. Canonical configuration & route coverage
+// 1. Canonical configuration, origin hygiene & route coverage
 assert.equal(CANONICAL_ORIGIN, 'https://kexora.in');
 assert.equal(SEO_ROUTES.length, 11, 'Expected 11 canonical routes (7 core + 4 tools)');
 
-// 2. Valid routes & aliases resolve cleanly
+// Homepage canonical must be strictly https://kexora.in/
+const homeRoute = SEO_ROUTES.find((r) => r.path === '/');
+assert.ok(homeRoute, 'Expected root homepage route in SEO_ROUTES');
+assert.equal(getCanonicalUrl(homeRoute.path), 'https://kexora.in/');
+
+// Every other route canonical must start with https://kexora.in/ and MUST NOT end with /
+for (const route of SEO_ROUTES) {
+  const canonical = getCanonicalUrl(route.path);
+  assert.equal(canonical.startsWith('http://'), false, `Route ${route.path} must not use http://`);
+  assert.equal(
+    canonical.includes('www.kexora.in'),
+    false,
+    `Route ${route.path} must not use www.kexora.in`
+  );
+  if (route.path === '/') {
+    assert.equal(canonical, 'https://kexora.in/');
+  } else {
+    assert.ok(
+      canonical.startsWith('https://kexora.in/'),
+      `Expected ${route.path} canonical (${canonical}) to start with https://kexora.in/`
+    );
+    assert.equal(
+      canonical.endsWith('/'),
+      false,
+      `Expected non-root route ${route.path} canonical (${canonical}) to have NO trailing slash`
+    );
+    assert.equal(
+      route.path.endsWith('/'),
+      false,
+      `Expected SEO_ROUTES path ${route.path} to have NO trailing slash`
+    );
+  }
+}
+
+// 2. Valid routes, trailing-slash variants, .html variants & aliases resolve cleanly without 404
 const homeRes = resolveRoute('/');
 assert.equal(homeRes.status, 'ok');
 if (homeRes.status === 'ok') {
@@ -33,6 +68,25 @@ assert.equal(aliasRes.status, 'ok');
 if (aliasRes.status === 'ok') {
   assert.equal(aliasRes.tab, 'contact');
   assert.equal(aliasRes.canonicalPath, '/contact');
+}
+
+const trailingSlashCases: Array<{ input: string; expected: string }> = [
+  { input: '/contact/', expected: '/contact' },
+  { input: '/pricing/', expected: '/pricing' },
+  { input: '/services/', expected: '/services' },
+  { input: '/about-us/', expected: '/about-us' },
+  { input: '/news/', expected: '/news' },
+  { input: '/our-tools/', expected: '/our-tools' },
+  { input: '/our-tools/seo-audit/', expected: '/our-tools/seo-audit' },
+  { input: '/contact.html', expected: '/contact' },
+  { input: '/our-tools/seo-audit.html', expected: '/our-tools/seo-audit' },
+];
+for (const tc of trailingSlashCases) {
+  const res = resolveRoute(tc.input);
+  assert.equal(res.status, 'ok', `Expected ${tc.input} to resolve cleanly without 404`);
+  if (res.status === 'ok') {
+    assert.equal(res.canonicalPath, tc.expected, `Expected ${tc.input} -> ${tc.expected}`);
+  }
 }
 
 const toolRes = resolveRoute('/our-tools/seo-audit');
@@ -218,25 +272,54 @@ assertValidJobPostingSchema(
   'valid-job-fixture'
 );
 
-// Validate all JSON-LD blocks emitted in index.html
+// Validate all JSON-LD blocks & canonical tags emitted in index.html
 const indexHtmlPath = path.join(REPO_ROOT, 'index.html');
 const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
+assert.ok(
+  indexHtml.includes('<link rel="canonical" href="https://kexora.in/" />'),
+  'index.html must declare homepage canonical https://kexora.in/'
+);
+assert.equal(indexHtml.includes('http://kexora.in'), false, 'index.html must not contain http://kexora.in');
+assert.equal(indexHtml.includes('www.kexora.in'), false, 'index.html must not contain www.kexora.in');
 const indexJsonLd = extractJsonLdBlocks(indexHtml);
 assert.ok(indexJsonLd.length >= 1, 'Expected at least 1 JSON-LD block in index.html');
 for (const jobNode of collectJobPostingNodes(indexJsonLd)) {
   assertValidJobPostingSchema(jobNode, 'index.html');
 }
 
-// Validate all prerendered route HTML files in dist/ when build output exists
+// Validate Cloudflare flat HTML prerender output in dist/ when build output exists
 const distDir = path.join(REPO_ROOT, 'dist');
 if (fs.existsSync(distDir)) {
   for (const route of SEO_ROUTES) {
+    const expectedCanonical = getCanonicalUrl(route.path);
+    const cleanRelPath = route.path.replace(/^\/+|\/+$/g, '');
     const htmlFile =
       route.path === '/'
         ? path.join(distDir, 'index.html')
-        : path.join(distDir, route.path.replace(/^\//, ''), 'index.html');
-    assert.ok(fs.existsSync(htmlFile), `Missing prerendered HTML for route ${route.path}`);
+        : path.join(distDir, `${cleanRelPath}.html`);
+    assert.ok(fs.existsSync(htmlFile), `Missing flat prerendered HTML for route ${route.path}: ${htmlFile}`);
+
+    if (route.path !== '/') {
+      const legacyNestedIndex = path.join(distDir, cleanRelPath, 'index.html');
+      assert.equal(
+        fs.existsSync(legacyNestedIndex),
+        false,
+        `Unexpected nested directory index found at ${legacyNestedIndex} (Cloudflare requires flat HTML files)`
+      );
+    }
+
     const routeHtml = fs.readFileSync(htmlFile, 'utf-8');
+    assert.ok(
+      routeHtml.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
+      `Prerendered ${route.path} canonical mismatch; expected ${expectedCanonical}`
+    );
+    assert.ok(
+      routeHtml.includes(`<meta property="og:url" content="${expectedCanonical}" />`),
+      `Prerendered ${route.path} og:url mismatch; expected ${expectedCanonical}`
+    );
+    assert.equal(routeHtml.includes('http://kexora.in'), false, `Prerendered ${route.path} contains http://kexora.in`);
+    assert.equal(routeHtml.includes('www.kexora.in'), false, `Prerendered ${route.path} contains www.kexora.in`);
+
     const blocks = extractJsonLdBlocks(routeHtml);
     assert.ok(blocks.length >= 1, `Expected JSON-LD in prerendered ${route.path}`);
     for (const jobNode of collectJobPostingNodes(blocks)) {
@@ -245,7 +328,7 @@ if (fs.existsSync(distDir)) {
   }
 }
 
-// 8. Verify seoRegistry.ts and scripts/prerender-routes.mjs stay in sync
+// 8. Verify seoRegistry.ts and scripts/prerender-routes.mjs stay 100% in sync
 const prerenderScript = fs.readFileSync(
   path.join(REPO_ROOT, 'scripts', 'prerender-routes.mjs'),
   'utf-8'
@@ -261,7 +344,28 @@ for (const route of SEO_ROUTES) {
   );
 }
 
-// 9. Verify SchemaBuilderTool renders code snippets strictly as text preview (no live DOM JSON-LD injection)
+// 9. Verify public/sitemap.xml & public/robots.txt canonical hygiene
+const sitemapXml = fs.readFileSync(path.join(REPO_ROOT, 'public', 'sitemap.xml'), 'utf-8');
+const sitemapLocs = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+assert.equal(sitemapLocs.length, SEO_ROUTES.length, 'sitemap.xml <loc> count must match SEO_ROUTES');
+for (const route of SEO_ROUTES) {
+  const expectedLoc = getCanonicalUrl(route.path);
+  assert.ok(
+    sitemapLocs.includes(expectedLoc),
+    `sitemap.xml missing canonical <loc> ${expectedLoc}`
+  );
+}
+assert.equal(sitemapXml.includes('http://kexora.in'), false, 'sitemap.xml must not use http://');
+assert.equal(sitemapXml.includes('www.kexora.in'), false, 'sitemap.xml must not use www.kexora.in');
+
+const robotsTxt = fs.readFileSync(path.join(REPO_ROOT, 'public', 'robots.txt'), 'utf-8');
+assert.ok(robotsTxt.includes('Allow: /'), 'robots.txt must allow crawling of public routes');
+assert.ok(
+  robotsTxt.includes('Sitemap: https://kexora.in/sitemap.xml'),
+  'robots.txt must reference Sitemap: https://kexora.in/sitemap.xml'
+);
+
+// 10. Verify SchemaBuilderTool renders code snippets strictly as text preview (no live DOM JSON-LD injection)
 const schemaBuilderSource = fs.readFileSync(
   path.join(REPO_ROOT, 'src', 'public', 'tools', 'SchemaBuilderTool.tsx'),
   'utf-8'
@@ -280,5 +384,5 @@ assert.equal(
 );
 
 console.log(
-  'All Kexora SEO registry, JobPosting structured data, prerender sync & 404/403/500 tests passed!'
+  'All Kexora SEO registry, Cloudflare flat HTML canonical, sitemap/robots, JobPosting & 404/403/500 tests passed!'
 );

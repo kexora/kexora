@@ -243,8 +243,19 @@ export type RouteResolution =
 
 export function normalizePathname(pathname: string): string {
   const withoutQuery = pathname.split('?')[0].split('#')[0];
-  const trimmed = withoutQuery.trim().toLowerCase().replace(/\/+$/, '');
+  let trimmed = withoutQuery.trim().toLowerCase().replace(/\/+$/, '');
+  if (trimmed === '' || trimmed === '/index' || trimmed === '/index.html') {
+    return '/';
+  }
+  if (trimmed.endsWith('.html')) {
+    trimmed = trimmed.slice(0, -5);
+  }
   return trimmed === '' ? '/' : trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+}
+
+export function getCanonicalUrl(routePath: string): string {
+  const normalized = normalizePathname(routePath);
+  return normalized === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${normalized}`;
 }
 
 export function resolveRoute(pathname: string): RouteResolution {
@@ -376,7 +387,7 @@ export const SEVEN_DAY_INDEXING_PLAN: IndexingTask[] = [
     day: 'Day 1',
     title: 'Enforce HTTPS & Apex Domain (kexora.in)',
     detail:
-      'In GitHub Pages Settings → Pages, confirm custom domain is "kexora.in" with "Enforce HTTPS" enabled, and point www.kexora.in to 301-redirect to https://kexora.in so Google stops indexing http://kexora.in.',
+      'In Cloudflare DNS & Rules, enforce Always Use HTTPS on kexora.in and 301-redirect www and trailing-slash variants to clean apex HTTPS URLs on https://kexora.in.',
     copyValue: 'https://kexora.in/',
     copyLabel: 'Copy Canonical URL',
   },

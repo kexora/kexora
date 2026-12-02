@@ -13,11 +13,12 @@
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <script>
-      // Redirect only exact legacy aliases to their canonical HTTP 200 paths;
+      // Redirect legacy aliases and trailing-slash/.html variants of canonical routes to their clean HTTP 200 paths;
       // keep genuinely invalid URLs on this true HTTP 404 page to prevent Soft-404s.
       (function () {
         var aliases = {
           '/home': '/',
+          '/index': '/',
           '/service': '/services',
           '/our-services': '/services',
           '/pricing-plan': '/pricing',
@@ -32,9 +33,24 @@
           '/tools/cost-calculator': '/our-tools/cost-calculator',
           '/tools/schema-generator': '/our-tools/schema-generator'
         };
-        var p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
-        if (aliases[p]) {
-          window.location.replace(aliases[p] + window.location.search + window.location.hash);
+        var canonicalPaths = {
+          '/': true,
+          '/services': true,
+          '/pricing': true,
+          '/our-tools': true,
+          '/our-tools/whatsapp-reader': true,
+          '/our-tools/seo-audit': true,
+          '/our-tools/cost-calculator': true,
+          '/our-tools/schema-generator': true,
+          '/about-us': true,
+          '/news': true,
+          '/contact': true
+        };
+        var raw = window.location.pathname || '/';
+        var p = raw.toLowerCase().replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+        var target = aliases[p] || (canonicalPaths[p] && raw !== p ? p : null);
+        if (target) {
+          window.location.replace(target + window.location.search + window.location.hash);
         }
       })();
     </script>

@@ -345,7 +345,7 @@ async function startServer() {
       }
     });
   } else {
-    app.use(express.static('dist', { index: 'index.html' }));
+    app.use(express.static('dist', { index: 'index.html', redirect: false }));
     app.get('*', (req, res) => {
       const urlPath = req.path;
       if (urlPath.startsWith('/api/')) {
@@ -353,17 +353,21 @@ async function startServer() {
       }
       const resolution = resolveRoute(urlPath);
       if (resolution.status === 'ok') {
-        const routeHtmlPath =
+        if (urlPath !== resolution.canonicalPath) {
+          const queryIndex = req.originalUrl.indexOf('?');
+          const querySuffix = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : '';
+          return res.redirect(301, `${resolution.canonicalPath}${querySuffix}`);
+        }
+        const flatHtmlPath =
           resolution.canonicalPath === '/'
             ? path.resolve(process.cwd(), 'dist', 'index.html')
             : path.resolve(
                 process.cwd(),
                 'dist',
-                resolution.canonicalPath.replace(/^\//, ''),
-                'index.html'
+                `${resolution.canonicalPath.replace(/^\//, '')}.html`
               );
-        if (fs.existsSync(routeHtmlPath)) {
-          return res.status(200).sendFile(routeHtmlPath);
+        if (fs.existsSync(flatHtmlPath)) {
+          return res.status(200).sendFile(flatHtmlPath);
         }
         return res.status(200).sendFile('index.html', { root: 'dist' });
       }

@@ -138,9 +138,16 @@ function escapeHtmlAttr(str) {
     .replace(/>/g, '&gt;');
 }
 
+function getCanonicalUrl(routePath) {
+  const normalized = routePath.trim().replace(/\/+$/, '');
+  if (!normalized || normalized === '/') {
+    return `${CANONICAL_ORIGIN}/`;
+  }
+  return `${CANONICAL_ORIGIN}${normalized.startsWith('/') ? normalized : `/${normalized}`}`;
+}
+
 function buildRouteHtml(baseHtml, route) {
-  const canonicalUrl =
-    route.path === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${route.path}`;
+  const canonicalUrl = getCanonicalUrl(route.path);
   const escapedTitle = escapeHtmlAttr(route.title);
   const escapedDesc = escapeHtmlAttr(route.description);
 
@@ -153,10 +160,7 @@ function buildRouteHtml(baseHtml, route) {
             '@type': 'ListItem',
             position: idx + 1,
             name: crumb.name,
-            item:
-              crumb.path === '/'
-                ? `${CANONICAL_ORIGIN}/`
-                : `${CANONICAL_ORIGIN}${crumb.path}`,
+            item: getCanonicalUrl(crumb.path),
           })),
         })}</script>`
       : '';
@@ -208,17 +212,32 @@ if (!fs.existsSync(INDEX_HTML_PATH)) {
 const baseHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
 let generatedCount = 0;
 
+// Clean root index.html placeholder while keeping canonical https://kexora.in/
+const rootRoute = ROUTES.find((r) => r.path === '/');
+if (rootRoute) {
+  fs.writeFileSync(INDEX_HTML_PATH, buildRouteHtml(baseHtml, rootRoute), 'utf-8');
+}
+
+// Output flat HTML files (e.g. dist/contact.html, dist/our-tools/seo-audit.html)
+// so Cloudflare Workers / Static Assets serve clean non-trailing-slash URLs directly with HTTP 200.
 for (const route of ROUTES) {
   if (route.path === '/') continue;
+  const cleanRelPath = route.path.replace(/^\/+|\/+$/g, '');
   const routeHtml = buildRouteHtml(baseHtml, route);
-  const targetDir = path.join(DIST_DIR, route.path.replace(/^\//, ''));
-  fs.mkdirSync(targetDir, { recursive: true });
-  fs.writeFileSync(path.join(targetDir, 'index.html'), routeHtml, 'utf-8');
+  const targetFile = path.join(DIST_DIR, `${cleanRelPath}.html`);
+  fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+  fs.writeFileSync(targetFile, routeHtml, 'utf-8');
+
+  // Remove any legacy nested <route>/index.html that would cause trailing-slash redirects on Cloudflare
+  const legacyNestedIndex = path.join(DIST_DIR, cleanRelPath, 'index.html');
+  if (fs.existsSync(legacyNestedIndex)) {
+    fs.rmSync(legacyNestedIndex, { force: true });
+  }
   generatedCount++;
 }
 
 fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '', 'utf-8');
 
 console.log(
-  `[Kexora SEO Build] Generated ${generatedCount} static HTTP-200 route HTML files + .nojekyll in dist/ (11 total canonical routes including /).`
+  `[Kexora SEO Build] Generated ${generatedCount} flat Cloudflare-ready HTTP-200 HTML files + root index.html in dist/ (11 total canonical routes).`
 );

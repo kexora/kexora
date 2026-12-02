@@ -16,7 +16,7 @@ import { AboutUsPage } from './public/about';
 import { NewsPage } from './public/news';
 import { ContactPage } from './public/contact';
 import {
-  CANONICAL_ORIGIN,
+  getCanonicalUrl,
   getRouteSeo,
   resolveRoute,
   type ErrorCode,
@@ -110,10 +110,7 @@ function upsertDynamicBreadcrumbSchema(
       '@type': 'ListItem',
       position: idx + 1,
       name: crumb.name,
-      item:
-        crumb.path === '/'
-          ? `${CANONICAL_ORIGIN}/`
-          : `${CANONICAL_ORIGIN}${crumb.path}`,
+      item: getCanonicalUrl(crumb.path),
     })),
   });
 }
@@ -361,8 +358,19 @@ export default function App() {
     }
 
     const seo = getRouteSeo(activeTab, activeToolSlug);
-    const canonicalUrl =
-      seo.path === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${seo.path}`;
+    const canonicalUrl = getCanonicalUrl(seo.path);
+
+    // Cleanly normalize trailing-slash, .html, uppercase, or legacy alias paths (e.g. /contact/ -> /contact)
+    if (
+      typeof window !== 'undefined' &&
+      window.location.pathname !== seo.path
+    ) {
+      window.history.replaceState(
+        { tab: activeTab, toolSlug: activeToolSlug },
+        '',
+        `${seo.path}${window.location.search}${window.location.hash}`
+      );
+    }
 
     const dynamicBaseTitle =
       activeTab === 'contact' && contactIntentService

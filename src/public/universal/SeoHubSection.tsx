@@ -208,7 +208,7 @@ export const SeoHubSection: React.FC = () => {
                     Google Search Console &amp; Site Name Launch Progress
                   </div>
                   <div className="text-xs text-zinc-600">
-                    Follow each day&rsquo;s action after deploying so Google replaces <span className="font-mono text-zinc-900">http://kexora.in</span> with <span className="font-semibold text-zinc-950">Kexora</span> and indexes all 11 HTTPS routes within 7 days.
+                    Follow each day&rsquo;s action after deploying so Google displays <span className="font-semibold text-zinc-950">Kexora</span> for <span className="font-mono text-zinc-900">https://kexora.in/</span> and indexes all 11 clean HTTPS routes within 7 days.
                   </div>
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
