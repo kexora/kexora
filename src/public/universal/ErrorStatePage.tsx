@@ -27,6 +27,7 @@ interface ErrorStatePageProps {
   errorReferenceId?: string;
   onNavigatePage?: (tab: ActiveTab) => void;
   onNavigateTool?: (slug: string) => void;
+  onNavigatePath?: (path: string) => void;
   onRetry?: () => void;
 }
 
@@ -86,6 +87,7 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
   errorReferenceId,
   onNavigatePage,
   onNavigateTool,
+  onNavigatePath,
   onRetry,
 }) => {
   const [showTechDetails, setShowTechDetails] = useState(false);
@@ -93,7 +95,9 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
 
   const suggestedRoutes =
     kind === 404 && requestedPath ? getSuggestedRoutes(requestedPath, 3) : [];
-  const coreRoutes = SEO_ROUTES.filter((r) => !r.toolSlug);
+  const coreRoutes = SEO_ROUTES.filter(
+    (r) => !r.toolSlug && r.newsSection !== 'soniclet'
+  );
   const toolRoutes = SEO_ROUTES.filter((r) => Boolean(r.toolSlug));
 
   const goHome = () => {
@@ -112,7 +116,11 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
     }
   };
 
-  const goRoute = (tab: ActiveTab, toolSlug?: string) => {
+  const goRoute = (tab: ActiveTab, toolSlug?: string, directPath?: string) => {
+    if (directPath && onNavigatePath) {
+      onNavigatePath(directPath);
+      return;
+    }
     if (toolSlug && onNavigateTool) {
       onNavigateTool(toolSlug);
       return;
@@ -122,7 +130,7 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
       return;
     }
     if (typeof window !== 'undefined') {
-      window.location.href = toolSlug ? `/our-tools/${toolSlug}` : '/';
+      window.location.href = directPath || (toolSlug ? `/our-tools/${toolSlug}` : '/');
     }
   };
 
@@ -153,8 +161,8 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
       className="min-h-[82vh] bg-white text-zinc-950 pt-28 pb-20 sm:pt-32 sm:pb-24 border-b border-zinc-200"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* Primary Error Statement Surface */}
-        <div className="rounded-3xl bg-zinc-50 border border-zinc-200 p-6 sm:p-10 lg:p-12 space-y-8">
+        {/* Primary Error Statement — Box-Free Hairline Layout */}
+        <div className="pb-10 border-b border-zinc-200 space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-zinc-200">
             <div className="flex items-center gap-3 text-xs font-semibold text-zinc-600">
               {renderIcon()}
@@ -186,11 +194,11 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
               </p>
 
               {requestedPath && kind === 404 && (
-                <div className="pt-2">
-                  <div className="text-xs font-medium text-zinc-500 mb-1.5">
+                <div className="pt-2 border-l-2 border-zinc-950 pl-4">
+                  <div className="text-xs font-medium text-zinc-500 mb-1">
                     Requested address
                   </div>
-                  <div className="px-4 py-3 rounded-xl bg-white border border-zinc-200 font-mono text-xs sm:text-sm text-zinc-950 break-all">
+                  <div className="font-mono text-xs sm:text-sm text-zinc-950 break-all">
                     https://kexora.in{requestedPath.startsWith('/') ? requestedPath : `/${requestedPath}`}
                   </div>
                 </div>
@@ -298,39 +306,42 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
             <div className="text-xs font-semibold text-zinc-500">
               Closest matching pages on Kexora
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="divide-y divide-zinc-200 border-y border-zinc-200">
               {suggestedRoutes.map((route) => (
                 <button
                   key={route.path}
                   type="button"
-                  onClick={() => goRoute(route.tab, route.toolSlug)}
-                  className="group text-left p-5 rounded-2xl bg-white border border-zinc-200 hover:border-zinc-950 transition-colors space-y-2 cursor-pointer"
+                  onClick={() => goRoute(route.tab, route.toolSlug, route.path)}
+                  className="group w-full text-left py-4 px-2 hover:bg-black/[0.025] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-zinc-950 font-[Outfit]">
-                      {route.label}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all shrink-0" />
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-sm font-bold text-zinc-950 font-[Outfit]">
+                      {route.label}{' '}
+                      <span className="text-xs font-mono font-normal text-zinc-500 ml-1">
+                        {route.path}
+                      </span>
+                    </div>
+                    <p className="text-xs text-zinc-600 line-clamp-1">
+                      {route.description}
+                    </p>
                   </div>
-                  <div className="text-xs font-mono text-zinc-500 truncate">
-                    {route.path}
-                  </div>
-                  <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
-                    {route.description}
-                  </p>
+                  <span className="px-3.5 py-1.5 rounded-full bg-zinc-100 group-hover:bg-zinc-950 group-hover:text-white text-xs font-bold inline-flex items-center gap-1 shrink-0 self-start sm:self-center transition-colors">
+                    <span>Open</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </button>
               ))}
             </div>
           </div>
         )}
 
-        {/* Complete Verified Site Directory for Zero Dead-Ends */}
-        <div className="pt-4 border-t border-zinc-200 grid grid-cols-1 md:grid-cols-12 gap-8">
+        {/* Complete Verified Site Directory — Pill Links */}
+        <div className="pt-2 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-7 space-y-3">
             <div className="text-xs font-semibold text-zinc-500">
               Primary Pages
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {coreRoutes.map((route) => (
                 <a
                   key={route.path}
@@ -339,10 +350,10 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
                     e.preventDefault();
                     goRoute(route.tab);
                   }}
-                  className="px-4 py-3 rounded-xl bg-white border border-zinc-200 hover:border-zinc-950 text-xs sm:text-sm font-semibold text-zinc-950 transition-colors flex items-center justify-between gap-2"
+                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-xs sm:text-sm font-semibold text-zinc-950 hover:text-white transition-colors inline-flex items-center gap-1.5"
                 >
-                  <span className="truncate">{route.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                  <span>{route.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               ))}
             </div>
@@ -352,7 +363,7 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
             <div className="text-xs font-semibold text-zinc-500">
               Free Browser Tools
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {toolRoutes.map((route) => (
                 <a
                   key={route.path}
@@ -361,10 +372,10 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
                     e.preventDefault();
                     goRoute(route.tab, route.toolSlug);
                   }}
-                  className="px-4 py-3 rounded-xl bg-white border border-zinc-200 hover:border-zinc-950 text-xs font-semibold text-zinc-950 transition-colors flex items-center justify-between gap-2"
+                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-xs font-semibold text-zinc-950 hover:text-white transition-colors inline-flex items-center gap-1.5"
                 >
-                  <span className="truncate">{route.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                  <span>{route.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               ))}
             </div>

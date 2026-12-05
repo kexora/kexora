@@ -13,13 +13,16 @@ import { ServicesPage } from './public/services';
 import { PricingPage } from './public/pricing';
 import { OurToolsPage, ToolDetailPage } from './public/tools';
 import { AboutUsPage } from './public/about';
-import { NewsPage } from './public/news';
+import { NewsPage, SonicletNewsPage } from './public/news';
 import { ContactPage } from './public/contact';
 import {
+  ERROR_TAB_TITLES,
   getCanonicalUrl,
   getRouteSeo,
+  getRouteStructuredData,
   resolveRoute,
   type ErrorCode,
+  type NewsSectionKind,
 } from './data/seoRegistry';
 
 export const TAB_TO_PATH: Record<ActiveTab, string> = {
@@ -35,6 +38,7 @@ export const TAB_TO_PATH: Record<ActiveTab, string> = {
 export function getTabAndSlugFromPathname(pathname: string): {
   tab: ActiveTab;
   toolSlug: string | null;
+  newsSection: NewsSectionKind | null;
   errorCode: ErrorCode | null;
   requestedPath: string;
 } {
@@ -43,6 +47,7 @@ export function getTabAndSlugFromPathname(pathname: string): {
     return {
       tab: resolution.tab,
       toolSlug: resolution.toolSlug,
+      newsSection: resolution.newsSection || null,
       errorCode: null,
       requestedPath: resolution.canonicalPath,
     };
@@ -50,6 +55,7 @@ export function getTabAndSlugFromPathname(pathname: string): {
   return {
     tab: 'home',
     toolSlug: null,
+    newsSection: null,
     errorCode: resolution.errorCode,
     requestedPath: resolution.requestedPath,
   };
@@ -88,12 +94,14 @@ function upsertCanonicalLink(href: string | null) {
   el.href = href;
 }
 
-function upsertDynamicBreadcrumbSchema(
-  breadcrumbs: { name: string; path: string }[] | null
-) {
-  const scriptId = 'kexora-dynamic-breadcrumb-ld';
+function upsertDynamicRouteSchema(schemaPayload: Record<string, unknown> | null) {
+  const scriptId = 'kexora-dynamic-route-ld';
+  const legacyId = 'kexora-dynamic-breadcrumb-ld';
+  const legacyEl = document.getElementById(legacyId);
+  if (legacyEl) legacyEl.remove();
+
   let el = document.getElementById(scriptId) as HTMLScriptElement | null;
-  if (!breadcrumbs || breadcrumbs.length <= 1) {
+  if (!schemaPayload) {
     if (el) el.remove();
     return;
   }
@@ -103,27 +111,27 @@ function upsertDynamicBreadcrumbSchema(
     el.type = 'application/ld+json';
     document.head.appendChild(el);
   }
-  el.textContent = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: breadcrumbs.map((crumb, idx) => ({
-      '@type': 'ListItem',
-      position: idx + 1,
-      name: crumb.name,
-      item: getCanonicalUrl(crumb.path),
-    })),
-  });
+  el.textContent = JSON.stringify(schemaPayload);
 }
 
 export default function App() {
   const initialRoute =
     typeof window !== 'undefined'
       ? getTabAndSlugFromPathname(window.location.pathname)
-      : { tab: 'home' as ActiveTab, toolSlug: null, errorCode: null, requestedPath: '/' };
+      : {
+          tab: 'home' as ActiveTab,
+          toolSlug: null,
+          newsSection: null as NewsSectionKind | null,
+          errorCode: null,
+          requestedPath: '/',
+        };
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
   const [activeToolSlug, setActiveToolSlug] = useState<string | null>(
     initialRoute.toolSlug
+  );
+  const [activeNewsSection, setActiveNewsSection] = useState<NewsSectionKind | null>(
+    initialRoute.newsSection
   );
   const [routeErrorCode, setRouteErrorCode] = useState<ErrorCode | null>(
     initialRoute.errorCode
@@ -150,6 +158,7 @@ export default function App() {
       const next = getTabAndSlugFromPathname(window.location.pathname);
       setActiveTab(next.tab);
       setActiveToolSlug(next.toolSlug);
+      setActiveNewsSection(next.newsSection);
       setRouteErrorCode(next.errorCode);
       setRequestedPath(next.requestedPath);
     };
@@ -332,41 +341,40 @@ export default function App() {
     };
   }, []);
 
-  // Dynamic Head Manager: Sync clean browser tab title, SEO meta tags, canonical URL, OpenGraph, robots, and BreadcrumbList JSON-LD
+  // Dynamic Head Manager: Sync clean browser tab title, SEO meta tags, canonical URL, OpenGraph, robots, and route JSON-LD
   useEffect(() => {
     if (isOffline) {
-      setBaseTabTitle('Offline · Kexora');
+      setBaseTabTitle('Offline | Kexora');
       upsertMetaTag('meta[name="robots"]', 'name', 'robots', 'noindex, follow');
       upsertCanonicalLink(null);
-      upsertDynamicBreadcrumbSchema(null);
+      upsertDynamicRouteSchema(null);
       return;
     }
 
     if (routeErrorCode) {
-      const errorTitles: Record<ErrorCode, string> = {
-        404: '404 Not Found · Kexora',
-        403: '403 Restricted · Kexora',
-        500: '500 Error · Kexora',
-      };
-      setBaseTabTitle(errorTitles[routeErrorCode]);
+      setBaseTabTitle(ERROR_TAB_TITLES[routeErrorCode]);
       upsertMetaTag('meta[name="robots"]', 'name', 'robots', 'noindex, follow');
       upsertMetaTag('meta[name="googlebot"]', 'name', 'googlebot', 'noindex, follow');
       upsertCanonicalLink(null);
-      upsertDynamicBreadcrumbSchema(null);
+      upsertDynamicRouteSchema(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    const seo = getRouteSeo(activeTab, activeToolSlug);
+    const seo = getRouteSeo(activeTab, activeToolSlug, activeNewsSection);
     const canonicalUrl = getCanonicalUrl(seo.path);
 
-    // Cleanly normalize trailing-slash, .html, uppercase, or legacy alias paths (e.g. /contact/ -> /contact)
+    // Cleanly normalize trailing-slash, .html, uppercase, or legacy alias paths (e.g. /news/soniclet/ -> /news/soniclet)
     if (
       typeof window !== 'undefined' &&
       window.location.pathname !== seo.path
     ) {
       window.history.replaceState(
-        { tab: activeTab, toolSlug: activeToolSlug },
+        {
+          tab: activeTab,
+          toolSlug: activeToolSlug,
+          newsSection: activeNewsSection,
+        },
         '',
         `${seo.path}${window.location.search}${window.location.hash}`
       );
@@ -408,42 +416,53 @@ export default function App() {
       seo.description
     );
     upsertCanonicalLink(canonicalUrl);
-    upsertDynamicBreadcrumbSchema(seo.breadcrumbs);
+    upsertDynamicRouteSchema(getRouteStructuredData(seo.path));
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeTab, activeToolSlug, routeErrorCode, isOffline, contactIntentService]);
+  }, [
+    activeTab,
+    activeToolSlug,
+    activeNewsSection,
+    routeErrorCode,
+    isOffline,
+    contactIntentService,
+  ]);
+
+  const navigateToPath = (path: string) => {
+    const next = getTabAndSlugFromPathname(path);
+    const targetUrl = next.errorCode ? path : next.requestedPath;
+    if (
+      typeof window !== 'undefined' &&
+      window.location.pathname !== targetUrl
+    ) {
+      window.history.pushState(
+        {
+          tab: next.tab,
+          toolSlug: next.toolSlug,
+          newsSection: next.newsSection,
+        },
+        '',
+        targetUrl
+      );
+    }
+    if (next.tab !== 'contact') {
+      setContactIntentService(null);
+    }
+    setActiveTab(next.tab);
+    setActiveToolSlug(next.toolSlug);
+    setActiveNewsSection(next.newsSection);
+    setRouteErrorCode(next.errorCode);
+    setRequestedPath(next.requestedPath);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleNavChange = (tab: ActiveTab) => {
     const targetPath = TAB_TO_PATH[tab] || '/';
-    if (
-      typeof window !== 'undefined' &&
-      window.location.pathname !== targetPath
-    ) {
-      window.history.pushState({ tab, toolSlug: null }, '', targetPath);
-    }
-    if (tab !== 'contact') {
-      setContactIntentService(null);
-    }
-    setActiveTab(tab);
-    setActiveToolSlug(null);
-    setRouteErrorCode(null);
-    setRequestedPath(targetPath);
+    navigateToPath(targetPath);
   };
 
   const navigateToTool = (slug: string) => {
-    const targetPath = `/our-tools/${slug}`;
-    if (
-      typeof window !== 'undefined' &&
-      window.location.pathname !== targetPath
-    ) {
-      window.history.pushState({ tab: 'tools', toolSlug: slug }, '', targetPath);
-    }
-    setContactIntentService(null);
-    setActiveTab('tools');
-    setActiveToolSlug(slug);
-    setRouteErrorCode(null);
-    setRequestedPath(targetPath);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateToPath(`/our-tools/${slug}`);
   };
 
   const openContactModal = (serviceName?: string, details?: string) => {
@@ -456,10 +475,15 @@ export default function App() {
       typeof window !== 'undefined' &&
       window.location.pathname !== targetPath
     ) {
-      window.history.pushState({ tab: 'contact', toolSlug: null }, '', targetPath);
+      window.history.pushState(
+        { tab: 'contact', toolSlug: null, newsSection: null },
+        '',
+        targetPath
+      );
     }
     setActiveTab('contact');
     setActiveToolSlug(null);
+    setActiveNewsSection(null);
     setRouteErrorCode(null);
     setRequestedPath(targetPath);
   };
@@ -467,6 +491,12 @@ export default function App() {
   const openToolsWithTab = (tabName: ToolTab) => {
     navigateToTool(tabName);
   };
+
+  const isLightTopPage = Boolean(
+    routeErrorCode ||
+      isOffline ||
+      (activeTab === 'news' && activeNewsSection === 'soniclet')
+  );
 
   return (
     <div className="min-h-screen bg-white text-zinc-950 flex flex-col font-[Plus_Jakarta_Sans] selection:bg-zinc-950 selection:text-white">
@@ -477,7 +507,7 @@ export default function App() {
         openContactModal={openContactModal}
         currency={currency}
         onCurrencyChange={setCurrency}
-        isLightTopPage={Boolean(routeErrorCode || isOffline)}
+        isLightTopPage={isLightTopPage}
       />
 
       {/* Active Public Page View or Error Suite */}
@@ -487,6 +517,7 @@ export default function App() {
             kind="offline"
             onNavigatePage={handleNavChange}
             onNavigateTool={navigateToTool}
+            onNavigatePath={navigateToPath}
             onRetry={() => {
               if (typeof navigator !== 'undefined' && navigator.onLine) {
                 setIsOffline(false);
@@ -501,6 +532,7 @@ export default function App() {
             requestedPath={requestedPath}
             onNavigatePage={handleNavChange}
             onNavigateTool={navigateToTool}
+            onNavigatePath={navigateToPath}
           />
         ) : (
           <>
@@ -508,6 +540,7 @@ export default function App() {
               <HomePage
                 openContactModal={openContactModal}
                 onNavigatePage={handleNavChange}
+                onNavigatePath={navigateToPath}
                 openToolsWithTab={openToolsWithTab}
               />
             )}
@@ -553,12 +586,16 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'news' && (
-              <NewsPage
-                openContactModal={openContactModal}
-                onNavigatePage={handleNavChange}
-              />
-            )}
+            {activeTab === 'news' &&
+              (activeNewsSection === 'soniclet' ? (
+                <SonicletNewsPage onNavigatePath={navigateToPath} />
+              ) : (
+                <NewsPage
+                  openContactModal={openContactModal}
+                  onNavigatePage={handleNavChange}
+                  onNavigatePath={navigateToPath}
+                />
+              ))}
 
             {activeTab === 'contact' && (
               <ContactPage

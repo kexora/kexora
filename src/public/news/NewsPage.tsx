@@ -1,235 +1,141 @@
-import React, { useState } from 'react';
-import { ActiveTab, NewsArticle } from '../../types';
-import { PageBanner, BlurKex, useContextualTabTitle } from '../universal';
-import { NEWS_ARTICLES } from '../../data/agencyData';
-import { ArrowUpRight, X, Check } from 'lucide-react';
+import React from 'react';
+import { ActiveTab } from '../../types';
+import { BlurKex } from '../universal';
+import { PUBLISHED_NEWS_POSTS } from '../../data/sonicletNewsData';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 interface NewsPageProps {
   openContactModal: (serviceName?: string, details?: string) => void;
   onNavigatePage: (page: ActiveTab) => void;
+  onNavigatePath: (path: string) => void;
 }
 
-export const NewsPage: React.FC<NewsPageProps> = ({
-  openContactModal,
-  onNavigatePage,
-}) => {
-  const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-
-  useContextualTabTitle(
-    selectedArticle
-      ? selectedArticle.title
-      : categoryFilter !== 'all'
-        ? `${categoryFilter} News`
-        : null,
-    selectedArticle ? 30 : 10
-  );
-
-  const filteredArticles =
-    categoryFilter === 'all'
-      ? NEWS_ARTICLES
-      : NEWS_ARTICLES.filter((a) =>
-          a.category.toLowerCase().includes(categoryFilter.toLowerCase())
-        );
+export const NewsPage: React.FC<NewsPageProps> = ({ onNavigatePath }) => {
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    targetPath: string
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onNavigatePath(targetPath);
+  };
 
   return (
-    <div className="bg-white text-zinc-950">
-      <PageBanner
-        kicker="Kexora News & Digital Insights · Engineering Journal"
-        title="Latest Updates, Tech Research &"
-        highlightText="SEO Case Reports"
-        description="Read Kexora’s latest engineering articles covering custom-coded web architectures, mobile app & game development, AI-SEO & Google sitelinks, and our flagship products like Digi Sagun and WhatsApp Reader."
-        primaryCtaLabel="Discuss an Article With Our Team"
-        onPrimaryCta={() => openContactModal('Enquiry from Kexora News Page')}
-        onBackHome={onNavigatePage}
-      />
-
-      <section className="py-20 bg-white text-zinc-950 border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Category Filter Bar */}
+    <div className="bg-white text-zinc-950 min-h-screen">
+      {/* 1. Open Editorial Newsroom Header */}
+      <section
+        data-dark-surface="true"
+        className="relative pt-28 pb-12 sm:pt-32 sm:pb-16 bg-[#0A0B0D] text-[#F5F7FA] border-b border-white/10"
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <BlurKex
+            trigger="mount"
             direction="up"
+            delay={0.05}
             blurPx={14}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-12"
+            className="space-y-3"
           >
-            <div className="text-sm font-bold text-zinc-950">
-              Showing {filteredArticles.length} Published Engineering Reports
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9CA3AF]">
+              Kexora Newsroom · Official Releases
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-zinc-100 rounded-xl border border-zinc-200">
-              {[
-                { id: 'all', label: 'All Articles' },
-                { id: 'Web Engineering', label: 'Web Engineering' },
-                { id: 'Kexora Lab', label: 'Kexora Lab & Products' },
-                { id: 'AI-SEO', label: 'AI-SEO & Search' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setCategoryFilter(tab.id)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                    categoryFilter === tab.id
-                      ? 'bg-zinc-950 text-white font-bold'
-                      : 'text-zinc-600 hover:text-zinc-950'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </BlurKex>
-
-          {/* Articles Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {filteredArticles.map((article, idx) => (
-              <BlurKex
-                key={article.id}
-                as="article"
-                direction="up"
-                staggerIndex={idx}
-                blurPx={14}
-                className="p-7 rounded-2xl bg-zinc-50 border border-zinc-200 hover:border-zinc-950 transition-colors flex flex-col justify-between space-y-6"
-              >
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-                    <span className="text-zinc-950 font-bold">
-                      {article.category}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{article.date}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{article.readTime}</span>
-                  </div>
-
-                  <h2 className="text-xl font-bold text-zinc-950 font-[Outfit] leading-snug">
-                    {article.title}
-                  </h2>
-
-                  <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                    {article.excerpt}
-                  </p>
-
-                  <p className="text-xs text-zinc-500 leading-relaxed">
-                    {article.content[0]}
-                  </p>
-                </div>
-
-                <div className="pt-5 border-t border-zinc-200 flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-zinc-600 tabular-nums">
-                    {article.highlightMetric}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedArticle(article)}
-                    className="text-xs font-bold text-zinc-950 hover:text-zinc-600 flex items-center gap-1 whitespace-nowrap shrink-0"
-                  >
-                    <span>Read Full Report</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </BlurKex>
-            ))}
-          </div>
-
-          {/* Featured Deep-Dive Summary Box */}
-          <BlurKex
-            direction="up"
-            blurPx={16}
-            className="mt-14 p-8 rounded-2xl bg-zinc-950 text-white grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-          >
-            <div className="lg:col-span-8 space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                Kexora Technical Advisory · Free Website Architecture Review
-              </div>
-              <h3 className="text-2xl font-extrabold text-white font-[Outfit]">
-                Want our engineering team to benchmark your current site?
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                Whether your site runs on WordPress, a template builder, or a legacy framework, we will prepare a custom Core Web Vitals &amp; AI-SEO roadmap showing how to reach 99+ PageSpeed.
-              </p>
-              <div className="flex flex-wrap gap-4 pt-2 text-xs text-zinc-200">
-                <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-white" />
-                  LCP & Bundle Bloat Diagnosis
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-white" />
-                  Schema.org Sitelink Audit
-                </span>
-              </div>
-            </div>
-            <div className="lg:col-span-4 flex lg:justify-end">
-              <button
-                type="button"
-                onClick={() => openContactModal('Custom Architecture & SEO Benchmark')}
-                className="px-6 py-3.5 text-xs font-bold text-zinc-950 bg-white hover:bg-zinc-200 rounded-xl transition-colors whitespace-nowrap shrink-0"
-              >
-                Request Free Technical Review
-              </button>
-            </div>
+            <h1
+              className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F7FA] font-[Outfit] leading-[1.08]"
+              style={{ textWrap: 'balance' }}
+            >
+              News &amp; Product Releases
+            </h1>
+            <p className="text-sm sm:text-base text-[#9CA3AF] leading-relaxed max-w-2xl">
+              Published product launches and official announcements directly from Team Kexora.
+            </p>
           </BlurKex>
         </div>
       </section>
 
-      {/* Article Reader Dialog */}
-      {selectedArticle && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="news-modal-title"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
-        >
-          <div className="relative w-full max-w-2xl bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl text-zinc-950">
-            <button
-              type="button"
-              aria-label="Close article"
-              onClick={() => setSelectedArticle(null)}
-              className="absolute top-4 right-4 p-2 text-zinc-500 hover:text-zinc-950 rounded-lg hover:bg-zinc-100"
-            >
-              <X className="w-5 h-5" />
-            </button>
+      {/* 2. Box-Free Single-Column Editorial Blog List */}
+      <section className="py-12 sm:py-16 lg:py-20 bg-white text-zinc-950">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="pb-4 border-b border-zinc-200 flex items-center justify-between gap-4">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">
+              Published Posts
+            </span>
+            <span className="text-xs font-medium text-zinc-500 tabular-nums">
+              {PUBLISHED_NEWS_POSTS.length}{' '}
+              {PUBLISHED_NEWS_POSTS.length === 1 ? 'post' : 'posts'}
+            </span>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-              <span className="text-zinc-950 font-bold">
-                {selectedArticle.category}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{selectedArticle.date}</span>
-              <span aria-hidden="true">·</span>
-              <span>By {selectedArticle.author}</span>
-            </div>
-
-            <h3
-              id="news-modal-title"
-              className="text-2xl font-extrabold text-zinc-950 font-[Outfit]"
-            >
-              {selectedArticle.title}
-            </h3>
-
-            <div className="space-y-4 text-sm text-zinc-600 leading-relaxed pt-2 border-t border-zinc-200">
-              {selectedArticle.content.map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
-
-            <div className="pt-4 border-t border-zinc-200 flex items-center justify-between">
-              <span className="text-xs font-mono text-zinc-600 font-bold">
-                {selectedArticle.highlightMetric}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  const title = selectedArticle.title;
-                  setSelectedArticle(null);
-                  openContactModal(`Enquiry from News: ${title}`);
-                }}
-                className="px-4 py-2 text-xs font-bold text-white bg-zinc-950 hover:bg-zinc-800 rounded-lg"
+          <div className="divide-y divide-zinc-200 border-b border-zinc-200">
+            {PUBLISHED_NEWS_POSTS.map((post, idx) => (
+              <BlurKex
+                key={post.id}
+                direction="up"
+                staggerIndex={idx}
+                blurPx={8}
               >
-                Discuss This Topic With Kexora
-              </button>
-            </div>
+                <article className="py-9 sm:py-11 space-y-4">
+                  {/* Meta Row: Pill Badge + Publish Date + Reading Time + Author */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-zinc-500">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-zinc-950 text-white whitespace-nowrap shrink-0">
+                      {post.badge}
+                    </span>
+                    <time dateTime={post.datePublished} className="tabular-nums">
+                      {post.displayDate}
+                    </time>
+                    <span aria-hidden="true" className="text-zinc-300">
+                      ·
+                    </span>
+                    <span>{post.readTime}</span>
+                    <span aria-hidden="true" className="text-zinc-300">
+                      ·
+                    </span>
+                    <span className="font-medium text-zinc-700">{post.author}</span>
+                  </div>
+
+                  {/* Clickable H2 Title */}
+                  <h2 className="text-2xl sm:text-[1.85rem] font-extrabold font-[Outfit] tracking-tight leading-[1.2] text-zinc-950">
+                    <a
+                      href={post.path}
+                      onClick={(e) => handleLinkClick(e, post.path)}
+                      className="hover:text-zinc-600 transition-colors focus-visible:rounded-full"
+                    >
+                      {post.title}
+                    </a>
+                  </h2>
+
+                  {/* Short 2-Line Editorial Summary */}
+                  <p className="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-3xl line-clamp-2">
+                    {post.summary}
+                  </p>
+
+                  {/* Two Sleek Pill Action Links */}
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                    <a
+                      href={post.path}
+                      onClick={(e) => handleLinkClick(e, post.path)}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>Read Full Post</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+
+                    {post.externalCtaUrl && post.externalCtaLabel && (
+                      <a
+                        href={post.externalCtaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-zinc-950 border border-zinc-300 hover:border-zinc-950 hover:bg-zinc-50 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <span>{post.externalCtaLabel}</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              </BlurKex>
+            ))}
           </div>
         </div>
-      )}
+      </section>
     </div>
   );
 };

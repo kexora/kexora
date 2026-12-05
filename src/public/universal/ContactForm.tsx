@@ -551,12 +551,12 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 
   if (submittedRef) {
     return (
-      <div className="bg-white border border-zinc-200/90 rounded-3xl p-6 sm:p-8 shadow-[0_12px_40px_rgb(0,0,0,0.04)] text-zinc-950 space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="w-11 h-11 rounded-2xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
+      <div className="text-zinc-950 space-y-6 pt-2">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-zinc-200">
+          <div className="w-11 h-11 rounded-full bg-zinc-950 text-white flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
-          <span className="text-xs font-mono font-bold text-zinc-500 tabular-nums">
+          <span className="px-3 py-1 rounded-full bg-zinc-100 text-xs font-mono font-bold text-zinc-700 tabular-nums">
             SLA · {liveQuotation.turnaround}
           </span>
         </div>
@@ -578,22 +578,22 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           </p>
         </div>
 
-        {/* Official Quotation Receipt Box */}
-        <div className="p-5 rounded-2xl bg-zinc-950 text-white space-y-3 text-xs">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800">
-            <span className="text-zinc-400">Quotation Reference ID</span>
+        {/* Open Hairline-Divided Official Quotation Receipt */}
+        <div className="border-y border-zinc-200 divide-y divide-zinc-200 text-xs">
+          <div className="py-3.5 flex items-center justify-between gap-2">
+            <span className="text-zinc-500">Quotation Reference ID</span>
             <div className="inline-flex items-center gap-2">
-              <span className="font-mono font-bold text-white tabular-nums">
+              <span className="font-mono font-bold text-zinc-950 tabular-nums">
                 {submittedRef}
               </span>
               <button
                 type="button"
                 onClick={handleCopyRef}
                 aria-label="Copy Reference ID"
-                className="p-1 rounded-md bg-zinc-800 border border-zinc-700 hover:border-white text-zinc-200 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-700 hover:text-white transition-colors cursor-pointer"
               >
                 {copiedRef ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
@@ -601,26 +601,26 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-zinc-400">Selected Service</span>
-            <span className="font-bold text-white text-right">
+          <div className="py-3.5 flex items-center justify-between gap-4">
+            <span className="text-zinc-500">Selected Service</span>
+            <span className="font-bold text-zinc-950 text-right">
               {liveQuotation.serviceTitle}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-zinc-400">Selected Tier / Package</span>
-            <span className="font-bold text-emerald-400 text-right">
+          <div className="py-3.5 flex items-center justify-between gap-4">
+            <span className="text-zinc-500">Selected Tier / Package</span>
+            <span className="font-bold text-emerald-700 text-right">
               {liveQuotation.tierLabel} ({liveQuotation.tierBadge})
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-2 border-t border-zinc-800">
-            <span className="text-zinc-400">Estimated Studio Rate</span>
-            <span className="text-base font-extrabold text-white price-num">
+          <div className="py-3.5 flex items-center justify-between gap-4">
+            <span className="text-zinc-500">Estimated Studio Rate</span>
+            <span className="text-base font-extrabold text-zinc-950 price-num">
               <span className="currency-symbol">{liveQuotation.symbol}</span>
               {liveQuotation.kexoraPrice.toLocaleString()}{' '}
-              <span className="text-[11px] font-normal text-zinc-400">
+              <span className="text-[11px] font-normal text-zinc-500">
                 ({liveQuotation.billingLabel} · Save{' '}
                 <span className="currency-symbol">{liveQuotation.symbol}</span>
                 {liveQuotation.savedAmount.toLocaleString()})
@@ -655,9 +655,9 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 
   return (
     <div
-      className={`bg-white ${
+      className={`${
         variant === 'page'
-          ? 'border border-zinc-200/90 rounded-3xl p-6 sm:p-8 shadow-[0_12px_40px_rgb(0,0,0,0.04)]'
+          ? 'lg:border-l lg:border-zinc-200 lg:pl-10'
           : ''
       } text-zinc-950`}
     >
@@ -706,7 +706,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       {errorMsg && (
         <div
           role="alert"
-          className="p-3 mb-4 rounded-xl bg-zinc-950 text-white font-medium text-xs flex items-center justify-between gap-3"
+          className="px-4 py-2.5 mb-5 rounded-full bg-zinc-950 text-white font-medium text-xs flex items-center justify-between gap-3"
         >
           <span>{errorMsg}</span>
           <button
@@ -742,14 +742,14 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         </div>
 
         {/* =====================================================================
-            LIVE STUDIO QUOTATION CARD (DYNAMICALLY LINKED TO SERVICE & TIER)
+            LIVE STUDIO QUOTATION STRIP (BOX-FREE HAIRLINE-DIVIDED)
            ===================================================================== */}
-        <div className="rounded-2xl bg-zinc-950 text-white p-5 sm:p-6 border border-zinc-800 space-y-5 shadow-lg">
-          {/* Top Bar: Quotation Code, Pillar & Copy Quote Button */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-zinc-800">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-400">
-              <FileText className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="font-bold text-white">
+        <div className="py-6 border-y border-zinc-200 space-y-5">
+          {/* Top Bar: Quotation Code, Pillar & Copy Quote Pill */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-zinc-200/80">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-500">
+              <FileText className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span className="font-bold text-zinc-950">
                 LIVE QUOTATION · {liveQuotation.quotationCode}
               </span>
               <span aria-hidden="true">·</span>
@@ -759,12 +759,12 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             <button
               type="button"
               onClick={handleCopyQuotation}
-              className="px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200 hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-950 text-[11px] font-bold text-zinc-800 hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
               {copiedQuote ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-400" />
-                  <span className="text-emerald-400">Quotation Copied</span>
+                  <Check className="w-3 h-3 text-emerald-600" />
+                  <span>Quotation Copied</span>
                 </>
               ) : (
                 <>
@@ -775,19 +775,19 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             </button>
           </div>
 
-          {/* Interactive 3-Tier Switcher Strip (Basic vs Standard vs Premium) */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-zinc-400">
+          {/* Interactive 3-Tier Pill Switcher (Basic vs Standard vs Premium) */}
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
               <span>
                 Compare &amp; Switch Tier for{' '}
-                <strong className="text-white">{activeServiceItem.title}</strong>:
+                <strong className="text-zinc-950">{activeServiceItem.title}</strong>:
               </span>
-              <span className="text-emerald-400 font-mono font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-mono font-bold">
                 30% Below Market Rate
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {TIER_ORDER.map((tId) => {
                 const pkg = activeServiceTiers[tId];
                 const tPrice =
@@ -806,27 +806,27 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                     key={tId}
                     type="button"
                     onClick={() => handleDirectTierClick(tId)}
-                    className={`p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`px-4 py-2.5 rounded-full text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       isSelected
-                        ? 'bg-white text-zinc-950 border-white shadow-sm'
-                        : 'bg-zinc-900/90 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white'
+                        ? 'bg-zinc-950 text-white'
+                        : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-950'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-extrabold font-[Outfit]">
+                    <div className="min-w-0">
+                      <span className="text-xs font-extrabold font-[Outfit] block leading-tight">
                         {pkg.tierLabel}
                       </span>
                       <span
-                        className={`text-[10px] font-mono hidden sm:inline ${
-                          isSelected ? 'text-zinc-600' : 'text-zinc-400'
+                        className={`text-[10px] font-mono block ${
+                          isSelected ? 'text-zinc-300' : 'text-zinc-500'
                         }`}
                       >
                         {tierHints[tId]}
                       </span>
                     </div>
                     <div
-                      className={`text-sm sm:text-base font-black price-num mt-1 ${
-                        isSelected ? 'text-zinc-950' : 'text-white'
+                      className={`text-sm font-black price-num shrink-0 ${
+                        isSelected ? 'text-white' : 'text-zinc-950'
                       }`}
                     >
                       <span className="currency-symbol">{symbol}</span>
@@ -838,28 +838,28 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             </div>
           </div>
 
-          {/* Active Quotation Price, Savings & Deliverables Breakdown */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 pt-2 items-start">
-            {/* Price & SLA Summary Box (5 cols) */}
-            <div className="sm:col-span-5 p-4 rounded-xl bg-zinc-900 border border-zinc-800 space-y-3">
+          {/* Active Quotation Price, Savings & Deliverables Breakdown — Open Hairline Split */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-3 items-start">
+            {/* Price & SLA Summary (5 cols) */}
+            <div className="sm:col-span-5 sm:pr-5 sm:border-r sm:border-zinc-200 space-y-3">
               <div>
-                <div className="text-[11px] font-mono text-emerald-400 font-bold">
+                <div className="text-[11px] font-mono text-emerald-700 font-bold">
                   {liveQuotation.tierLabel} · {liveQuotation.tierBadge}
                 </div>
                 <div className="flex items-baseline gap-1.5 mt-1">
-                  <span className="currency-symbol text-xl font-bold text-white">
+                  <span className="currency-symbol text-xl font-bold text-zinc-950">
                     {liveQuotation.symbol}
                   </span>
-                  <span className="price-num text-3xl font-extrabold text-white tracking-tight">
+                  <span className="price-num text-3xl font-extrabold text-zinc-950 tracking-tight">
                     {liveQuotation.kexoraPrice.toLocaleString()}
                   </span>
-                  <span className="text-xs text-zinc-400 font-mono">
+                  <span className="text-xs text-zinc-500 font-mono">
                     / {liveQuotation.billingLabel}
                   </span>
                 </div>
 
                 {liveQuotation.setupFee !== undefined && (
-                  <div className="text-xs font-mono text-zinc-300 mt-1">
+                  <div className="text-xs font-mono text-zinc-600 mt-1">
                     + <span className="currency-symbol">{liveQuotation.symbol}</span>
                     <span className="price-num">
                       {liveQuotation.setupFee.toLocaleString()}
@@ -869,15 +869,15 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 )}
               </div>
 
-              <div className="pt-2.5 border-t border-zinc-800 space-y-1 text-[11px] font-mono">
-                <div className="flex items-center justify-between text-zinc-400">
+              <div className="pt-3 border-t border-zinc-200 space-y-1.5 text-[11px] font-mono">
+                <div className="flex items-center justify-between text-zinc-500">
                   <span>Market Rate:</span>
                   <span className="line-through price-num">
                     <span className="currency-symbol">{liveQuotation.symbol}</span>
                     {liveQuotation.marketPrice.toLocaleString()}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-emerald-400 font-bold">
+                <div className="flex items-center justify-between text-emerald-700 font-bold">
                   <span>Direct Savings:</span>
                   <span className="price-num">
                     Save <span className="currency-symbol">{liveQuotation.symbol}</span>
@@ -885,41 +885,41 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                     {liveQuotation.savingsPercent}%)
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-zinc-300 pt-1">
+                <div className="flex items-center justify-between text-zinc-700 pt-1">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3 h-3 text-zinc-400" /> Delivery:
                   </span>
-                  <span className="font-bold text-white">
+                  <span className="font-bold text-zinc-950">
                     {liveQuotation.turnaround}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-zinc-300">
+                <div className="flex items-center justify-between text-zinc-700">
                   <span className="inline-flex items-center gap-1">
                     <Layers className="w-3 h-3 text-zinc-400" /> Revisions:
                   </span>
-                  <span className="text-zinc-200">{liveQuotation.revisions}</span>
+                  <span className="text-zinc-900">{liveQuotation.revisions}</span>
                 </div>
               </div>
             </div>
 
             {/* Itemized Deliverables Checklist (7 cols) */}
             <div className="sm:col-span-7 space-y-2.5">
-              <div className="text-xs font-bold text-zinc-200 font-[Outfit]">
+              <div className="text-xs font-bold text-zinc-950 font-[Outfit]">
                 {liveQuotation.subtitle}
               </div>
-              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
                 Included in {liveQuotation.tierLabel} Quotation:
               </div>
-              <ul className="space-y-2 text-xs text-zinc-200">
+              <ul className="space-y-2 text-xs text-zinc-700">
                 {liveQuotation.deliverables.map((deliv, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                     <span className="leading-snug">{deliv}</span>
                   </li>
                 ))}
               </ul>
-              <div className="pt-1 flex items-center gap-1.5 text-[11px] text-zinc-400">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <div className="pt-1 flex items-center gap-1.5 text-[11px] text-zinc-500">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>Support SLA: {liveQuotation.support}</span>
               </div>
             </div>
@@ -944,7 +944,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 setFormData({ ...formData, name: e.target.value })
               }
               placeholder="e.g., Vikram Sharma"
-              className="w-full px-3.5 py-2.5 bg-[#FAFAFB] border border-zinc-300 rounded-xl text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
             />
           </div>
 
@@ -964,7 +964,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 setFormData({ ...formData, email: e.target.value })
               }
               placeholder="name@company.com"
-              className="w-full px-3.5 py-2.5 bg-[#FAFAFB] border border-zinc-300 rounded-xl text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
             />
           </div>
         </div>
@@ -986,7 +986,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 setFormData({ ...formData, phone: e.target.value })
               }
               placeholder="+91 98765 43210"
-              className="w-full px-3.5 py-2.5 bg-[#FAFAFB] border border-zinc-300 rounded-xl text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
             />
           </div>
 
@@ -1009,7 +1009,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 })
               }
               placeholder="e.g., Apex Retail / yoursite.com"
-              className="w-full px-3.5 py-2.5 bg-[#FAFAFB] border border-zinc-300 rounded-xl text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
             />
           </div>
         </div>
@@ -1035,7 +1035,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => toggleQuickTag(tag)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
                       active
                         ? 'bg-zinc-950 text-white font-semibold'
                         : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-950'
@@ -1056,7 +1056,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
               setUserEditedMessage(true);
               setFormData({ ...formData, projectDetails: e.target.value });
             }}
-            className="w-full px-3.5 py-2.5 bg-[#FAFAFB] border border-zinc-300 rounded-xl text-xs sm:text-[13px] text-zinc-800 focus:bg-white focus:outline-none focus:border-zinc-950 transition-colors leading-relaxed font-mono"
+            className="w-full px-4 py-3 bg-white border border-zinc-300 rounded-3xl text-xs sm:text-[13px] text-zinc-800 focus:border-zinc-950 transition-colors leading-relaxed font-mono"
           />
         </div>
 

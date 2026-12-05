@@ -155,9 +155,9 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden text-zinc-950">
+    <div className="border-y border-zinc-200 text-zinc-950">
       {/* Top Search & Trigger Bar */}
-      <div className="p-6 sm:p-8 border-b border-zinc-200 bg-zinc-50/60">
+      <div className="py-6 sm:py-8 border-b border-zinc-200">
         <div className="max-w-3xl mb-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-blue-600" />
@@ -181,7 +181,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
               onChange={(e) => setAuditUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && runLiveAudit()}
               placeholder="Enter domain (e.g. kexora.in, amazon.in, or yourbrand.com)..."
-              className="w-full pl-11 pr-4 py-3 bg-white border border-zinc-300 rounded-xl text-xs sm:text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 transition-all font-medium"
+              className="w-full pl-11 pr-4 py-3 bg-zinc-50 hover:bg-white focus:bg-white border border-zinc-300 rounded-full text-xs sm:text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-all font-medium"
             />
           </div>
 
@@ -189,7 +189,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
             type="button"
             onClick={runLiveAudit}
             disabled={isAuditing}
-            className="w-full sm:w-auto px-7 py-3 text-xs sm:text-sm font-bold text-white bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-400 rounded-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-sm"
+            className="w-full sm:w-auto px-7 py-3 text-xs sm:text-sm font-bold text-white bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-400 rounded-full transition-all flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
             {isAuditing ? (
               <>
@@ -207,34 +207,34 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
       </div>
 
       {/* Main Audit Telemetry Report */}
-      <div className="p-6 sm:p-8 space-y-8">
-        {/* Metric Cards Row */}
+      <div className="py-8 space-y-10">
+        {/* Metric Scores Row — Open Hairline-Divided Columns */}
         <div>
-          <div className="flex items-center justify-between mb-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Audit Telemetry For: <span className="text-zinc-900 font-mono font-bold lowercase">{auditResult.url}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              Audit Telemetry For: <span className="text-zinc-950 font-mono font-bold lowercase">{auditResult.url}</span>
             </div>
             <button
               type="button"
               onClick={copyAuditSummary}
-              className="text-xs font-semibold text-zinc-600 hover:text-zinc-950 flex items-center gap-1 transition-colors"
+              className="px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-950 hover:text-white text-xs font-semibold text-zinc-800 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {copiedSummary ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">Copied Report</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Copied Report</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-zinc-400" />
+                  <Copy className="w-3.5 h-3.5" />
                   <span>Copy Report</span>
                 </>
               )}
             </button>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
+            <div className="pt-4 border-t border-zinc-200">
               <div className="text-3xl sm:text-4xl font-extrabold text-zinc-950 font-[Outfit] tabular-nums">
                 {auditResult.overallScore}<span className="text-base text-zinc-400 font-normal">/100</span>
               </div>
@@ -242,7 +242,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
               <div className="text-[11px] text-zinc-500 mt-0.5">Aggregate domain authority</div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
+            <div className="pt-4 border-t border-zinc-200">
               <div className="text-3xl sm:text-4xl font-extrabold text-zinc-950 font-[Outfit] tabular-nums">
                 {auditResult.performanceScore}<span className="text-base text-zinc-400 font-normal">/100</span>
               </div>
@@ -250,7 +250,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
               <div className="text-[11px] text-zinc-500 mt-0.5">Render speed &amp; interactivity</div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
+            <div className="pt-4 border-t border-zinc-200">
               <div className="text-3xl sm:text-4xl font-extrabold text-zinc-950 font-[Outfit] tabular-nums">
                 {auditResult.seoScore}<span className="text-base text-zinc-400 font-normal">/100</span>
               </div>
@@ -258,7 +258,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
               <div className="text-[11px] text-zinc-500 mt-0.5">Schema.org graph coverage</div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
+            <div className="pt-4 border-t border-zinc-200">
               <div className="text-3xl sm:text-4xl font-extrabold text-zinc-950 font-[Outfit] tabular-nums">
                 {auditResult.accessibilityScore}<span className="text-base text-zinc-400 font-normal">/100</span>
               </div>
@@ -268,35 +268,35 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
           </div>
         </div>
 
-        {/* AI Executive Analysis Callout */}
+        {/* AI Executive Analysis Left-Accent Editorial Callout */}
         {auditResult.aiAnalysis && (
-          <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100 space-y-2">
+          <div className="pl-5 py-1 border-l-2 border-blue-600 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-blue-900 uppercase tracking-wider">
               <Sparkles className="w-4 h-4 text-blue-600" />
               <span>AI Senior Engineer Analysis</span>
             </div>
-            <p className="text-xs sm:text-[13px] text-blue-950 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-zinc-700 leading-relaxed max-w-4xl">
               {auditResult.aiAnalysis}
             </p>
           </div>
         )}
 
-        {/* Detailed Breakdown Columns */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Detailed Breakdown Columns — Box-Free Hairline-Divided */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 pt-8 border-t border-zinc-200">
           {/* Column 1: Core Web Vitals */}
-          <div className="p-6 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
               <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
                 <Gauge className="w-4 h-4 text-zinc-950" />
                 <span>Google Core Web Vitals Telemetry</span>
               </h4>
-              <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                 Target: 0.3s Instant
               </span>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-zinc-200">
+            <div className="divide-y divide-zinc-200 text-xs">
+              <div className="flex items-center justify-between py-3">
                 <div>
                   <div className="font-bold text-zinc-900">Largest Contentful Paint (LCP)</div>
                   <div className="text-[11px] text-zinc-500">Target: &lt; 0.5s for Kexora custom code</div>
@@ -306,7 +306,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-zinc-200">
+              <div className="flex items-center justify-between py-3">
                 <div>
                   <div className="font-bold text-zinc-900">Interaction to Next Paint (INP)</div>
                   <div className="text-[11px] text-zinc-500">Target: &lt; 50ms smooth responsiveness</div>
@@ -316,7 +316,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-zinc-200">
+              <div className="flex items-center justify-between py-3">
                 <div>
                   <div className="font-bold text-zinc-900">Cumulative Layout Shift (CLS)</div>
                   <div className="text-[11px] text-zinc-500">Target: 0.00 zero visual layout shift</div>
@@ -328,7 +328,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
             </div>
 
             {/* Meta Tags Quick Audit */}
-            <div className="pt-2 border-t border-zinc-200 space-y-2 text-xs">
+            <div className="pt-4 border-t border-zinc-200 space-y-2 text-xs">
               <div className="font-bold text-zinc-900">Meta &amp; Schema Hygiene</div>
               <div className="flex items-center justify-between text-zinc-600">
                 <span>Page Meta Title Status</span>
@@ -356,9 +356,9 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
           </div>
 
           {/* Column 2: Actionable Engineering Recommendations */}
-          <div className="p-6 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-4 flex flex-col justify-between">
+          <div className="lg:pl-10 lg:border-l lg:border-zinc-200 space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-zinc-950" />
                   <span>Actionable Engineering Roadmap</span>
@@ -366,9 +366,9 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
                 <span className="text-[11px] text-zinc-500">Priority Fixes</span>
               </div>
 
-              <ul className="space-y-3 text-xs text-zinc-700">
+              <ul className="divide-y divide-zinc-200 text-xs text-zinc-700">
                 {auditResult.recommendations.map((rec, i) => (
-                  <li key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-zinc-200">
+                  <li key={i} className="flex items-start gap-2.5 py-3">
                     <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <span className="leading-relaxed font-medium">{rec}</span>
                   </li>
@@ -380,7 +380,7 @@ export const SeoAuditorTool: React.FC<SeoAuditorToolProps> = ({
               <button
                 type="button"
                 onClick={() => onEnquireUpgrade(auditResult.url)}
-                className="w-full mt-4 py-3 text-xs font-bold text-zinc-950 bg-white hover:bg-zinc-100 border border-zinc-300 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-xs"
+                className="w-full mt-4 py-3 px-5 text-xs font-bold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Request Custom 0.3s Rebuild for This Domain</span>
                 <ArrowRight className="w-3.5 h-3.5" />

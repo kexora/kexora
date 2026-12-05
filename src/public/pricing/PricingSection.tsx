@@ -148,7 +148,7 @@ export const PricingSection: React.FC<PricingProps> = ({
               <button
                 type="button"
                 onClick={onViewAllPage}
-                className="px-5 py-2.5 text-sm font-bold text-zinc-950 bg-white hover:bg-zinc-100 border border-zinc-300 rounded-2xl transition-all flex items-center gap-2 shadow-xs whitespace-nowrap cursor-pointer"
+                className="px-5 py-2.5 text-sm font-bold text-zinc-950 bg-white hover:bg-zinc-950 hover:text-white border border-zinc-300 hover:border-zinc-950 rounded-full transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <span>View All 24 Services</span>
                 <ArrowRight className="w-4 h-4" />
@@ -158,9 +158,9 @@ export const PricingSection: React.FC<PricingProps> = ({
         </BlurKex>
 
         {/* ---------------- DROPDOWN SERVICE SELECTOR + 3 TIERS (BASIC / STANDARD / PREMIUM) ---------------- */}
-        <div className="space-y-8">
-            {/* Signature Frosted-Glass Dropdown Selector Card */}
-            <div className="relative z-30 p-6 sm:p-8 rounded-3xl bg-white border border-zinc-200/90 shadow-sm">
+        <div className="space-y-10">
+            {/* Open Hairline-Divided Dropdown Selector Strip */}
+            <div className="relative z-30 py-6 border-y border-zinc-200/90">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
                 {/* Left Column: Custom Kexora Dropdown with All 24 Services */}
                 <div className="lg:col-span-7 space-y-2">
@@ -184,8 +184,8 @@ export const PricingSection: React.FC<PricingProps> = ({
                   />
                 </div>
 
-                {/* Right Column: Selected Service Summary & Quick Price Range */}
-                <div className="lg:col-span-5 p-4 rounded-2xl bg-[#FAFAFB] border border-zinc-200/80 flex items-center justify-between gap-4">
+                {/* Right Column: Selected Service Summary & Quick Price Range (Left Hairline) */}
+                <div className="lg:col-span-5 lg:pl-6 lg:border-l lg:border-zinc-200 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <div className="text-[11px] font-mono text-zinc-500 truncate">
                       Service #{activeService.index} · {activeService.billingLabel}
@@ -218,8 +218,8 @@ export const PricingSection: React.FC<PricingProps> = ({
               </div>
             </div>
 
-            {/* 3 Side-by-Side Tier Cards for the Selected Dropdown Service (Basic | Standard | Premium) */}
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+            {/* 3 Side-by-Side Box-Free Hairline-Divided Tier Columns (Basic | Standard | Premium) */}
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-x-8 gap-y-12 items-stretch">
               {TIER_ORDER.map((tierId, idx) => {
                 const tierPkg = activeTiers[tierId];
                 const isPopular = tierId === 'standard';
@@ -237,7 +237,7 @@ export const PricingSection: React.FC<PricingProps> = ({
                   tierId === 'basic'
                     ? '01 · Basic (Sabse Sasta)'
                     : tierId === 'standard'
-                      ? '02 · Standard (Middle · Popular)'
+                      ? '02 · Standard (Popular)'
                       : '03 · Premium (Max Scope)';
 
                 return (
@@ -246,10 +246,10 @@ export const PricingSection: React.FC<PricingProps> = ({
                     direction="up"
                     staggerIndex={idx}
                     blurPx={14}
-                    className={`rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 ${
+                    className={`pt-7 flex flex-col justify-between transition-colors duration-200 ${
                       isPopular
-                        ? 'bg-zinc-950 text-white border-2 border-zinc-950 shadow-xl'
-                        : 'bg-white text-zinc-950 border border-zinc-200 hover:border-zinc-950 shadow-sm'
+                        ? 'border-t-2 border-zinc-950'
+                        : 'border-t border-zinc-200 hover:border-zinc-950'
                     }`}
                   >
                     <div className="space-y-5">
@@ -257,136 +257,87 @@ export const PricingSection: React.FC<PricingProps> = ({
                       <div className="flex items-center justify-between gap-2 text-xs font-mono">
                         <span
                           className={`font-bold ${
-                            isPopular ? 'text-emerald-400' : 'text-zinc-500'
+                            isPopular ? 'text-zinc-950' : 'text-zinc-500'
                           }`}
                         >
                           {tierOrderLabel}
                         </span>
-                        <span
-                          className={`inline-flex items-center gap-1 ${
-                            isPopular ? 'text-zinc-300' : 'text-zinc-500'
-                          }`}
-                        >
+                        <span className="inline-flex items-center gap-1 text-zinc-500">
                           <Clock className="w-3.5 h-3.5" />
                           {tierPkg.turnaround}
                         </span>
                       </div>
 
                       <div>
-                        <div
-                          className={`text-xs font-mono mb-1 ${
-                            isPopular ? 'text-zinc-400' : 'text-zinc-500'
-                          }`}
-                        >
-                          {activeService.title}
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="text-xs font-mono text-zinc-500">
+                            {activeService.title}
+                          </span>
+                          {isPopular && (
+                            <span className="inline-flex items-center rounded-full bg-zinc-950 text-white px-2.5 py-0.5 text-[10px] font-extrabold">
+                              Most Popular
+                            </span>
+                          )}
                         </div>
-                        <h3
-                          className={`text-2xl font-extrabold font-[Outfit] tracking-tight ${
-                            isPopular ? 'text-white' : 'text-zinc-950'
-                          }`}
-                        >
+                        <h3 className="text-2xl font-extrabold font-[Outfit] tracking-tight text-zinc-950">
                           {tierPkg.tierLabel} Tier
                         </h3>
-                        <p
-                          className={`text-xs sm:text-sm mt-1.5 leading-relaxed ${
-                            isPopular ? 'text-zinc-300' : 'text-zinc-600'
-                          }`}
-                        >
+                        <p className="text-xs sm:text-sm mt-1.5 leading-relaxed text-zinc-600">
                           {tierPkg.subtitle}
                         </p>
                       </div>
 
-                      {/* Price Box with Crisp Sans-Serif Numerals */}
-                      <div
-                        className={`p-5 rounded-2xl border ${
-                          isPopular
-                            ? 'bg-zinc-900 border-zinc-800'
-                            : 'bg-[#FAFAFB] border-zinc-200/90'
-                        }`}
-                      >
+                      {/* Price Hairline Readout with Crisp Sans-Serif Numerals */}
+                      <div className="py-4 border-y border-zinc-200/90">
                         <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-                          <span className="text-zinc-400">
+                          <span className="text-zinc-500">
                             Market Rate:{' '}
                             <span className="line-through price-num">
                               <span className="currency-symbol">{symbol}</span>
                               {marketPrice.toLocaleString()}
                             </span>
                           </span>
-                          <span
-                            className={`font-bold price-num ${
-                              isPopular ? 'text-emerald-400' : 'text-emerald-700'
-                            }`}
-                          >
+                          <span className="font-bold price-num text-emerald-700">
                             Save <span className="currency-symbol">{symbol}</span>
                             {savedAmount.toLocaleString()}
                           </span>
                         </div>
 
                         <div className="flex items-baseline gap-1.5">
-                          <span
-                            className={`currency-symbol text-2xl font-bold ${
-                              isPopular ? 'text-white' : 'text-zinc-950'
-                            }`}
-                          >
+                          <span className="currency-symbol text-2xl font-bold text-zinc-950">
                             {symbol}
                           </span>
-                          <span
-                            className={`price-num text-4xl sm:text-5xl font-extrabold tracking-tight ${
-                              isPopular ? 'text-white' : 'text-zinc-950'
-                            }`}
-                          >
+                          <span className="price-num text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-950">
                             {kexoraPrice.toLocaleString()}
                           </span>
-                          <span
-                            className={`text-xs font-mono ml-1 ${
-                              isPopular ? 'text-zinc-400' : 'text-zinc-500'
-                            }`}
-                          >
+                          <span className="text-xs font-mono ml-1 text-zinc-500">
                             / {activeService.billingLabel}
                           </span>
                         </div>
                       </div>
 
-                      {/* SLA & Revisions Summary */}
-                      <div
-                        className={`p-3.5 rounded-xl text-xs space-y-1.5 ${
-                          isPopular
-                            ? 'bg-zinc-900/60 text-zinc-300'
-                            : 'bg-zinc-50 text-zinc-700'
-                        }`}
-                      >
+                      {/* SLA & Revisions Hairline Summary */}
+                      <div className="pb-4 border-b border-zinc-200/80 text-xs space-y-1.5 text-zinc-700">
                         <div className="flex justify-between">
-                          <span className="text-zinc-400">Revisions:</span>
-                          <span className="font-semibold">{tierPkg.revisions}</span>
+                          <span className="text-zinc-500">Revisions:</span>
+                          <span className="font-semibold text-zinc-950">{tierPkg.revisions}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-zinc-400">Support SLA:</span>
-                          <span className="font-semibold">{tierPkg.support}</span>
+                          <span className="text-zinc-500">Support SLA:</span>
+                          <span className="font-semibold text-zinc-950">{tierPkg.support}</span>
                         </div>
                       </div>
 
                       {/* Deliverables Checklist */}
                       <div className="space-y-2">
-                        <div
-                          className={`text-[11px] font-mono uppercase tracking-wider ${
-                            isPopular ? 'text-zinc-400' : 'text-zinc-500'
-                          }`}
-                        >
+                        <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
                           Included in {tierPkg.tierLabel}:
                         </div>
                         <ul className="space-y-2.5 text-xs">
                           {tierPkg.deliverables.map((deliv, dIdx) => (
                             <li key={dIdx} className="flex items-start gap-2.5">
-                              <Check
-                                className={`w-4 h-4 shrink-0 mt-0.5 ${
-                                  isPopular ? 'text-emerald-400' : 'text-emerald-600'
-                                }`}
-                              />
-                              <span
-                                className={`leading-relaxed font-medium ${
-                                  isPopular ? 'text-zinc-200' : 'text-zinc-700'
-                                }`}
-                              >
+                              <Check className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
+                              <span className="leading-relaxed font-medium text-zinc-700">
                                 {deliv}
                               </span>
                             </li>
@@ -398,10 +349,10 @@ export const PricingSection: React.FC<PricingProps> = ({
                     <button
                       type="button"
                       onClick={() => handleBookServiceTier(tierId)}
-                      className={`w-full mt-7 py-4 text-sm sm:text-base font-extrabold rounded-2xl transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
+                      className={`w-full mt-7 py-3.5 px-5 text-sm sm:text-base font-extrabold rounded-full transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
                         isPopular
-                          ? 'bg-white text-zinc-950 hover:bg-zinc-200 shadow-md'
-                          : 'bg-zinc-950 text-white hover:bg-zinc-800 shadow-md'
+                          ? 'bg-zinc-950 text-white hover:bg-zinc-800 shadow-md'
+                          : 'bg-white text-zinc-950 hover:bg-zinc-950 hover:text-white border border-zinc-300 hover:border-zinc-950'
                       }`}
                     >
                       <span>
@@ -430,8 +381,8 @@ export const PricingSection: React.FC<PricingProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-5 rounded-2xl bg-white border border-zinc-200 space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 text-xs">
+            <div className="pt-5 border-t border-zinc-200 space-y-2">
               <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
                 How do the Basic, Standard, and Premium tiers work across all 24 services?
               </h4>
@@ -440,7 +391,7 @@ export const PricingSection: React.FC<PricingProps> = ({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-zinc-200 space-y-2">
+            <div className="pt-5 border-t border-zinc-200 space-y-2">
               <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
                 Why is Kexora guaranteed 30% cheaper than industry standard rates?
               </h4>
@@ -449,7 +400,7 @@ export const PricingSection: React.FC<PricingProps> = ({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-zinc-200 space-y-2">
+            <div className="pt-5 border-t border-zinc-200 space-y-2">
               <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
                 How does the dynamic Live Quotation Card in the Contact Form work?
               </h4>
@@ -458,7 +409,7 @@ export const PricingSection: React.FC<PricingProps> = ({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-zinc-200 space-y-2">
+            <div className="pt-5 border-t border-zinc-200 space-y-2">
               <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
                 What is the 0.3s PageSpeed and 99+ Core Web Vitals guarantee?
               </h4>

@@ -183,21 +183,21 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
               </p>
             </div>
 
-            {/* Search Input */}
+            {/* Search Input — Pill */}
             <div className="relative w-full lg:w-80 shrink-0">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tools, features, specs..."
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors shadow-xs"
+                className="w-full pl-10 pr-14 py-2.5 bg-white border border-zinc-300 rounded-full text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-600"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500 hover:text-zinc-950 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -205,17 +205,17 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
             </div>
           </BlurKex>
 
-          {/* Category Filter Chips */}
+          {/* Category Filter Pills */}
           <BlurKex direction="up" delay={0.06} blurPx={10} className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'bg-zinc-950 text-white font-bold shadow-xs'
-                    : 'bg-white text-zinc-600 hover:text-zinc-950 border border-zinc-200 hover:border-zinc-300'
+                    ? 'bg-zinc-950 text-white'
+                    : 'bg-zinc-200/70 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-950'
                 }`}
               >
                 {cat.label}
@@ -223,10 +223,10 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
             ))}
           </BlurKex>
 
-          {/* Tools List Cards */}
-          <div className="space-y-8">
+          {/* Box-Free Hairline-Divided Tools Directory */}
+          <div className="divide-y divide-zinc-200 border-t border-zinc-200">
             {filteredTools.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-3xl border border-zinc-200 space-y-3">
+              <div className="text-center py-16 space-y-3">
                 <Search className="w-8 h-8 text-zinc-300 mx-auto" />
                 <h3 className="text-base font-bold text-zinc-950 font-[Outfit]">
                   No matching tools found
@@ -240,7 +240,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                     setSelectedCategory('all');
                     setSearchQuery('');
                   }}
-                  className="px-4 py-2 bg-zinc-950 text-white rounded-xl text-xs font-bold"
+                  className="px-5 py-2.5 bg-zinc-950 text-white rounded-full text-xs font-bold cursor-pointer"
                 >
                   Reset Filters
                 </button>
@@ -254,20 +254,20 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                     direction="up"
                     staggerIndex={idx}
                     blurPx={15}
-                    className="bg-white rounded-3xl border border-zinc-200 hover:border-zinc-300/80 transition-all shadow-xs overflow-hidden"
+                    className="py-10 space-y-6"
                   >
                     {/* Tool Header & Summary */}
-                    <div className="p-6 sm:p-8 space-y-6">
+                    <div className="space-y-6">
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                        <div className="space-y-2">
+                        <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700">
+                            <span className="text-[11px] font-bold px-3 py-0.5 rounded-full bg-zinc-200/80 text-zinc-800">
                               {tool.category}
                             </span>
-                            <span className="text-[10px] font-mono font-bold text-zinc-500 bg-zinc-50 px-2 py-0.5 rounded border border-zinc-200">
+                            <span className="text-[11px] font-mono font-semibold text-zinc-500">
                               /our-tools/{tool.slug}
                             </span>
-                            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-0.5 rounded-full inline-flex items-center gap-1">
                               <ShieldCheck className="w-3 h-3 text-emerald-600" />
                               <span>{tool.badge}</span>
                             </span>
@@ -278,13 +278,13 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                           </h3>
                         </div>
 
-                        {/* Top Action Buttons */}
+                        {/* Top Pill Action Buttons */}
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={(e) => copyToolUrl(tool.slug, e)}
                             title="Copy link to this tool"
-                            className="p-2.5 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white hover:bg-zinc-50 text-zinc-600 hover:text-zinc-950 transition-colors"
+                            className="p-2.5 rounded-full bg-zinc-200/70 hover:bg-zinc-950 text-zinc-700 hover:text-white transition-colors cursor-pointer"
                           >
                             {copiedSlug === tool.slug ? (
                               <Check className="w-4 h-4 text-emerald-600" />
@@ -296,7 +296,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                           <button
                             type="button"
                             onClick={() => onNavigateTool(tool.slug)}
-                            className="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-2"
+                            className="px-5 py-2.5 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold transition-all inline-flex items-center gap-2 cursor-pointer"
                           >
                             <span>Launch Dedicated Page</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -308,13 +308,10 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                         {tool.fullDesc}
                       </p>
 
-                      {/* 4 Metric Badges */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                      {/* 4 Metric Stats — Open Hairline-Divided Strip */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-zinc-200/80">
                         {tool.metrics.map((metric, i) => (
-                          <div
-                            key={i}
-                            className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/90 space-y-0.5"
-                          >
+                          <div key={i} className="space-y-0.5">
                             <div className="text-[11px] font-medium text-zinc-500">
                               {metric.label}
                             </div>
@@ -326,7 +323,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                       </div>
 
                       {/* Feature Capabilities Checklist */}
-                      <div className="pt-4 border-t border-zinc-100">
+                      <div>
                         <div className="text-xs font-bold text-zinc-900 mb-3">
                           Key Capabilities &amp; Built-In Features:
                         </div>
@@ -344,7 +341,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                       </div>
 
                       {/* Quick Inline Preview Toggle */}
-                      <div className="pt-2 flex items-center justify-between text-xs">
+                      <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <button
                           type="button"
                           onClick={() =>
@@ -352,7 +349,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                               isExpanded ? null : tool.slug
                             )
                           }
-                          className="font-bold text-zinc-800 hover:text-zinc-950 inline-flex items-center gap-1.5 transition-colors"
+                          className="px-4 py-2 rounded-full bg-zinc-200/70 hover:bg-zinc-950 text-zinc-900 hover:text-white font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <span>
                             {isExpanded
@@ -369,7 +366,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                         <button
                           type="button"
                           onClick={() => onNavigateTool(tool.slug)}
-                          className="font-bold text-zinc-950 hover:underline inline-flex items-center gap-1"
+                          className="font-bold text-zinc-950 hover:underline inline-flex items-center gap-1 cursor-pointer"
                         >
                           <span>Open Fullscreen in /our-tools/{tool.slug}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -379,7 +376,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
 
                     {/* Inline Interactive Sandbox if expanded */}
                     {isExpanded && (
-                      <div className="border-t border-zinc-200 bg-zinc-100/60 p-6 sm:p-8">
+                      <div className="pt-6 border-t border-zinc-200">
                         <div className="mb-4 flex items-center justify-between">
                           <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                             Inline Console Sandbox
@@ -461,10 +458,9 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
             </p>
           </div>
 
-          <div className="rounded-3xl border border-zinc-200 bg-white overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-100/90 text-zinc-900 font-bold uppercase tracking-wider text-[11px] border-b border-zinc-200">
+          <div className="overflow-x-auto border-y border-zinc-200">
+            <table className="w-full text-left text-xs">
+              <thead className="text-zinc-900 font-bold uppercase tracking-wider text-[11px] border-b border-zinc-200">
                   <tr>
                     <th className="py-4 px-6">Architectural Dimension</th>
                     <th className="py-4 px-6 text-emerald-700 bg-emerald-50/50">
@@ -521,16 +517,15 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                     </td>
                   </tr>
                 </tbody>
-              </table>
-            </div>
+            </table>
           </div>
         </div>
       </section>
 
-      {/* 6. Custom Internal Utility Proposal Callout */}
+      {/* 6. Custom Internal Utility Proposal Callout — Box-Free Dark Editorial Strip */}
       <section className="py-16 sm:py-20 bg-zinc-950 text-white border-b border-zinc-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-8 sm:p-12 rounded-3xl bg-zinc-900 border border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="space-y-3 max-w-2xl">
               <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">
                 Custom Engineering Studio
@@ -552,7 +547,7 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                     'Requesting custom in-browser tool or PWA engineering.'
                   )
                 }
-                className="px-6 py-3.5 text-xs sm:text-sm font-bold text-zinc-950 bg-white hover:bg-zinc-200 rounded-full transition-all inline-flex items-center gap-2 shadow-xs"
+                className="px-6 py-3.5 text-xs sm:text-sm font-bold text-zinc-950 bg-white hover:bg-zinc-200 rounded-full transition-all inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>Request Custom Tool Proposal</span>
                 <ArrowRight className="w-4 h-4" />

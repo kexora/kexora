@@ -35,7 +35,7 @@ export class AppErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error) {
     if (typeof document !== 'undefined') {
-      document.title = '500 — Application Error | Kexora';
+      document.title = 'Server Error | Kexora';
       let robots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
       if (!robots) {
         robots = document.createElement('meta');

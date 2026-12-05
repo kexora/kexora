@@ -11,12 +11,14 @@ import { HomeImpactFaqSection } from './HomeImpactFaqSection';
 interface HomePageProps {
   openContactModal: (serviceName?: string, details?: string) => void;
   onNavigatePage: (page: ActiveTab) => void;
+  onNavigatePath?: (path: string) => void;
   openToolsWithTab: (tool: ToolTab) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   openContactModal,
   onNavigatePage,
+  onNavigatePath,
   openToolsWithTab,
 }) => {
   return (
@@ -47,6 +49,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <HomeLeadershipJournalSection
         openContactModal={openContactModal}
         onNavigatePage={onNavigatePage}
+        onNavigatePath={onNavigatePath}
       />
 
       <HomeImpactFaqSection

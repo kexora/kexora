@@ -80,9 +80,9 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden text-zinc-950">
+    <div className="border-y border-zinc-200 text-zinc-950">
       {/* Top Header */}
-      <div className="p-6 sm:p-8 border-b border-zinc-200 bg-zinc-50/60">
+      <div className="py-6 sm:py-8 border-b border-zinc-200">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold mb-2">
@@ -97,8 +97,8 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-zinc-300 shadow-xs shrink-0">
-            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider pl-2 pr-1">
+          <div className="flex items-center gap-1.5 p-1 bg-zinc-100 rounded-full border border-zinc-200 shrink-0 self-start lg:self-auto">
+            <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider pl-3 pr-1">
               Currency:
             </span>
             {(['INR', 'USD'] as CurrencyCode[]).map((curr) => (
@@ -106,10 +106,10 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
                 key={curr}
                 type="button"
                 onClick={() => setCalcInput({ ...calcInput, currency: curr })}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer ${
                   calcInput.currency === curr
                     ? 'bg-zinc-950 text-white shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+                    : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 {curr === 'INR' ? 'INR (₹)' : 'USD ($)'}
@@ -120,15 +120,15 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
       </div>
 
       {/* Main Interactive Grid */}
-      <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left Column: Interactive Inputs */}
-        <div className="lg:col-span-7 space-y-7">
-          {/* Step 1: Project Type */}
+        <div className="lg:col-span-7 space-y-8">
+          {/* Step 1: Project Type — Hairline-Divided Selectable Options */}
           <div className="space-y-3">
             <label className="text-xs font-bold uppercase tracking-wider text-zinc-500 block">
               1. What kind of product are we building for you?
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
               {projectChoices.map((choice) => {
                 const isSelected = calcInput.projectType === choice.id;
                 return (
@@ -138,31 +138,27 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
                     onClick={() =>
                       setCalcInput({ ...calcInput, projectType: choice.id })
                     }
-                    className={`p-4 rounded-2xl border text-left transition-all ${
+                    className={`py-4 px-3 -mx-3 rounded-2xl border-t-2 text-left transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-zinc-950 border-zinc-950 text-white shadow-md'
-                        : 'bg-zinc-50/70 border-zinc-200 text-zinc-800 hover:border-zinc-400 hover:bg-white'
+                        ? 'border-t-zinc-950 bg-zinc-50 text-zinc-950'
+                        : 'border-t-zinc-200 text-zinc-700 hover:border-t-zinc-500 hover:bg-black/[0.015]'
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold font-[Outfit]">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-xs sm:text-sm font-extrabold font-[Outfit] text-zinc-950">
                         {choice.title}
                       </span>
                       <span
-                        className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded ${
+                        className={`text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full shrink-0 ${
                           isSelected
-                            ? 'bg-zinc-800 text-zinc-200'
-                            : 'bg-zinc-200/80 text-zinc-600'
+                            ? 'bg-zinc-950 text-white'
+                            : 'bg-zinc-100 text-zinc-600'
                         }`}
                       >
                         {choice.tier}
                       </span>
                     </div>
-                    <p
-                      className={`text-xs leading-relaxed ${
-                        isSelected ? 'text-zinc-300' : 'text-zinc-500'
-                      }`}
-                    >
+                    <p className="text-xs leading-relaxed text-zinc-500">
                       {choice.tagline}
                     </p>
                   </button>
@@ -171,9 +167,9 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
             </div>
           </div>
 
-          {/* Step 2: Screen / Page Count Slider */}
-          <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3">
-            <div className="flex justify-between items-center">
+          {/* Step 2: Screen / Page Count Slider — Hairline-Divided */}
+          <div className="py-6 border-y border-zinc-200 space-y-3">
+            <div className="flex justify-between items-center gap-4">
               <div>
                 <label
                   htmlFor="screen-count-slider"
@@ -185,7 +181,7 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
                   Slide to adjust scope and design density
                 </div>
               </div>
-              <div className="text-lg font-mono text-zinc-950 font-extrabold tabular-nums bg-white px-3 py-1 rounded-xl border border-zinc-200">
+              <div className="text-base font-mono text-zinc-950 font-extrabold tabular-nums bg-zinc-100 px-4 py-1.5 rounded-full border border-zinc-200 shrink-0">
                 {calcInput.pageCount}{' '}
                 <span className="text-xs text-zinc-500 font-normal">
                   {calcInput.projectType === 'app-game' ? 'Screens' : 'Pages'}
@@ -205,7 +201,7 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
                   pageCount: parseInt(e.target.value, 10),
                 })
               }
-              className="w-full h-2 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-zinc-950"
+              className="w-full h-2 bg-zinc-200 rounded-full appearance-none cursor-pointer accent-zinc-950"
             />
 
             <div className="flex justify-between text-[11px] font-mono text-zinc-400">
@@ -215,14 +211,14 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
             </div>
           </div>
 
-          {/* Step 3: Add-On Modules */}
+          {/* Step 3: Add-On Modules — Hairline-Divided List */}
           <div className="space-y-3">
             <label className="text-xs font-bold uppercase tracking-wider text-zinc-500 block">
               3. Optional High-Growth &amp; Compliance Add-Ons
             </label>
 
-            <div className="space-y-2.5">
-              <label className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-zinc-200 hover:border-zinc-300 cursor-pointer transition-colors">
+            <div className="divide-y divide-zinc-200 border-y border-zinc-200">
+              <label className="flex items-start gap-3.5 py-4 cursor-pointer hover:bg-black/[0.015] -mx-2 px-2 rounded-xl transition-colors">
                 <input
                   type="checkbox"
                   checked={calcInput.includeAiSeo}
@@ -244,7 +240,7 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
                 </div>
               </label>
 
-              <label className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-zinc-200 hover:border-zinc-300 cursor-pointer transition-colors">
+              <label className="flex items-start gap-3.5 py-4 cursor-pointer hover:bg-black/[0.015] -mx-2 px-2 rounded-xl transition-colors">
                 <input
                   type="checkbox"
                   checked={calcInput.includeBranding}
@@ -266,7 +262,7 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
                 </div>
               </label>
 
-              <label className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-zinc-200 hover:border-zinc-300 cursor-pointer transition-colors">
+              <label className="flex items-start gap-3.5 py-4 cursor-pointer hover:bg-black/[0.015] -mx-2 px-2 rounded-xl transition-colors">
                 <input
                   type="checkbox"
                   checked={calcInput.includeCompliance}
@@ -291,46 +287,46 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Live Itemized Scoping Summary */}
-        <div className="lg:col-span-5 p-7 rounded-3xl bg-zinc-950 text-white flex flex-col justify-between space-y-6 shadow-xl">
+        {/* Right Column: Live Itemized Scoping Summary — Box-Free Hairline Rail */}
+        <div className="lg:col-span-5 pt-8 border-t border-zinc-200 lg:pt-0 lg:border-t-0 lg:pl-10 lg:border-l lg:border-zinc-200 flex flex-col justify-between space-y-6">
           <div className="space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-              <span className="text-xs text-zinc-400 font-medium">
-                Matched Tier: <strong className="text-white">{estimate.recommendedPlanName}</strong>
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
+              <span className="text-xs text-zinc-500 font-medium">
+                Matched Tier: <strong className="text-zinc-950">{estimate.recommendedPlanName}</strong>
               </span>
-              <span className="text-xs font-mono text-emerald-400 font-bold flex items-center gap-1">
+              <span className="text-xs font-mono text-emerald-700 font-bold flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 ~{estimate.estimatedTimelineWeeks} Wks Delivery
               </span>
             </div>
 
             <div>
-              <div className="text-xs uppercase tracking-wider text-zinc-400">
+              <div className="text-xs uppercase tracking-wider text-zinc-500">
                 Calculated One-Time Setup Fee
               </div>
               <div className="flex items-baseline gap-1 mt-1">
-                <span className="currency-symbol text-2xl sm:text-3xl font-bold text-white">
+                <span className="currency-symbol text-2xl sm:text-3xl font-bold text-zinc-950">
                   {estimate.currencySymbol}
                 </span>
-                <span className="price-num text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+                <span className="price-num text-4xl sm:text-5xl font-extrabold text-zinc-950 tracking-tight">
                   {estimate.setupCost.toLocaleString()}
                 </span>
               </div>
-              <div className="text-xs text-zinc-300 mt-1.5 font-mono tabular-nums">
+              <div className="text-xs text-zinc-600 mt-1.5 font-mono tabular-nums">
                 + <span className="currency-symbol">{estimate.currencySymbol}</span>
-                <span className="price-num font-bold">{estimate.monthlyRetainer.toLocaleString()}</span> / month managed hosting, security &amp; updates
+                <span className="price-num font-bold text-zinc-950">{estimate.monthlyRetainer.toLocaleString()}</span> / month managed hosting, security &amp; updates
               </div>
             </div>
 
             {/* Itemized Cost Breakdown */}
-            <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-2.5 text-xs">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 pb-1 border-b border-zinc-800">
+            <div className="py-4 border-y border-zinc-200 space-y-2.5 text-xs">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 pb-1">
                 Itemized Scope Breakdown
               </div>
               {estimate.breakdown.map((item, i) => (
-                <div key={i} className="flex justify-between items-center text-zinc-300">
+                <div key={i} className="flex justify-between items-center text-zinc-700">
                   <span>{item.label}</span>
-                  <span className="font-mono text-white font-bold tabular-nums">
+                  <span className="font-mono text-zinc-950 font-bold tabular-nums">
                     <span className="currency-symbol">{estimate.currencySymbol}</span>
                     <span className="price-num">{item.amount.toLocaleString()}</span>
                   </span>
@@ -339,27 +335,27 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
             </div>
 
             {/* Performance Commitments */}
-            <div className="p-4 rounded-2xl bg-zinc-900/40 border border-zinc-800/80 space-y-2 text-xs">
-              <div className="flex items-center justify-between text-zinc-300">
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between text-zinc-600">
                 <span className="flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-yellow-400" />
+                  <Zap className="w-3.5 h-3.5 text-amber-500" />
                   Target Load Speed:
                 </span>
-                <span className="font-mono font-bold text-emerald-400">0.3s Instant</span>
+                <span className="font-mono font-bold text-emerald-700">0.3s Instant</span>
               </div>
-              <div className="flex items-center justify-between text-zinc-300">
+              <div className="flex items-center justify-between text-zinc-600">
                 <span className="flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-blue-400" />
+                  <Shield className="w-3.5 h-3.5 text-blue-600" />
                   Google PageSpeed Target:
                 </span>
-                <span className="font-mono font-bold text-white">99+ Guaranteed</span>
+                <span className="font-mono font-bold text-zinc-950">99+ Guaranteed</span>
               </div>
-              <div className="flex items-center justify-between text-zinc-300">
+              <div className="flex items-center justify-between text-zinc-600">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-purple-600" />
                   Industry Savings:
                 </span>
-                <span className="font-mono font-bold text-emerald-400">~30% Cheaper</span>
+                <span className="font-mono font-bold text-emerald-700">~30% Cheaper</span>
               </div>
             </div>
           </div>
@@ -367,7 +363,7 @@ export const CostEstimatorTool: React.FC<CostEstimatorToolProps> = ({
           <button
             type="button"
             onClick={handleLockIn}
-            className="w-full py-4 text-xs sm:text-sm font-bold text-zinc-950 bg-white hover:bg-zinc-200 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm hover:scale-[1.01] active:scale-[0.99]"
+            className="w-full py-4 px-6 text-xs sm:text-sm font-bold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Lock In This Estimate With Kexora</span>
             <ArrowRight className="w-4 h-4" />

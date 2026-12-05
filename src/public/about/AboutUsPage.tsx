@@ -230,7 +230,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 items-start">
             {/* Left Sticky Sidebar Navigation */}
             <BlurKex direction="right" blurPx={12} className="md:col-span-3 md:sticky md:top-28 space-y-8">
-              <nav aria-label="About Kexora Sections" className="space-y-3">
+              <nav aria-label="About Kexora Sections" className="space-y-1.5">
                 {sidebarLinks.map((link) => {
                   const isActive = activeSection === link.id;
                   return (
@@ -238,10 +238,10 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                       key={link.id}
                       type="button"
                       onClick={() => scrollToSection(link.id)}
-                      className={`block w-full text-left text-sm sm:text-[15px] pl-3.5 py-0.5 transition-all duration-200 ${
+                      className={`block w-full text-left text-xs sm:text-sm px-4 py-2 rounded-full transition-all duration-200 cursor-pointer ${
                         isActive
-                          ? 'border-l-2 border-zinc-950 text-zinc-950 font-semibold'
-                          : 'border-l-2 border-transparent text-zinc-500 hover:text-zinc-900'
+                          ? 'bg-zinc-950 text-white font-bold'
+                          : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 font-medium'
                       }`}
                     >
                       {link.label}
@@ -272,7 +272,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => openContactModal('About Us Page Inquiry')}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-zinc-950 hover:opacity-70 pt-1 transition-opacity"
+                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold mt-2 transition-colors cursor-pointer"
                 >
                   <span>Start a Conversation</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -499,7 +499,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                   onClick={() =>
                     openContactModal('Strategy Consultation with Rajan Singh (CEO)')
                   }
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-950 hover:opacity-70 transition-opacity"
+                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <span>Connect with Rajan</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -564,7 +564,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                   onClick={() =>
                     openContactModal('Technical Consultation with Aditya Singh (CTO)')
                   }
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-950 hover:opacity-70 transition-opacity"
+                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <span>Connect with Aditya</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />

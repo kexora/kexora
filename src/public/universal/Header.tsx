@@ -218,7 +218,7 @@ export const Header: React.FC<HeaderProps> = ({
                       aria-label="Quick browse all 24 Kexora services"
                       aria-expanded={servicesDrawerOpen}
                       aria-controls="kexora-services-explorer"
-                      className={`p-1 rounded-md transition-colors duration-150 cursor-pointer ${
+                      className={`p-1.5 rounded-full transition-colors duration-150 cursor-pointer ${
                         useLightSurface
                           ? servicesDrawerOpen
                             ? 'bg-zinc-950 text-white'
@@ -347,7 +347,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setServicesDrawerOpen(false);
                 setMobileMenuOpen((v) => !v);
               }}
-              className={`md:hidden p-2.5 rounded-xl transition-colors cursor-pointer ${
+              className={`md:hidden p-2.5 rounded-full transition-colors cursor-pointer ${
                 useLightSurface
                   ? 'text-zinc-900 hover:bg-zinc-100'
                   : 'text-white hover:bg-white/15'
@@ -381,7 +381,7 @@ export const Header: React.FC<HeaderProps> = ({
                     e.preventDefault();
                     handleNavClick(item.id);
                   }}
-                  className={`block py-2.5 px-3.5 text-sm font-semibold rounded-xl transition-colors ${
+                  className={`block py-2.5 px-4 text-sm font-semibold rounded-full transition-colors ${
                     activeTab === item.id && !isLightTopPage
                       ? 'bg-zinc-950 text-white font-bold'
                       : 'text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950'
@@ -396,7 +396,7 @@ export const Header: React.FC<HeaderProps> = ({
                   e.preventDefault();
                   handleNavClick('contact');
                 }}
-                className={`block py-2.5 px-3.5 text-sm font-semibold rounded-xl transition-colors ${
+                className={`block py-2.5 px-4 text-sm font-semibold rounded-full transition-colors ${
                   activeTab === 'contact' && !isLightTopPage
                     ? 'bg-zinc-950 text-white font-bold'
                     : 'text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950'
@@ -488,17 +488,17 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   onClick={() => setServicesDrawerOpen(false)}
                   aria-label="Close services explorer"
-                  className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/70 transition-colors cursor-pointer"
+                  className="p-2 rounded-full text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/70 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Split Explorer Body: Pillar Rail + Interactive Service Cards */}
+              {/* Split Explorer Body: Pillar Rail + Hairline Service Rows */}
               <div className="grid grid-cols-1 md:grid-cols-12 min-h-[310px] max-h-[65vh] overflow-y-auto">
                 {/* Left Pillar Tabs */}
                 <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-zinc-200 p-3 bg-zinc-50/50 space-y-1">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  <div className="px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                     Service Pillars
                   </div>
                   {KEXORA_SERVICE_PILLARS.map((pillar, idx) => {
@@ -511,7 +511,7 @@ export const Header: React.FC<HeaderProps> = ({
                           setServiceSearch('');
                           setSelectedPillarIdx(idx);
                         }}
-                        className={`w-full text-left px-3.5 py-3 rounded-xl transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                        className={`w-full text-left px-4 py-2.5 rounded-full transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                           isSelected
                             ? 'bg-zinc-950 text-white font-bold'
                             : 'text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-950 font-medium'
@@ -532,9 +532,9 @@ export const Header: React.FC<HeaderProps> = ({
                   })}
                 </div>
 
-                {/* Right Service Cards Grid */}
+                {/* Right Service Hairline List */}
                 <div className="md:col-span-8 p-5 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-zinc-500">
+                  <div className="flex items-center justify-between text-xs text-zinc-500 pb-2 border-b border-zinc-200">
                     <span className="font-semibold text-zinc-950">
                       {normalizedQuery
                         ? `Matching services (${displayedServices.length})`
@@ -554,7 +554,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 divide-y sm:divide-y-0 divide-zinc-100">
                       {displayedServices.map(({ item, category }) => (
                         <a
                           key={`${category}-${item}`}
@@ -563,7 +563,7 @@ export const Header: React.FC<HeaderProps> = ({
                             e.preventDefault();
                             handleSubServiceEnquire(item);
                           }}
-                          className="group p-3.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-950 hover:bg-zinc-50 transition-colors flex items-center justify-between gap-3"
+                          className="group py-3 px-2 border-b border-zinc-200/80 hover:bg-black/[0.025] transition-colors flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
                             <div className="text-xs sm:text-[13px] font-bold text-zinc-950 leading-snug">

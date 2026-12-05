@@ -76,14 +76,14 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
             </h2>
           </BlurKex>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
             {deliverySteps.map((item, idx) => (
               <BlurKex
                 key={item.step}
                 direction="up"
                 staggerIndex={idx}
                 blurPx={14}
-                className="p-6 rounded-2xl bg-white border border-zinc-200 flex flex-col justify-between space-y-5"
+                className="pt-6 border-t border-zinc-300 hover:border-zinc-950 transition-colors flex flex-col justify-between space-y-5"
               >
                 <div className="space-y-3">
                   <div className="text-xs font-mono text-zinc-950 font-bold tabular-nums">
@@ -97,7 +97,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-zinc-200 flex items-center gap-2 text-xs text-zinc-800 font-medium">
+                <div className="pt-4 border-t border-zinc-200/80 flex items-center gap-2 text-xs text-zinc-800 font-medium">
                   <CheckCircle2 className="w-4 h-4 text-zinc-950 shrink-0" />
                   <span>{item.deliverable}</span>
                 </div>

@@ -100,9 +100,9 @@ export const DigiSagunTool: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden text-zinc-950">
+    <div className="border-y border-zinc-200 text-zinc-950">
       {/* Top Banner */}
-      <div className="p-6 sm:p-8 border-b border-zinc-200 bg-zinc-50/60">
+      <div className="py-6 sm:py-8 border-b border-zinc-200">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold mb-2">
@@ -121,7 +121,7 @@ export const DigiSagunTool: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAddForm(!showAddForm)}
-              className="px-4 py-2.5 text-xs font-bold text-white bg-zinc-950 hover:bg-zinc-800 rounded-xl transition-colors flex items-center gap-2 shadow-xs whitespace-nowrap"
+              className="px-5 py-2.5 text-xs font-bold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{showAddForm ? 'Cancel Form' : 'Record New Sagun'}</span>
@@ -129,7 +129,7 @@ export const DigiSagunTool: React.FC = () => {
           </div>
         </div>
 
-        {/* Add Entry Form Modal/Inline */}
+        {/* Add Entry Form Inline */}
         {showAddForm && (
           <form
             onSubmit={handleAddEntry}
@@ -141,21 +141,21 @@ export const DigiSagunTool: React.FC = () => {
               value={newGuestName}
               onChange={(e) => setNewGuestName(e.target.value)}
               placeholder="Guest Full Name *"
-              className="px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-xs text-zinc-950 focus:outline-none focus:border-zinc-950"
+              className="px-4 py-2.5 bg-zinc-50 focus:bg-white border border-zinc-300 rounded-full text-xs text-zinc-950 focus:outline-none focus:border-zinc-950"
             />
             <input
               type="text"
               value={newRelation}
               onChange={(e) => setNewRelation(e.target.value)}
               placeholder="Relationship (e.g. Mama, Friend)"
-              className="px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-xs text-zinc-950 focus:outline-none focus:border-zinc-950"
+              className="px-4 py-2.5 bg-zinc-50 focus:bg-white border border-zinc-300 rounded-full text-xs text-zinc-950 focus:outline-none focus:border-zinc-950"
             />
             <input
               type="text"
               value={newVillage}
               onChange={(e) => setNewVillage(e.target.value)}
               placeholder="Village / City (e.g. Siwan)"
-              className="px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-xs text-zinc-950 focus:outline-none focus:border-zinc-950"
+              className="px-4 py-2.5 bg-zinc-50 focus:bg-white border border-zinc-300 rounded-full text-xs text-zinc-950 focus:outline-none focus:border-zinc-950"
             />
             <input
               type="number"
@@ -163,11 +163,11 @@ export const DigiSagunTool: React.FC = () => {
               value={newAmount}
               onChange={(e) => setNewAmount(e.target.value)}
               placeholder="Amount (₹)"
-              className="px-3.5 py-2 bg-white border border-zinc-300 rounded-xl text-xs text-zinc-950 focus:outline-none focus:border-zinc-950 font-mono"
+              className="px-4 py-2.5 bg-zinc-50 focus:bg-white border border-zinc-300 rounded-full text-xs text-zinc-950 focus:outline-none focus:border-zinc-950 font-mono"
             />
             <button
               type="submit"
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <CheckCircle className="w-3.5 h-3.5" />
               <span>Save Entry</span>
@@ -177,10 +177,10 @@ export const DigiSagunTool: React.FC = () => {
       </div>
 
       {/* Main Ledger Content */}
-      <div className="p-6 sm:p-8 space-y-6">
-        {/* Ledger KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
+      <div className="py-8 space-y-8">
+        {/* Ledger KPI Readouts — Open Hairline-Divided Columns */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
+          <div className="pt-4 border-t border-zinc-200">
             <div className="text-xs uppercase font-bold tracking-wider text-zinc-400">
               Total Sagun Collected
             </div>
@@ -193,7 +193,7 @@ export const DigiSagunTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <div className="pt-4 border-t border-zinc-200">
             <div className="text-xs uppercase font-bold tracking-wider text-zinc-400">
               Offline Capability
             </div>
@@ -206,7 +206,7 @@ export const DigiSagunTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <div className="pt-4 border-t border-zinc-200">
             <div className="text-xs uppercase font-bold tracking-wider text-zinc-400">
               PWA Platform Standard
             </div>
@@ -220,50 +220,48 @@ export const DigiSagunTool: React.FC = () => {
         </div>
 
         {/* Search Bar */}
-        <div className="relative">
+        <div className="relative max-w-md">
           <Search className="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by guest name, relation, or village..."
-            className="w-full pl-11 pr-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white border border-zinc-300 rounded-xl text-xs text-zinc-950 focus:outline-none focus:border-zinc-950 transition-colors"
+            className="w-full pl-11 pr-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white border border-zinc-300 rounded-full text-xs text-zinc-950 focus:outline-none focus:border-zinc-950 transition-colors"
           />
         </div>
 
-        {/* Ledger Table */}
-        <div className="rounded-2xl border border-zinc-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-100/80 text-zinc-700 font-bold uppercase tracking-wider text-[10px] border-b border-zinc-200">
-                <tr>
-                  <th className="py-3 px-4">Guest Name</th>
-                  <th className="py-3 px-4">Relation</th>
-                  <th className="py-3 px-4">Village / Town</th>
-                  <th className="py-3 px-4">Gift / Token</th>
-                  <th className="py-3 px-4 text-right">Cash Sagun</th>
+        {/* Ledger Table — Open Hairline-Divided Rows */}
+        <div className="border-y border-zinc-200 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="text-zinc-500 font-bold uppercase tracking-wider text-[10px] border-b border-zinc-200">
+              <tr>
+                <th className="py-3.5 pr-4">Guest Name</th>
+                <th className="py-3.5 px-4">Relation</th>
+                <th className="py-3.5 px-4">Village / Town</th>
+                <th className="py-3.5 px-4">Gift / Token</th>
+                <th className="py-3.5 pl-4 text-right">Cash Sagun</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200">
+              {filteredEntries.map((row) => (
+                <tr key={row.id} className="hover:bg-black/[0.02] transition-colors">
+                  <td className="py-3.5 pr-4 font-bold text-zinc-950">
+                    {row.guestName}
+                  </td>
+                  <td className="py-3.5 px-4 text-zinc-600">{row.relation}</td>
+                  <td className="py-3.5 px-4 text-zinc-600">{row.village}</td>
+                  <td className="py-3.5 px-4 text-zinc-500 italic">
+                    {row.giftItem || '—'}
+                  </td>
+                  <td className="py-3.5 pl-4 text-right font-bold text-zinc-950 tabular-nums">
+                    <span className="currency-symbol">₹</span>
+                    <span className="price-num">{row.amount.toLocaleString()}</span>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200 bg-white">
-                {filteredEntries.map((row) => (
-                  <tr key={row.id} className="hover:bg-zinc-50 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-zinc-950">
-                      {row.guestName}
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-600">{row.relation}</td>
-                    <td className="py-3.5 px-4 text-zinc-600">{row.village}</td>
-                    <td className="py-3.5 px-4 text-zinc-500 italic">
-                      {row.giftItem || '—'}
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-bold text-zinc-950 tabular-nums">
-                      <span className="currency-symbol">₹</span>
-                      <span className="price-num">{row.amount.toLocaleString()}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

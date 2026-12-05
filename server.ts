@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import { GoogleGenAI } from '@google/genai';
-import { resolveRoute } from './src/data/seoRegistry.ts';
+import { getTabTitleForPath, resolveRoute } from './src/data/seoRegistry.ts';
 
 dotenv.config();
 
@@ -36,7 +36,7 @@ const sendProtectedAssetNotice = (res: express.Response) => {
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>403 — Restricted Access | Kexora</title>
+  <title>Restricted Access | Kexora</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -300,6 +300,22 @@ app.get(Object.keys(PUBLIC_SEO_FILES), (req, res, next) => {
   return res.sendFile(filePath);
 });
 
+function escapeHtmlTitle(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function injectResolvedTitle(html: string, urlPath: string): string {
+  const resolvedTitle = getTabTitleForPath(urlPath);
+  return html.replace(
+    /<title>[\s\S]*?<\/title>/i,
+    `<title>${escapeHtmlTitle(resolvedTitle)}</title>`
+  );
+}
+
 async function startServer() {
   if (!isProd) {
     const vite = await createViteServer({
@@ -325,7 +341,8 @@ async function startServer() {
       try {
         const indexPath = path.resolve(process.cwd(), 'index.html');
         const template = fs.readFileSync(indexPath, 'utf-8');
-        const html = await vite.transformIndexHtml(req.originalUrl, template);
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        const html = injectResolvedTitle(transformed, urlPath);
         const resolution = resolveRoute(urlPath);
         if (resolution.status === 'error') {
           res
@@ -369,13 +386,21 @@ async function startServer() {
         if (fs.existsSync(flatHtmlPath)) {
           return res.status(200).sendFile(flatHtmlPath);
         }
-        return res.status(200).sendFile('index.html', { root: 'dist' });
+        const fallbackHtml = fs.readFileSync(
+          path.resolve(process.cwd(), 'dist', 'index.html'),
+          'utf-8'
+        );
+        return res
+          .status(200)
+          .setHeader('Content-Type', 'text/html; charset=utf-8')
+          .send(injectResolvedTitle(fallbackHtml, resolution.canonicalPath));
       }
 
       res.status(resolution.errorCode).setHeader('X-Robots-Tag', 'noindex, follow');
       const spaIndex = path.resolve(process.cwd(), 'dist', 'index.html');
       if (fs.existsSync(spaIndex)) {
-        return res.sendFile(spaIndex);
+        const errorHtml = injectResolvedTitle(fs.readFileSync(spaIndex, 'utf-8'), urlPath);
+        return res.setHeader('Content-Type', 'text/html; charset=utf-8').send(errorHtml);
       }
       return res.sendFile('404.html', { root: 'dist' });
     });

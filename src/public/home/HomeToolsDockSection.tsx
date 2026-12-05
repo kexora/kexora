@@ -126,8 +126,8 @@ export const HomeToolsDockSection: React.FC<HomeToolsDockSectionProps> = ({
           </BlurKex>
         </div>
 
-        {/* 2x2 Pill-Forward Dark Studio Tool Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* 2x2 Box-Free Hairline-Divided Dark Studio Tool Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-12">
           {HOME_TOOLS_CARDS.map((tool, idx) => (
             <BlurKex
               key={tool.slug}
@@ -136,14 +136,14 @@ export const HomeToolsDockSection: React.FC<HomeToolsDockSectionProps> = ({
               blurPx={10}
               className="h-full"
             >
-              <div className="group h-full rounded-[2rem] bg-zinc-900/75 hover:bg-zinc-900 border border-zinc-800/90 hover:border-zinc-600 p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]">
+              <div className="group h-full pt-7 border-t border-zinc-800 hover:border-zinc-500 flex flex-col justify-between transition-colors duration-200">
                 <div className="space-y-5">
                   {/* Top Row: Circular Icon Medallion + Metric Pill */}
                   <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="w-12 h-12 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-white text-zinc-950 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
                       {renderToolIcon(tool.icon)}
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950/90 border border-zinc-800 px-3.5 py-1.5 text-xs font-bold text-zinc-200 tabular-nums whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-zinc-800 px-3.5 py-1.5 text-xs font-bold text-zinc-200 tabular-nums whitespace-nowrap">
                       <span className="font-mono text-zinc-400">{tool.index}</span>
                       <span aria-hidden="true" className="text-zinc-600">·</span>
                       <span>{tool.metric}</span>
@@ -168,7 +168,7 @@ export const HomeToolsDockSection: React.FC<HomeToolsDockSectionProps> = ({
                     {tool.highlights.map((h) => (
                       <span
                         key={h}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950/75 border border-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-300"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-300"
                       >
                         <Check className="w-3 h-3 text-white shrink-0" />
                         <span>{h}</span>
@@ -178,7 +178,7 @@ export const HomeToolsDockSection: React.FC<HomeToolsDockSectionProps> = ({
                 </div>
 
                 {/* Hairline Action Footer */}
-                <div className="pt-5 mt-6 border-t border-zinc-800/90 flex items-center justify-between gap-4">
+                <div className="pt-5 mt-6 border-t border-zinc-800/80 flex items-center justify-between gap-4">
                   <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400">
                     <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
                     <span>Instant Browser Run</span>

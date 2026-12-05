@@ -150,7 +150,7 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
           </div>
         </div>
 
-        {/* 4 Clean Single-Elevation Standalone Service Rate Cards */}
+        {/* 4 Box-Free Hairline-Divided Standalone Service Columns */}
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedNeedId}
@@ -158,7 +158,7 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16 sm:mb-20"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-10 mb-16 sm:mb-20"
           >
             {needServices.map((item) => {
               const tiers = getServiceTiers(item.id);
@@ -170,7 +170,7 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="group rounded-[2rem] bg-[#F8F8FA] hover:bg-white border border-zinc-200/90 hover:border-zinc-950 p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_20px_48px_-20px_rgba(0,0,0,0.12)]"
+                  className="group pt-6 border-t border-zinc-200 hover:border-zinc-950 flex flex-col justify-between transition-colors duration-200"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-500">
@@ -185,7 +185,7 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
                     </h3>
 
                     {/* Pill-Shaped Per-Card Tier Switcher */}
-                    <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-white border border-zinc-200/90">
+                    <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-zinc-100 border border-zinc-200/80">
                       {TIER_ORDER.map((tId) => {
                         const pkg = tiers[tId];
                         const isCurrent = cardTierId === tId;
@@ -254,7 +254,7 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
                         quote.formattedBrief
                       );
                     }}
-                    className="mt-6 w-full py-3 px-4 rounded-full bg-white group-hover:bg-zinc-950 text-zinc-950 group-hover:text-white border border-zinc-300 group-hover:border-zinc-950 text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    className="mt-6 w-full py-3 px-4 rounded-full bg-zinc-100 group-hover:bg-zinc-950 text-zinc-950 group-hover:text-white border border-zinc-200/90 group-hover:border-zinc-950 text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                   >
                     <span>Book {activeTier.tierLabel} Quote</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -280,10 +280,10 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
           </span>
         </div>
 
-        {/* 3-Tier Flagship Studio Plans Deck */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
+        {/* 3-Tier Flagship Studio Plans — Box-Free Hairline-Divided Columns */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-8 gap-y-10">
           {PRICING_PLANS.map((plan, idx) => {
-            const isDark = Boolean(plan.popular);
+            const isPopular = Boolean(plan.popular);
             return (
               <BlurKex
                 key={plan.id}
@@ -293,82 +293,54 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
                 className="h-full"
               >
                 <div
-                  className={`h-full rounded-[2.25rem] p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                    isDark
-                      ? 'bg-zinc-950 text-white border border-zinc-950 shadow-[0_24px_60px_-20px_rgba(9,9,11,0.4)]'
-                      : 'bg-[#F8F8FA] hover:bg-white text-zinc-950 border border-zinc-200/90 hover:border-zinc-950 hover:shadow-[0_20px_48px_-20px_rgba(0,0,0,0.1)]'
+                  className={`h-full pt-7 flex flex-col justify-between transition-colors duration-200 ${
+                    isPopular
+                      ? 'border-t-2 border-zinc-950'
+                      : 'border-t border-zinc-200 hover:border-zinc-950'
                   }`}
                 >
                   <div className="space-y-5">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span
-                        className={`font-semibold tabular-nums ${
-                          isDark ? 'text-zinc-300' : 'text-zinc-500'
-                        }`}
-                      >
+                      <span className="font-semibold tabular-nums text-zinc-500">
                         {plan.deliveryTimeline}
                       </span>
-                      {isDark && (
-                        <span className="inline-flex items-center rounded-full bg-white text-zinc-950 px-3 py-1 text-[11px] font-extrabold">
+                      {isPopular && (
+                        <span className="inline-flex items-center rounded-full bg-zinc-950 text-white px-3 py-1 text-[11px] font-extrabold">
                           Most Popular
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <h4
-                        className={`text-2xl font-extrabold font-[Outfit] ${
-                          isDark ? 'text-white' : 'text-zinc-950'
-                        }`}
-                      >
+                      <h4 className="text-2xl font-extrabold font-[Outfit] text-zinc-950">
                         {plan.name}
                       </h4>
-                      <p
-                        className={`text-xs sm:text-sm mt-1.5 leading-relaxed ${
-                          isDark ? 'text-zinc-300' : 'text-zinc-600'
-                        }`}
-                      >
+                      <p className="text-xs sm:text-sm mt-1.5 leading-relaxed text-zinc-600">
                         {plan.tagline}
                       </p>
                     </div>
 
-                    {/* Clean Hairline-Separated Price Readout (No Heavy Nested Box) */}
-                    <div
-                      className={`py-4 border-y space-y-1.5 ${
-                        isDark ? 'border-zinc-800' : 'border-zinc-200/80'
-                      }`}
-                    >
+                    {/* Clean Hairline-Separated Price Readout */}
+                    <div className="py-4 border-y border-zinc-200/80 space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <span className="line-through text-zinc-400 price-num tabular-nums">
                           Market: <span className="currency-symbol">₹</span>
                           {plan.marketMonthlyPriceInr.toLocaleString('en-IN')}/mo
                         </span>
-                        <span
-                          className={`font-extrabold ${
-                            isDark ? 'text-white' : 'text-zinc-950'
-                          }`}
-                        >
+                        <span className="font-extrabold text-zinc-950">
                           Save 30%
                         </span>
                       </div>
                       <div className="flex items-baseline gap-1.5">
-                        <span
-                          className={`text-3xl sm:text-4xl font-black price-num tabular-nums tracking-tight ${
-                            isDark ? 'text-white' : 'text-zinc-950'
-                          }`}
-                        >
+                        <span className="text-3xl sm:text-4xl font-black price-num tabular-nums tracking-tight text-zinc-950">
                           <span className="currency-symbol">₹</span>
                           {plan.monthlyPriceInr.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-xs font-semibold text-zinc-400">
+                        <span className="text-xs font-semibold text-zinc-500">
                           / month
                         </span>
                       </div>
-                      <div
-                        className={`text-xs price-num tabular-nums ${
-                          isDark ? 'text-zinc-400' : 'text-zinc-500'
-                        }`}
-                      >
+                      <div className="text-xs price-num tabular-nums text-zinc-500">
                         + <span className="currency-symbol">₹</span>
                         {plan.setupFeeInr.toLocaleString('en-IN')}
                         {plan.customSetupSuffix || ''} one-time setup
@@ -378,18 +350,10 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
                     <ul className="space-y-2.5 text-xs sm:text-sm">
                       {plan.features.slice(0, 5).map((feat, i) => (
                         <li key={i} className="flex items-start gap-2.5">
-                          <span
-                            className={`w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 mt-0.5 ${
-                              isDark
-                                ? 'bg-white/15 text-white'
-                                : 'bg-zinc-950 text-white'
-                            }`}
-                          >
+                          <span className="w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 mt-0.5 bg-zinc-950 text-white">
                             <Check className="w-3 h-3" />
                           </span>
-                          <span className={isDark ? 'text-zinc-200' : 'text-zinc-700'}>
-                            {feat}
-                          </span>
+                          <span className="text-zinc-700">{feat}</span>
                         </li>
                       ))}
                     </ul>
@@ -405,9 +369,9 @@ export const HomePricingSection: React.FC<HomePricingSectionProps> = ({
                       )
                     }
                     className={`mt-7 w-full py-3.5 px-6 rounded-full text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
-                      isDark
-                        ? 'bg-white text-zinc-950 hover:bg-zinc-200'
-                        : 'bg-zinc-950 text-white hover:bg-zinc-800'
+                      isPopular
+                        ? 'bg-zinc-950 text-white hover:bg-zinc-800'
+                        : 'bg-zinc-100 text-zinc-950 hover:bg-zinc-950 hover:text-white border border-zinc-200/90 hover:border-zinc-950'
                     }`}
                   >
                     <span>{plan.ctaText}</span>

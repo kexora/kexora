@@ -132,18 +132,6 @@ export interface ServicePricingItem {
   popular?: boolean;
 }
 
-export interface NewsArticle {
-  id: string;
-  title: string;
-  category: string;
-  date: string;
-  readTime: string;
-  author: string;
-  excerpt: string;
-  content: string[];
-  highlightMetric: string;
-}
-
 export interface WhatsAppMessage {
   id: string;
   date: string;

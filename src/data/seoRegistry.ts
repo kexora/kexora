@@ -1,13 +1,19 @@
 import type { ActiveTab } from '../types';
+import {
+  SONICLET_ARTICLE_META,
+  SONICLET_FAQS,
+  SONICLET_PLAY_STORE_URL,
+} from './sonicletNewsData';
 
 export const CANONICAL_ORIGIN = 'https://kexora.in';
 export const SITE_NAME = 'Kexora';
 export const SITE_ALTERNATE_NAMES = ['Kexora Studio', 'Kexora Agency'];
 export const DEFAULT_OG_IMAGE = `${CANONICAL_ORIGIN}/og-image.jpg`;
 export const DEFAULT_LOGO_URL = `${CANONICAL_ORIGIN}/favicon-512x512.png`;
-export const SITEMAP_LASTMOD = '2026-11-18';
+export const SITEMAP_LASTMOD = '2026-12-05';
 
 export type ErrorCode = 404 | 403 | 500;
+export type NewsSectionKind = 'hub' | 'soniclet';
 
 export interface BreadcrumbCrumb {
   name: string;
@@ -18,6 +24,7 @@ export interface SeoRouteDefinition {
   path: string;
   tab: ActiveTab;
   toolSlug?: string;
+  newsSection?: NewsSectionKind;
   label: string;
   tabTitle: string;
   title: string;
@@ -26,15 +33,32 @@ export interface SeoRouteDefinition {
   priority: string;
   changefreq: 'daily' | 'weekly' | 'monthly';
   breadcrumbs: BreadcrumbCrumb[];
-  schemaType: 'WebSite' | 'CollectionPage' | 'WebPage' | 'AboutPage' | 'ContactPage' | 'SoftwareApplication';
+  schemaType:
+    | 'WebSite'
+    | 'CollectionPage'
+    | 'WebPage'
+    | 'AboutPage'
+    | 'ContactPage'
+    | 'SoftwareApplication'
+    | 'Blog'
+    | 'BlogPosting';
+  datePublished?: string;
+  dateModified?: string;
+  authorName?: string;
 }
+
+export const ERROR_TAB_TITLES: Record<ErrorCode, string> = {
+  404: 'Page Not Found | Kexora',
+  403: 'Restricted Access | Kexora',
+  500: 'Server Error | Kexora',
+};
 
 export const SEO_ROUTES: SeoRouteDefinition[] = [
   {
     path: '/',
     tab: 'home',
     label: 'Home',
-    tabTitle: 'Kexora · Web, App & AI-SEO',
+    tabTitle: 'Kexora',
     title: 'Kexora — Web Design, App, Game & AI-SEO Agency',
     description:
       'Kexora builds custom websites, mobile apps, 2D/3D games, AI-SEO systems, and business registrations with 0.3s load speeds and transparent pricing.',
@@ -48,7 +72,7 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     path: '/services',
     tab: 'services',
     label: 'Services',
-    tabTitle: 'Services · Kexora',
+    tabTitle: 'Services | Kexora',
     title: 'Services — Web, App, Game Development & AI-SEO | Kexora',
     description:
       'Explore 24 digital engineering services from Kexora including custom web development, multi-vendor e-commerce, Android/iOS apps, game dev, SEO, and GST/ISO registration.',
@@ -65,7 +89,7 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     path: '/pricing',
     tab: 'pricing',
     label: 'Pricing Plan',
-    tabTitle: 'Pricing · Kexora',
+    tabTitle: 'Pricing | Kexora',
     title: 'Pricing Plans — Transparent 3-Tier Agency Rates | Kexora',
     description:
       'Compare Basic, Standard, and Premium pricing in INR and USD across all 24 Kexora web, app, game, branding, and SEO services with instant live quotations.',
@@ -82,7 +106,7 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     path: '/our-tools',
     tab: 'tools',
     label: 'Our Tools',
-    tabTitle: 'Tools · Kexora',
+    tabTitle: 'Tools | Kexora',
     title: 'Our Tools — Free Privacy-First Browser Utilities | Kexora',
     description:
       'Use free in-browser tools from Kexora: WhatsApp Chat Reader, Live AI SEO Auditor, Project Cost Estimator, and Schema.org JSON-LD Builder with zero server uploads.',
@@ -100,7 +124,7 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     tab: 'tools',
     toolSlug: 'whatsapp-reader',
     label: 'WhatsApp Message Reader',
-    tabTitle: 'WhatsApp Reader · Kexora',
+    tabTitle: 'WhatsApp Reader | Kexora',
     title: 'WhatsApp Chat Export Reader — Free Local Viewer | Kexora',
     description:
       'Read and filter exported WhatsApp .txt chat logs privately inside your browser memory with zero cloud uploads, instant keyword search, and sender filters.',
@@ -119,7 +143,7 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     tab: 'tools',
     toolSlug: 'seo-audit',
     label: 'AI SEO Auditor',
-    tabTitle: 'AI SEO Auditor · Kexora',
+    tabTitle: 'SEO Audit | Kexora',
     title: 'AI SEO & Core Web Vitals Auditor — Live Domain Scan | Kexora',
     description:
       'Audit any website for Core Web Vitals (LCP, CLS), meta tags, and Schema.org sitelink readiness with actionable recommendations from Kexora.',
@@ -138,7 +162,7 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     tab: 'tools',
     toolSlug: 'cost-calculator',
     label: 'Cost & Speed Estimator',
-    tabTitle: 'Cost Estimator · Kexora',
+    tabTitle: 'Cost Estimator | Kexora',
     title: 'Website & App Cost Estimator — INR & USD Calculator | Kexora',
     description:
       'Calculate transparent setup costs, timelines, and retainers for custom websites, mobile apps, games, and e-commerce stores in INR and USD.',
@@ -157,7 +181,7 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     tab: 'tools',
     toolSlug: 'schema-generator',
     label: 'Schema.org JSON-LD Builder',
-    tabTitle: 'Schema Builder · Kexora',
+    tabTitle: 'Schema Builder | Kexora',
     title: 'Schema.org JSON-LD Generator — Google Rich Results | Kexora',
     description:
       'Generate Google-compliant Organization, ProfessionalService, and WebSite JSON-LD structured data to strengthen Site Names and SERP sitelinks.',
@@ -175,10 +199,10 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     path: '/about-us',
     tab: 'about',
     label: 'About Us',
-    tabTitle: 'About Us · Kexora',
+    tabTitle: 'About | Kexora',
     title: 'About Us — Leadership, Engineering & Vision | Kexora',
     description:
-      'Meet Rajan Singh (CEO) and Aditya Singh (CTO) at Kexora. Learn how our Siwan, Bihar studio delivers 0.3s custom websites, apps, and SEO globally.',
+      'Meet Rajan Singh (CEO) and Aditya Singh (CTO) at Kexora. Learn how our studio delivers 0.3s custom websites, apps, and SEO globally.',
     ogType: 'website',
     priority: '0.85',
     changefreq: 'monthly',
@@ -191,13 +215,14 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
   {
     path: '/news',
     tab: 'news',
-    label: 'News & Insights',
-    tabTitle: 'News · Kexora',
-    title: 'News & Digital Engineering Updates | Kexora',
+    newsSection: 'hub',
+    label: 'News & Releases',
+    tabTitle: 'News | Kexora',
+    title: 'News & Releases — Official Product Launches by Kexora',
     description:
-      'Read Kexora dispatches on custom web performance, Google AI-SEO strategies, React migrations, mobile engineering, and digital growth.',
-    ogType: 'article',
-    priority: '0.80',
+      'Explore official product releases from Kexora, including Soniclet Music Player — our 100% offline, zero-ad Material 3 Android Hi-Res music player.',
+    ogType: 'website',
+    priority: '0.85',
     changefreq: 'weekly',
     breadcrumbs: [
       { name: 'Home', path: '/' },
@@ -206,10 +231,32 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     schemaType: 'CollectionPage',
   },
   {
+    path: '/news/soniclet',
+    tab: 'news',
+    newsSection: 'soniclet',
+    label: SONICLET_ARTICLE_META.title,
+    tabTitle: 'Soniclet | Kexora',
+    title: 'Soniclet Music Player by Kexora — Pure Material 3, 100% Offline, Zero Ads',
+    description:
+      'Discover Soniclet Music Player by Kexora: 100% offline Android Hi-Res audio player with Video-to-M4A extractor, Drive Mode, 7 Material 3 widgets, 10-Band EQ, and zero ads.',
+    ogType: 'article',
+    priority: '0.90',
+    changefreq: 'weekly',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'News', path: '/news' },
+      { name: 'Soniclet', path: '/news/soniclet' },
+    ],
+    schemaType: 'BlogPosting',
+    datePublished: SONICLET_ARTICLE_META.datePublished,
+    dateModified: SONICLET_ARTICLE_META.dateModified,
+    authorName: SONICLET_ARTICLE_META.author,
+  },
+  {
     path: '/contact',
     tab: 'contact',
     label: 'Contact Us',
-    tabTitle: 'Contact · Kexora',
+    tabTitle: 'Contact | Kexora',
     title: 'Contact Us — Start Your Web, App or SEO Project | Kexora',
     description:
       'Request a custom quotation or speak directly with Kexora leadership via contact@kexora.in for websites, mobile apps, games, and SEO campaigns.',
@@ -233,6 +280,7 @@ export type RouteResolution =
       status: 'ok';
       tab: ActiveTab;
       toolSlug: string | null;
+      newsSection?: NewsSectionKind | null;
       canonicalPath: string;
     }
   | {
@@ -281,6 +329,7 @@ export function resolveRoute(pathname: string): RouteResolution {
         status: 'ok',
         tab: 'tools',
         toolSlug: parts[0],
+        newsSection: null,
         canonicalPath: `/our-tools/${parts[0]}`,
       };
     }
@@ -288,44 +337,245 @@ export function resolveRoute(pathname: string): RouteResolution {
   }
 
   if (clean === '/our-tools' || clean === '/tools') {
-    return { status: 'ok', tab: 'tools', toolSlug: null, canonicalPath: '/our-tools' };
+    return {
+      status: 'ok',
+      tab: 'tools',
+      toolSlug: null,
+      newsSection: null,
+      canonicalPath: '/our-tools',
+    };
+  }
+
+  // Soniclet feature blog under /news/soniclet
+  if (clean === '/news/soniclet' || clean === '/soniclet') {
+    return {
+      status: 'ok',
+      tab: 'news',
+      toolSlug: null,
+      newsSection: 'soniclet',
+      canonicalPath: '/news/soniclet',
+    };
   }
 
   switch (clean) {
     case '/':
     case '/home':
     case '/index.html':
-      return { status: 'ok', tab: 'home', toolSlug: null, canonicalPath: '/' };
+      return {
+        status: 'ok',
+        tab: 'home',
+        toolSlug: null,
+        newsSection: null,
+        canonicalPath: '/',
+      };
     case '/services':
     case '/service':
     case '/our-services':
-      return { status: 'ok', tab: 'services', toolSlug: null, canonicalPath: '/services' };
+      return {
+        status: 'ok',
+        tab: 'services',
+        toolSlug: null,
+        newsSection: null,
+        canonicalPath: '/services',
+      };
     case '/pricing':
     case '/pricing-plan':
     case '/plans':
-      return { status: 'ok', tab: 'pricing', toolSlug: null, canonicalPath: '/pricing' };
+      return {
+        status: 'ok',
+        tab: 'pricing',
+        toolSlug: null,
+        newsSection: null,
+        canonicalPath: '/pricing',
+      };
     case '/about-us':
     case '/about':
-      return { status: 'ok', tab: 'about', toolSlug: null, canonicalPath: '/about-us' };
+      return {
+        status: 'ok',
+        tab: 'about',
+        toolSlug: null,
+        newsSection: null,
+        canonicalPath: '/about-us',
+      };
     case '/news':
     case '/blog':
-      return { status: 'ok', tab: 'news', toolSlug: null, canonicalPath: '/news' };
+      return {
+        status: 'ok',
+        tab: 'news',
+        toolSlug: null,
+        newsSection: 'hub',
+        canonicalPath: '/news',
+      };
     case '/contact':
     case '/contact-us':
     case '/contactus':
-      return { status: 'ok', tab: 'contact', toolSlug: null, canonicalPath: '/contact' };
+      return {
+        status: 'ok',
+        tab: 'contact',
+        toolSlug: null,
+        newsSection: null,
+        canonicalPath: '/contact',
+      };
     default:
       return { status: 'error', errorCode: 404, requestedPath: pathname };
   }
 }
 
-export function getRouteSeo(tab: ActiveTab, toolSlug: string | null): SeoRouteDefinition {
+export function getRouteSeoByPath(routePath: string): SeoRouteDefinition {
+  const clean = normalizePathname(routePath);
+  const exact = SEO_ROUTES.find((r) => r.path === clean);
+  return exact || SEO_ROUTES[0];
+}
+
+export function getTabTitleForPath(pathname: string): string {
+  const resolution = resolveRoute(pathname);
+  if (resolution.status === 'error') {
+    return ERROR_TAB_TITLES[resolution.errorCode];
+  }
+  return getRouteSeoByPath(resolution.canonicalPath).tabTitle;
+}
+
+export function getRouteSeo(
+  tab: ActiveTab,
+  toolSlug: string | null,
+  newsSection?: NewsSectionKind | null
+): SeoRouteDefinition {
   if (tab === 'tools' && toolSlug) {
     const toolMatch = SEO_ROUTES.find((r) => r.tab === 'tools' && r.toolSlug === toolSlug);
     if (toolMatch) return toolMatch;
   }
+  if (tab === 'news') {
+    if (newsSection === 'soniclet') {
+      const sonicletMatch = SEO_ROUTES.find((r) => r.path === '/news/soniclet');
+      if (sonicletMatch) return sonicletMatch;
+    }
+    const newsHubMatch = SEO_ROUTES.find((r) => r.path === '/news');
+    if (newsHubMatch) return newsHubMatch;
+  }
   const tabMatch = SEO_ROUTES.find((r) => r.tab === tab && !r.toolSlug);
   return tabMatch || SEO_ROUTES[0];
+}
+
+export function getRouteStructuredData(routePath: string): Record<string, unknown> | null {
+  const clean = normalizePathname(routePath);
+  const route = SEO_ROUTES.find((r) => r.path === clean);
+  if (!route || route.path === '/') {
+    return null;
+  }
+
+  const canonicalUrl = getCanonicalUrl(route.path);
+  const breadcrumbNode =
+    route.breadcrumbs.length > 1
+      ? {
+          '@type': 'BreadcrumbList',
+          itemListElement: route.breadcrumbs.map((crumb, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: crumb.name,
+            item: getCanonicalUrl(crumb.path),
+          })),
+        }
+      : null;
+
+  const kexoraPublisher = {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${CANONICAL_ORIGIN}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: DEFAULT_LOGO_URL,
+    },
+  };
+
+  if (route.path === '/news') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': ['CollectionPage', 'Blog'],
+          '@id': `${canonicalUrl}#blog`,
+          name: route.title,
+          description: route.description,
+          url: canonicalUrl,
+          publisher: kexoraPublisher,
+        },
+        ...(breadcrumbNode ? [breadcrumbNode] : []),
+      ],
+    };
+  }
+
+  if (route.path === '/news/soniclet') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          '@id': `${canonicalUrl}#article`,
+          headline: route.label,
+          description: route.description,
+          url: canonicalUrl,
+          image: DEFAULT_OG_IMAGE,
+          datePublished: route.datePublished || SONICLET_ARTICLE_META.datePublished,
+          dateModified: route.dateModified || SONICLET_ARTICLE_META.dateModified,
+          author: {
+            '@type': 'Organization',
+            name: route.authorName || SONICLET_ARTICLE_META.author,
+            url: `${CANONICAL_ORIGIN}/`,
+          },
+          publisher: kexoraPublisher,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': canonicalUrl,
+          },
+        },
+        {
+          '@type': 'SoftwareApplication',
+          '@id': `${canonicalUrl}#software`,
+          name: 'Soniclet Music Player',
+          operatingSystem: 'Android',
+          applicationCategory: 'MultimediaApplication',
+          description: route.description,
+          url: canonicalUrl,
+          installUrl: SONICLET_PLAY_STORE_URL,
+          downloadUrl: SONICLET_PLAY_STORE_URL,
+          image: DEFAULT_OG_IMAGE,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'INR',
+          },
+          author: {
+            '@type': 'Organization',
+            name: SITE_NAME,
+            url: `${CANONICAL_ORIGIN}/`,
+          },
+          publisher: kexoraPublisher,
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': `${canonicalUrl}#faq`,
+          mainEntity: SONICLET_FAQS.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        },
+        ...(breadcrumbNode ? [breadcrumbNode] : []),
+      ],
+    };
+  }
+
+  if (breadcrumbNode) {
+    return {
+      '@context': 'https://schema.org',
+      ...breadcrumbNode,
+    };
+  }
+
+  return null;
 }
 
 function levenshteinDistance(a: string, b: string): number {
@@ -396,7 +646,7 @@ export const SEVEN_DAY_INDEXING_PLAN: IndexingTask[] = [
     day: 'Day 2',
     title: 'Verify Domain Property & Submit XML Sitemap',
     detail:
-      'Add kexora.in as a Domain Property in Google Search Console (DNS TXT record), then submit the full 11-URL sitemap under Indexing → Sitemaps.',
+      'Add kexora.in as a Domain Property in Google Search Console (DNS TXT record), then submit the full 12-URL sitemap under Indexing → Sitemaps.',
     copyValue: 'https://kexora.in/sitemap.xml',
     copyLabel: 'Copy Sitemap URL',
   },
@@ -421,11 +671,11 @@ export const SEVEN_DAY_INDEXING_PLAN: IndexingTask[] = [
   {
     id: 'day-5-inspect-tools',
     day: 'Day 5',
-    title: 'Index Tool Pages & Submit to Bing Webmaster Tools',
+    title: 'Index Tool Pages, News Hub & Soniclet Feature Blog',
     detail:
-      'Request indexing for /our-tools and the 4 utility pages in GSC, and import your verified property into Bing Webmaster Tools (which also feeds DuckDuckGo & AI Search via llms.txt).',
-    copyValue: 'https://kexora.in/llms.txt',
-    copyLabel: 'Copy llms.txt URL',
+      'Request indexing for /our-tools, /news, and /news/soniclet in GSC, and import your verified property into Bing Webmaster Tools (which also feeds DuckDuckGo & AI Search via llms.txt).',
+    copyValue: 'https://kexora.in/news/soniclet',
+    copyLabel: 'Copy Soniclet URL',
   },
   {
     id: 'day-6-404-audit',
@@ -441,7 +691,7 @@ export const SEVEN_DAY_INDEXING_PLAN: IndexingTask[] = [
     day: 'Day 7',
     title: 'Confirm Full Indexing & Branded Site Name on Google',
     detail:
-      'Search "site:kexora.in" and "Kexora" on Google to verify all 11 HTTPS pages are indexed, the square Kexora emblem replaces the globe icon, and Site Name updates from kexora.in to Kexora.',
+      'Search "site:kexora.in" and "Kexora" on Google to verify all 12 HTTPS pages are indexed, the square Kexora emblem replaces the globe icon, and Site Name updates from kexora.in to Kexora.',
     copyValue: 'site:kexora.in',
     copyLabel: 'Copy Search Query',
   },

@@ -75,7 +75,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
 
   const pricingTabContext = (() => {
     if (selectedBundleItems.length > 0) {
-      return `Bundle (${selectedBundleItems.length} Selected) · ${currency}`;
+      return `Bundle (${selectedBundleItems.length} Selected, ${currency})`;
     }
     if (searchQuery.trim()) {
       return `Pricing: ${searchQuery.trim()}`;
@@ -334,31 +334,31 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             </div>
           </BlurKex>
 
-          {/* 3-Column Tier Guide Strip */}
+          {/* 3-Column Tier Guide Hairline Strip */}
           <BlurKex
             direction="up"
             delay={0.08}
             blurPx={12}
-            className="grid grid-cols-1 md:grid-cols-3 gap-4 p-5 rounded-3xl bg-[#FAFAFB] border border-zinc-200/90 mb-10"
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 py-6 border-y border-zinc-200/90 mb-10"
           >
-            <div className="px-3 py-1">
-              <div className="text-xs font-mono font-bold text-zinc-950 mb-1">
+            <div className="space-y-1">
+              <div className="text-xs font-mono font-bold text-zinc-950">
                 01 · Basic Tier (Sabse Sasta / Starter)
               </div>
               <p className="text-xs text-zinc-600 leading-relaxed">
                 Designed for early-stage founders and tight budgets—delivers the core essential build with fast turnaround and 1 revision round.
               </p>
             </div>
-            <div className="px-3 py-1 md:border-l border-zinc-200/80">
-              <div className="text-xs font-mono font-bold text-zinc-950 mb-1">
+            <div className="space-y-1 md:pl-6 md:border-l border-zinc-200/80">
+              <div className="text-xs font-mono font-bold text-zinc-950">
                 02 · Standard Tier (Middle / Most Popular)
               </div>
               <p className="text-xs text-zinc-600 leading-relaxed">
                 Our most popular tier—includes custom UI/UX styling, 99+ speed optimization, full core features, and 2–3 dedicated revisions.
               </p>
             </div>
-            <div className="px-3 py-1 md:border-l border-zinc-200/80">
-              <div className="text-xs font-mono font-bold text-zinc-950 mb-1">
+            <div className="space-y-1 md:pl-6 md:border-l border-zinc-200/80">
+              <div className="text-xs font-mono font-bold text-zinc-950">
                 03 · Premium Tier (Max / Enterprise Scope)
               </div>
               <p className="text-xs text-zinc-600 leading-relaxed">
@@ -367,25 +367,25 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             </div>
           </BlurKex>
 
-          {/* Interactive Filter Toolbar: Search Input + Billing Type */}
+          {/* Interactive Filter Toolbar: Pill Search Input + Pill Billing Type */}
           <div className="space-y-4 mb-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search any service (e.g. Logo, GST, Android App, SEO, Game, WordPress)..."
                   aria-label="Search 24 Kexora services"
-                  className="w-full pl-10 pr-9 py-2.5 bg-[#FAFAFB] border border-zinc-300 rounded-xl text-xs sm:text-sm text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 transition-colors"
+                  className="w-full pl-11 pr-10 py-2.5 bg-zinc-50 border border-zinc-300 rounded-full text-xs sm:text-sm text-zinc-950 placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-950 transition-colors"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search query"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-950 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-zinc-400 hover:text-zinc-950 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -396,7 +396,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                 <span className="text-xs text-zinc-500 font-medium">
                   Billing Type:
                 </span>
-                <div className="inline-flex items-center p-1 bg-[#F4F4F6] rounded-xl border border-zinc-200/80">
+                <div className="inline-flex items-center p-1 bg-zinc-100 rounded-full border border-zinc-200/80">
                   {(
                     [
                       { id: 'all', label: 'All (24)' },
@@ -408,9 +408,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                       key={b.id}
                       type="button"
                       onClick={() => setBillingFilter(b.id)}
-                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`px-3.5 py-1.5 text-xs font-bold rounded-full transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                         billingFilter === b.id
-                          ? 'bg-white text-zinc-950 shadow-xs'
+                          ? 'bg-zinc-950 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
                       }`}
                     >
@@ -424,7 +424,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
 
           {/* Empty Search State */}
           {filteredServices.length === 0 ? (
-            <div className="p-12 text-center rounded-3xl border border-zinc-200 bg-[#FAFAFB]">
+            <div className="py-12 text-center border-y border-zinc-200">
               <p className="text-base font-bold text-zinc-950 font-[Outfit] mb-1">
                 No matching service found for &ldquo;{searchQuery}&rdquo;
               </p>
@@ -456,8 +456,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({
               </div>
             </div>
           ) : (
-            /* 24 Service Pricing Cards Grid — Each Card Has Basic, Standard & Premium Tiers */
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+            /* 24 Service Pricing Columns — Box-Free Hairline-Divided Editorial Layout */
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 items-stretch">
               {filteredServices.map((srv, idx) => {
                 const tiers = getServiceTiers(srv.id);
                 const activeTierId = getActiveTierForCard(srv.id);
@@ -489,51 +489,38 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                     direction="up"
                     staggerIndex={idx % 6}
                     blurPx={14}
-                    className={`group rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${
+                    className={`group pt-6 flex flex-col justify-between transition-colors duration-200 ${
                       isSelectedInBundle
-                        ? 'bg-zinc-950 text-white border-2 border-zinc-950 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.3)]'
-                        : 'bg-white text-zinc-950 border border-zinc-200/90 hover:border-zinc-950/60 shadow-[0_8px_28px_-10px_rgba(0,0,0,0.05)]'
+                        ? 'border-t-2 border-zinc-950'
+                        : 'border-t border-zinc-200 hover:border-zinc-950'
                     }`}
                   >
                     <div>
                       {/* Top Metadata Row */}
-                      <div
-                        className={`flex items-center justify-between gap-2 text-xs font-mono mb-2.5 ${
-                          isSelectedInBundle ? 'text-zinc-400' : 'text-zinc-500'
-                        }`}
-                      >
+                      <div className="flex items-center justify-between gap-2 text-xs font-mono mb-2.5 text-zinc-500">
                         <span>
                           {srv.index} · {srv.pillarName.split(' ')[0]} ·{' '}
                           {activeTier.turnaround}
                         </span>
-                        <span
-                          className={`font-bold tabular-nums ${
-                            isSelectedInBundle
-                              ? 'text-emerald-400'
-                              : 'text-emerald-700'
-                          }`}
-                        >
+                        <span className="font-bold tabular-nums text-emerald-700">
                           {savingsPercent}% Cheaper
                         </span>
                       </div>
 
                       {/* Service Title */}
-                      <h3
-                        className={`text-xl font-extrabold font-[Outfit] tracking-tight mb-2 ${
-                          isSelectedInBundle ? 'text-white' : 'text-zinc-950'
-                        }`}
-                      >
-                        {srv.title}
-                      </h3>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <h3 className="text-xl font-extrabold font-[Outfit] tracking-tight text-zinc-950">
+                          {srv.title}
+                        </h3>
+                        {isSelectedInBundle && (
+                          <span className="inline-flex items-center rounded-full bg-zinc-950 text-white px-2.5 py-0.5 text-[10px] font-bold shrink-0">
+                            In Bundle
+                          </span>
+                        )}
+                      </div>
 
-                      {/* 3-Tier In-Card Switcher (Basic | Standard | Premium) */}
-                      <div
-                        className={`grid grid-cols-3 gap-1.5 p-1 rounded-2xl mb-4 border ${
-                          isSelectedInBundle
-                            ? 'bg-zinc-900 border-zinc-800'
-                            : 'bg-[#F4F4F6] border-zinc-200/80'
-                        }`}
-                      >
+                      {/* 3-Tier In-Card Pill Switcher (Basic | Standard | Premium) */}
+                      <div className="grid grid-cols-3 gap-1 p-1 rounded-full mb-4 bg-zinc-100 border border-zinc-200/80">
                         {TIER_ORDER.map((tId) => {
                           const pkg = tiers[tId];
                           const tPrice =
@@ -546,14 +533,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                               key={tId}
                               type="button"
                               onClick={() => handleCardTierSwitch(srv.id, tId)}
-                              className={`py-2 px-2 rounded-xl text-center transition-all cursor-pointer ${
+                              className={`py-2 px-2 rounded-full text-center transition-all cursor-pointer ${
                                 isCurrentTier
-                                  ? isSelectedInBundle
-                                    ? 'bg-white text-zinc-950 shadow-xs font-extrabold'
-                                    : 'bg-zinc-950 text-white shadow-xs font-extrabold'
-                                  : isSelectedInBundle
-                                    ? 'text-zinc-400 hover:text-white'
-                                    : 'text-zinc-600 hover:text-zinc-950'
+                                  ? 'bg-zinc-950 text-white shadow-xs font-extrabold'
+                                  : 'text-zinc-600 hover:text-zinc-950'
                               }`}
                             >
                               <div className="text-[11px] font-bold leading-none">
@@ -569,30 +552,14 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                       </div>
 
                       {/* Active Tier Subtitle */}
-                      <p
-                        className={`text-xs sm:text-[13px] leading-relaxed mb-4 ${
-                          isSelectedInBundle ? 'text-zinc-300' : 'text-zinc-600'
-                        }`}
-                      >
+                      <p className="text-xs sm:text-[13px] leading-relaxed mb-4 text-zinc-600">
                         {activeTier.subtitle}
                       </p>
 
-                      {/* Active Tier Price & Savings Box */}
-                      <div
-                        className={`p-4 rounded-2xl mb-4 border transition-colors ${
-                          isSelectedInBundle
-                            ? 'bg-zinc-900 border-zinc-800'
-                            : 'bg-[#FAFAFB] border-zinc-200/80 group-hover:bg-zinc-100/70'
-                        }`}
-                      >
+                      {/* Active Tier Price & Savings Hairline Readout */}
+                      <div className="py-3.5 mb-4 border-y border-zinc-200/80">
                         <div className="flex items-center justify-between gap-2 text-[11px] font-mono mb-1">
-                          <span
-                            className={
-                              isSelectedInBundle
-                                ? 'text-zinc-400'
-                                : 'text-zinc-500'
-                            }
-                          >
+                          <span className="text-zinc-500">
                             {activeTier.tierLabel} Market:{' '}
                             <span className="line-through tabular-nums">
                               <span className="currency-symbol">{symbol}</span>
@@ -601,13 +568,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                               </span>
                             </span>
                           </span>
-                          <span
-                            className={`font-bold tabular-nums ${
-                              isSelectedInBundle
-                                ? 'text-emerald-400'
-                                : 'text-emerald-700'
-                            }`}
-                          >
+                          <span className="font-bold tabular-nums text-emerald-700">
                             Save <span className="currency-symbol">{symbol}</span>
                             <span className="price-num">
                               {savedAmount.toLocaleString()}
@@ -617,41 +578,17 @@ export const PricingPage: React.FC<PricingPageProps> = ({
 
                         <div className="flex items-baseline justify-between gap-2">
                           <div className="flex items-baseline gap-1">
-                            <span
-                              className={`currency-symbol text-xl font-bold ${
-                                isSelectedInBundle
-                                  ? 'text-white'
-                                  : 'text-zinc-950'
-                              }`}
-                            >
+                            <span className="currency-symbol text-xl font-bold text-zinc-950">
                               {symbol}
                             </span>
-                            <span
-                              className={`price-num text-2xl sm:text-3xl font-extrabold tracking-tight ${
-                                isSelectedInBundle
-                                  ? 'text-white'
-                                  : 'text-zinc-950'
-                              }`}
-                            >
+                            <span className="price-num text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
                               {kexoraPrice.toLocaleString()}
                             </span>
-                            <span
-                              className={`text-xs font-mono ml-1 ${
-                                isSelectedInBundle
-                                  ? 'text-zinc-400'
-                                  : 'text-zinc-500'
-                              }`}
-                            >
+                            <span className="text-xs font-mono ml-1 text-zinc-500">
                               / {srv.billingLabel}
                             </span>
                           </div>
-                          <span
-                            className={`text-[11px] font-mono inline-flex items-center gap-1 ${
-                              isSelectedInBundle
-                                ? 'text-zinc-300'
-                                : 'text-zinc-600'
-                            }`}
-                          >
+                          <span className="text-[11px] font-mono inline-flex items-center gap-1 text-zinc-600">
                             <Clock className="w-3 h-3" />
                             {activeTier.turnaround}
                           </span>
@@ -659,34 +596,20 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                       </div>
 
                       {/* Deliverables List for Selected Tier */}
-                      <div
-                        className={`text-[11px] font-mono uppercase tracking-wider mb-2 ${
-                          isSelectedInBundle ? 'text-zinc-400' : 'text-zinc-500'
-                        }`}
-                      >
+                      <div className="text-[11px] font-mono uppercase tracking-wider mb-2 text-zinc-500">
                         {activeTier.tierLabel} Tier Deliverables:
                       </div>
-                      <ul
-                        className={`space-y-2 mb-6 text-xs ${
-                          isSelectedInBundle ? 'text-zinc-300' : 'text-zinc-700'
-                        }`}
-                      >
+                      <ul className="space-y-2 mb-6 text-xs text-zinc-700">
                         {activeTier.deliverables.map((deliv, dIdx) => (
                           <li key={dIdx} className="flex items-start gap-2">
-                            <Check
-                              className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                                isSelectedInBundle
-                                  ? 'text-emerald-400'
-                                  : 'text-zinc-950'
-                              }`}
-                            />
+                            <Check className="w-3.5 h-3.5 shrink-0 mt-0.5 text-zinc-950" />
                             <span>{deliv}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    {/* Dual Action Row: Add Tier to Bundle OR Book Tier Quotation Now */}
+                    {/* Dual Pill Action Row: Add Tier to Bundle OR Book Tier Quotation Now */}
                     <div className="grid grid-cols-2 gap-2.5 pt-2">
                       <button
                         type="button"
@@ -695,13 +618,13 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                         }
                         className={`py-3 px-3 text-xs sm:text-sm font-bold rounded-full border transition-all duration-200 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                           isSelectedInBundle
-                            ? 'bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700'
-                            : 'bg-white border-zinc-300 text-zinc-800 hover:border-zinc-950 hover:text-zinc-950'
+                            ? 'bg-emerald-700 border-emerald-700 text-white hover:bg-emerald-800'
+                            : 'bg-zinc-100 border-zinc-200/90 text-zinc-800 hover:border-zinc-950 hover:text-zinc-950'
                         }`}
                       >
                         {isSelectedInBundle ? (
                           <>
-                            <Check className="w-4 h-4 text-emerald-400" />
+                            <Check className="w-4 h-4" />
                             <span>{activeTier.tierLabel} Added</span>
                           </>
                         ) : (
@@ -725,11 +648,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                             quote.formattedBrief
                           );
                         }}
-                        className={`py-3 px-3 text-xs sm:text-sm font-extrabold rounded-full transition-all duration-200 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                          isSelectedInBundle
-                            ? 'bg-white text-zinc-950 hover:bg-zinc-200 shadow-sm'
-                            : 'bg-zinc-950 text-white hover:bg-zinc-800 shadow-sm'
-                        }`}
+                        className="py-3 px-3 text-xs sm:text-sm font-extrabold rounded-full transition-all duration-200 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer bg-zinc-950 text-white hover:bg-zinc-800"
                       >
                         <span>Book {activeTier.tierLabel}</span>
                         <ArrowUpRight className="w-4 h-4" />
@@ -758,31 +677,31 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             </h2>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-zinc-200 bg-white shadow-xs">
+          <div className="overflow-x-auto border-y border-zinc-200">
             <table className="w-full text-left text-xs sm:text-sm border-collapse tabular-nums">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-100/80 text-xs font-bold text-zinc-700">
-                  <th className="py-4 px-6">Deliverable / Capability</th>
-                  <th className="py-4 px-6">Beginner Plan</th>
-                  <th className="py-4 px-6 text-zinc-950">
+                <tr className="border-b border-zinc-200 text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                  <th className="py-4 pr-6">Deliverable / Capability</th>
+                  <th className="py-4 px-5">Beginner Plan</th>
+                  <th className="py-4 px-5 text-zinc-950">
                     Creative Plan (Popular)
                   </th>
-                  <th className="py-4 px-6">Expert Plan</th>
+                  <th className="py-4 pl-5">Expert Plan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 text-zinc-700">
                 {comparisonRows.map((row, i) => (
-                  <tr key={i} className="hover:bg-zinc-50 transition-colors">
-                    <td className="py-3.5 px-6 font-bold text-zinc-950">
+                  <tr key={i} className="hover:bg-black/[0.02] transition-colors">
+                    <td className="py-4 pr-6 font-bold text-zinc-950">
                       {row.feature}
                     </td>
-                    <td className="py-3.5 px-6 text-zinc-600 font-mono text-xs">
+                    <td className="py-4 px-5 text-zinc-600 font-mono text-xs">
                       {row.beginner}
                     </td>
-                    <td className="py-3.5 px-6 text-zinc-950 font-bold font-mono text-xs">
+                    <td className="py-4 px-5 text-zinc-950 font-bold font-mono text-xs">
                       {row.creative}
                     </td>
-                    <td className="py-3.5 px-6 text-zinc-950 font-mono text-xs">
+                    <td className="py-4 pl-5 text-zinc-950 font-mono text-xs">
                       {row.expert}
                     </td>
                   </tr>

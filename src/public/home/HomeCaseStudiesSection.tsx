@@ -106,8 +106,8 @@ export const HomeCaseStudiesSection: React.FC<HomeCaseStudiesSectionProps> = ({
             })}
           </div>
 
-          {/* Interactive Split Spotlight Card — Clean Single-Elevation Architecture */}
-          <div className="rounded-[2.25rem] bg-white border border-zinc-200/90 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.09)] overflow-hidden">
+          {/* Interactive Split Spotlight — Box-Free Hairline-Divided Editorial Layout */}
+          <div className="pt-8 border-t border-zinc-200/90">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeCase.id}
@@ -115,10 +115,10 @@ export const HomeCaseStudiesSection: React.FC<HomeCaseStudiesSectionProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="grid grid-cols-1 lg:grid-cols-12 items-stretch"
+                className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch"
               >
                 {/* Left Visual Spotlight Frame (5 cols) */}
-                <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[360px] bg-zinc-950 overflow-hidden flex flex-col justify-between p-7 sm:p-9 text-white">
+                <div className="lg:col-span-5 relative min-h-[280px] sm:min-h-[380px] rounded-3xl bg-zinc-950 overflow-hidden flex flex-col justify-between p-7 sm:p-9 text-white">
                   <ProtectedImage
                     src={activeCase.image}
                     alt={activeCase.title}
@@ -158,8 +158,8 @@ export const HomeCaseStudiesSection: React.FC<HomeCaseStudiesSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Right Architectural Breakdown (7 cols — Clean Hairline Dividers, Zero Nested Boxes) */}
-                <div className="lg:col-span-7 p-7 sm:p-10 lg:p-11 flex flex-col justify-between gap-7">
+                {/* Right Architectural Breakdown (7 cols — Clean Hairline Dividers, Zero Outer Box) */}
+                <div className="lg:col-span-7 py-1 flex flex-col justify-between gap-7">
                   <div className="space-y-6">
                     <div className="space-y-2.5">
                       <div className="text-xs font-bold uppercase tracking-[0.14em] text-zinc-500">

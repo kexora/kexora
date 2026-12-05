@@ -8,10 +8,17 @@ import {
   getCanonicalUrl,
   resolveRoute,
   getRouteSeo,
+  getRouteStructuredData,
   getSuggestedRoutes,
+  getTabTitleForPath,
   isKnownValidPath,
   SEVEN_DAY_INDEXING_PLAN,
 } from './seoRegistry';
+import {
+  PUBLISHED_NEWS_POSTS,
+  SONICLET_FAQS,
+  SONICLET_PLAY_STORE_URL,
+} from './sonicletNewsData';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,7 +26,16 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 // 1. Canonical configuration, origin hygiene & route coverage
 assert.equal(CANONICAL_ORIGIN, 'https://kexora.in');
-assert.equal(SEO_ROUTES.length, 11, 'Expected 11 canonical routes (7 core + 4 tools)');
+assert.equal(
+  SEO_ROUTES.length,
+  12,
+  'Expected 12 canonical routes (7 core + 4 tools + /news/soniclet)'
+);
+assert.equal(
+  PUBLISHED_NEWS_POSTS.length,
+  1,
+  'Expected /news to list only real published posts (currently 1: Soniclet)'
+);
 
 // Homepage canonical must be strictly https://kexora.in/
 const homeRoute = SEO_ROUTES.find((r) => r.path === '/');
@@ -27,7 +43,48 @@ assert.ok(homeRoute, 'Expected root homepage route in SEO_ROUTES');
 assert.equal(getCanonicalUrl(homeRoute.path), 'https://kexora.in/');
 
 // Every other route canonical must start with https://kexora.in/ and MUST NOT end with /
+// Every browser tab title must use clean " | " format with zero "·" or "—" separators
+const EXPECTED_STATIC_TAB_TITLES: Record<string, string> = {
+  '/': 'Kexora',
+  '/services': 'Services | Kexora',
+  '/pricing': 'Pricing | Kexora',
+  '/our-tools': 'Tools | Kexora',
+  '/our-tools/seo-audit': 'SEO Audit | Kexora',
+  '/our-tools/cost-calculator': 'Cost Estimator | Kexora',
+  '/our-tools/whatsapp-reader': 'WhatsApp Reader | Kexora',
+  '/our-tools/schema-generator': 'Schema Builder | Kexora',
+  '/about-us': 'About | Kexora',
+  '/contact': 'Contact | Kexora',
+  '/news': 'News | Kexora',
+  '/news/soniclet': 'Soniclet | Kexora',
+};
+
 for (const route of SEO_ROUTES) {
+  assert.equal(
+    route.tabTitle.includes('·'),
+    false,
+    `Route ${route.path} tabTitle must not contain middle dot (·): ${route.tabTitle}`
+  );
+  assert.equal(
+    route.tabTitle.includes('—'),
+    false,
+    `Route ${route.path} tabTitle must not contain em dash (—): ${route.tabTitle}`
+  );
+  assert.equal(
+    getTabTitleForPath(route.path),
+    route.tabTitle,
+    `getTabTitleForPath(${route.path}) must match route.tabTitle`
+  );
+  assert.ok(
+    EXPECTED_STATIC_TAB_TITLES[route.path],
+    `Unexpected route not in EXPECTED_STATIC_TAB_TITLES: ${route.path}`
+  );
+  assert.equal(
+    route.tabTitle,
+    EXPECTED_STATIC_TAB_TITLES[route.path],
+    `Unexpected tabTitle for ${route.path}`
+  );
+
   const canonical = getCanonicalUrl(route.path);
   assert.equal(canonical.startsWith('http://'), false, `Route ${route.path} must not use http://`);
   assert.equal(
@@ -54,6 +111,7 @@ for (const route of SEO_ROUTES) {
     );
   }
 }
+assert.equal(getTabTitleForPath('/non-existent-route'), 'Page Not Found | Kexora');
 
 // 2. Valid routes, trailing-slash variants, .html variants & aliases resolve cleanly without 404
 const homeRes = resolveRoute('/');
@@ -76,9 +134,12 @@ const trailingSlashCases: Array<{ input: string; expected: string }> = [
   { input: '/services/', expected: '/services' },
   { input: '/about-us/', expected: '/about-us' },
   { input: '/news/', expected: '/news' },
+  { input: '/news/soniclet/', expected: '/news/soniclet' },
+  { input: '/soniclet/', expected: '/news/soniclet' },
   { input: '/our-tools/', expected: '/our-tools' },
   { input: '/our-tools/seo-audit/', expected: '/our-tools/seo-audit' },
   { input: '/contact.html', expected: '/contact' },
+  { input: '/news/soniclet.html', expected: '/news/soniclet' },
   { input: '/our-tools/seo-audit.html', expected: '/our-tools/seo-audit' },
 ];
 for (const tc of trailingSlashCases) {
@@ -89,6 +150,20 @@ for (const tc of trailingSlashCases) {
   }
 }
 
+// Verify /news/soniclet resolves with exact metadata
+const sonicletHubRes = resolveRoute('/news/soniclet');
+assert.equal(sonicletHubRes.status, 'ok');
+if (sonicletHubRes.status === 'ok') {
+  assert.equal(sonicletHubRes.tab, 'news');
+  assert.equal(sonicletHubRes.newsSection, 'soniclet');
+  assert.equal(sonicletHubRes.canonicalPath, '/news/soniclet');
+}
+
+const sonicletSeo = getRouteSeo('news', null, 'soniclet');
+assert.equal(sonicletSeo.path, '/news/soniclet');
+assert.equal(sonicletSeo.tabTitle, 'Soniclet | Kexora');
+assert.equal(sonicletSeo.schemaType, 'BlogPosting');
+
 const toolRes = resolveRoute('/our-tools/seo-audit');
 assert.equal(toolRes.status, 'ok');
 if (toolRes.status === 'ok') {
@@ -96,18 +171,23 @@ if (toolRes.status === 'ok') {
   assert.equal(toolRes.toolSlug, 'seo-audit');
 }
 
-// 3. Invalid paths & invalid tool slugs return real 404 (no Soft-404 to home!)
-const unknownRes = resolveRoute('/wrong-way-page');
-assert.equal(unknownRes.status, 'error');
-if (unknownRes.status === 'error') {
-  assert.equal(unknownRes.errorCode, 404);
-}
-assert.equal(isKnownValidPath('/wrong-way-page'), false);
-
-const badToolRes = resolveRoute('/our-tools/non-existent-tool');
-assert.equal(badToolRes.status, 'error');
-if (badToolRes.status === 'error') {
-  assert.equal(badToolRes.errorCode, 404);
+// 3. Invalid paths, invalid tool slugs, and deleted/unknown news slugs return real 404 (no Soft-404!)
+for (const badPath of [
+  '/wrong-way-page',
+  '/our-tools/non-existent-tool',
+  '/news/non-existent-post',
+  '/news/custom-code-vs-cms-2026',
+  '/news/soniclet/extract-m4a-audio-from-video-offline-android',
+  '/news/soniclet/drive-mode-safer-car-music-controls',
+  '/news/soniclet/non-existent-guide',
+]) {
+  const res = resolveRoute(badPath);
+  assert.equal(res.status, 'error', `Expected ${badPath} to return error`);
+  if (res.status === 'error') {
+    assert.equal(res.errorCode, 404);
+  }
+  assert.equal(isKnownValidPath(badPath), false);
+  assert.equal(getTabTitleForPath(badPath), 'Page Not Found | Kexora');
 }
 
 // 4. Explicit 403 and 500 error preview routes
@@ -126,11 +206,57 @@ assert.equal(pricingSuggestions[0].path, '/pricing');
 const servicesSuggestions = getSuggestedRoutes('/servce');
 assert.equal(servicesSuggestions[0].path, '/services');
 
-// 6. Metadata & 7-Day indexing plan validation
+// 6. Metadata, Structured Data & 7-Day indexing plan validation
 const pricingSeo = getRouteSeo('pricing', null);
 assert.ok(pricingSeo.title.includes('Kexora'));
 assert.equal(pricingSeo.breadcrumbs.length, 2);
 assert.equal(SEVEN_DAY_INDEXING_PLAN.length, 7);
+
+// Validate /news structured data (CollectionPage + Blog + BreadcrumbList)
+const newsSchema = getRouteStructuredData('/news') as { '@graph': Record<string, unknown>[] } | null;
+assert.ok(newsSchema && Array.isArray(newsSchema['@graph']), '/news must emit JSON-LD @graph');
+assert.ok(
+  newsSchema['@graph'].some((n) => Array.isArray(n['@type']) && n['@type'].includes('Blog')),
+  '/news JSON-LD must include Blog / CollectionPage'
+);
+assert.ok(
+  newsSchema['@graph'].some((n) => n['@type'] === 'BreadcrumbList'),
+  '/news JSON-LD must include BreadcrumbList'
+);
+
+// Validate /news/soniclet structured data (BlogPosting + SoftwareApplication + FAQPage + BreadcrumbList)
+const sonicletSchema = getRouteStructuredData('/news/soniclet') as {
+  '@graph': Record<string, unknown>[];
+} | null;
+assert.ok(
+  sonicletSchema && Array.isArray(sonicletSchema['@graph']),
+  '/news/soniclet must emit JSON-LD @graph'
+);
+const blogPostingNode = sonicletSchema['@graph'].find((n) => n['@type'] === 'BlogPosting');
+assert.ok(blogPostingNode, '/news/soniclet JSON-LD must include BlogPosting');
+assert.ok(
+  blogPostingNode.datePublished && blogPostingNode.dateModified,
+  '/news/soniclet BlogPosting must include datePublished and dateModified'
+);
+
+const softwareNode = sonicletSchema['@graph'].find((n) => n['@type'] === 'SoftwareApplication');
+assert.ok(softwareNode, '/news/soniclet JSON-LD must include SoftwareApplication');
+assert.equal(softwareNode.name, 'Soniclet Music Player');
+assert.equal(softwareNode.operatingSystem, 'Android');
+assert.equal(softwareNode.applicationCategory, 'MultimediaApplication');
+assert.equal(softwareNode.installUrl, SONICLET_PLAY_STORE_URL);
+assert.equal(softwareNode.downloadUrl, SONICLET_PLAY_STORE_URL);
+
+const faqNode = sonicletSchema['@graph'].find((n) => n['@type'] === 'FAQPage');
+assert.ok(faqNode, '/news/soniclet JSON-LD must include FAQPage');
+assert.equal(
+  Array.isArray(faqNode.mainEntity) ? faqNode.mainEntity.length : 0,
+  SONICLET_FAQS.length,
+  '/news/soniclet FAQPage must match SONICLET_FAQS 1:1'
+);
+
+const sonicletBreadcrumb = sonicletSchema['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+assert.ok(sonicletBreadcrumb, '/news/soniclet JSON-LD must include BreadcrumbList');
 
 // 7. JobPosting JSON-LD structured data validation (prevents GSC missing-field issues)
 function extractJsonLdBlocks(html: string): unknown[] {
@@ -145,7 +271,10 @@ function extractJsonLdBlocks(html: string): unknown[] {
   return blocks;
 }
 
-function collectJobPostingNodes(node: unknown, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
+function collectJobPostingNodes(
+  node: unknown,
+  out: Record<string, unknown>[] = []
+): Record<string, unknown>[] {
   if (!node || typeof node !== 'object') return out;
   if (Array.isArray(node)) {
     for (const item of node) collectJobPostingNodes(item, out);
@@ -170,10 +299,7 @@ function collectJobPostingNodes(node: unknown, out: Record<string, unknown>[] = 
 function assertValidJobPostingSchema(job: Record<string, unknown>, sourceLabel: string) {
   const rawLocation = job.jobLocation;
   const locations = Array.isArray(rawLocation) ? rawLocation : rawLocation ? [rawLocation] : [];
-  assert.ok(
-    locations.length > 0,
-    `${sourceLabel}: JobPosting must define jobLocation`
-  );
+  assert.ok(locations.length > 0, `${sourceLabel}: JobPosting must define jobLocation`);
 
   for (const loc of locations) {
     assert.ok(loc && typeof loc === 'object', `${sourceLabel}: jobLocation entry must be an object`);
@@ -202,24 +328,14 @@ function assertValidJobPostingSchema(job: Record<string, unknown>, sourceLabel: 
   }
 
   const baseSalary = job.baseSalary as Record<string, unknown> | undefined;
-  assert.ok(
-    baseSalary && typeof baseSalary === 'object',
-    `${sourceLabel}: JobPosting missing baseSalary`
-  );
-  assert.equal(
-    baseSalary['@type'],
-    'MonetaryAmount',
-    `${sourceLabel}: baseSalary.@type must be MonetaryAmount`
-  );
+  assert.ok(baseSalary && typeof baseSalary === 'object', `${sourceLabel}: JobPosting missing baseSalary`);
+  assert.equal(baseSalary['@type'], 'MonetaryAmount', `${sourceLabel}: baseSalary.@type must be MonetaryAmount`);
   assert.ok(
     typeof baseSalary.currency === 'string' && baseSalary.currency.trim().length > 0,
     `${sourceLabel}: baseSalary.currency is required`
   );
   const salaryValue = baseSalary.value as Record<string, unknown> | undefined;
-  assert.ok(
-    salaryValue && typeof salaryValue === 'object',
-    `${sourceLabel}: baseSalary.value is required`
-  );
+  assert.ok(salaryValue && typeof salaryValue === 'object', `${sourceLabel}: baseSalary.value is required`);
   const hasNumericSalary =
     typeof salaryValue.value === 'number' ||
     (typeof salaryValue.minValue === 'number' && typeof salaryValue.maxValue === 'number');
@@ -272,9 +388,19 @@ assertValidJobPostingSchema(
   'valid-job-fixture'
 );
 
-// Validate all JSON-LD blocks & canonical tags emitted in index.html
+// Validate all JSON-LD blocks, clean default <title>, inline title script & canonical tags in index.html
 const indexHtmlPath = path.join(REPO_ROOT, 'index.html');
 const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
+assert.ok(
+  indexHtml.includes('<title>Kexora</title>'),
+  'index.html must set default <title>Kexora</title>'
+);
+for (const route of SEO_ROUTES) {
+  assert.ok(
+    indexHtml.includes(`'${route.tabTitle}'`),
+    `index.html synchronous first-paint title script is missing tabTitle "${route.tabTitle}" for ${route.path}`
+  );
+}
 assert.ok(
   indexHtml.includes('<link rel="canonical" href="https://kexora.in/" />'),
   'index.html must declare homepage canonical https://kexora.in/'
@@ -283,8 +409,14 @@ assert.equal(indexHtml.includes('http://kexora.in'), false, 'index.html must not
 assert.equal(indexHtml.includes('www.kexora.in'), false, 'index.html must not contain www.kexora.in');
 const indexJsonLd = extractJsonLdBlocks(indexHtml);
 assert.ok(indexJsonLd.length >= 1, 'Expected at least 1 JSON-LD block in index.html');
-for (const jobNode of collectJobPostingNodes(indexJsonLd)) {
-  assertValidJobPostingSchema(jobNode, 'index.html');
+assert.equal(collectJobPostingNodes(indexJsonLd).length, 0, 'index.html must not emit fake JobPosting');
+
+function escapeHtmlAttrForTest(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 // Validate Cloudflare flat HTML prerender output in dist/ when build output exists
@@ -292,6 +424,7 @@ const distDir = path.join(REPO_ROOT, 'dist');
 if (fs.existsSync(distDir)) {
   for (const route of SEO_ROUTES) {
     const expectedCanonical = getCanonicalUrl(route.path);
+    const expectedEscapedTabTitle = escapeHtmlAttrForTest(route.tabTitle);
     const cleanRelPath = route.path.replace(/^\/+|\/+$/g, '');
     const htmlFile =
       route.path === '/'
@@ -310,6 +443,10 @@ if (fs.existsSync(distDir)) {
 
     const routeHtml = fs.readFileSync(htmlFile, 'utf-8');
     assert.ok(
+      routeHtml.includes(`<title>${expectedEscapedTabTitle}</title>`),
+      `Prerendered ${route.path} <title> mismatch; expected <title>${expectedEscapedTabTitle}</title>`
+    );
+    assert.ok(
       routeHtml.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
       `Prerendered ${route.path} canonical mismatch; expected ${expectedCanonical}`
     );
@@ -322,9 +459,30 @@ if (fs.existsSync(distDir)) {
 
     const blocks = extractJsonLdBlocks(routeHtml);
     assert.ok(blocks.length >= 1, `Expected JSON-LD in prerendered ${route.path}`);
-    for (const jobNode of collectJobPostingNodes(blocks)) {
-      assertValidJobPostingSchema(jobNode, `dist${route.path}`);
+    assert.equal(
+      collectJobPostingNodes(blocks).length,
+      0,
+      `Prerendered ${route.path} must not contain fake JobPosting JSON-LD`
+    );
+
+    if (route.path === '/news/soniclet') {
+      const rawJson = JSON.stringify(blocks);
+      assert.ok(rawJson.includes('"BlogPosting"'), 'Prerendered /news/soniclet missing BlogPosting');
+      assert.ok(rawJson.includes('"SoftwareApplication"'), 'Prerendered /news/soniclet missing SoftwareApplication');
+      assert.ok(rawJson.includes('"FAQPage"'), 'Prerendered /news/soniclet missing FAQPage');
+      assert.ok(rawJson.includes('"BreadcrumbList"'), 'Prerendered /news/soniclet missing BreadcrumbList');
     }
+  }
+
+  // Ensure deleted news sub-article HTML files are NOT present in dist/news/
+  const distNewsDir = path.join(distDir, 'news');
+  if (fs.existsSync(distNewsDir)) {
+    const entries = fs.readdirSync(distNewsDir);
+    assert.deepEqual(
+      entries,
+      ['soniclet.html'],
+      `Expected dist/news to contain only ['soniclet.html'], found ${JSON.stringify(entries)}`
+    );
   }
 }
 
@@ -339,8 +497,12 @@ for (const route of SEO_ROUTES) {
     `scripts/prerender-routes.mjs is missing canonical route ${route.path}`
   );
   assert.ok(
+    prerenderScript.includes(`tabTitle: '${route.tabTitle}'`),
+    `scripts/prerender-routes.mjs tabTitle is out of sync for ${route.path}`
+  );
+  assert.ok(
     prerenderScript.includes(route.title),
-    `scripts/prerender-routes.mjs title is out of sync for ${route.path}`
+    `scripts/prerender-routes.mjs SEO title is out of sync for ${route.path}`
   );
 }
 
@@ -384,5 +546,5 @@ assert.equal(
 );
 
 console.log(
-  'All Kexora SEO registry, Cloudflare flat HTML canonical, sitemap/robots, JobPosting & 404/403/500 tests passed!'
+  `All Kexora SEO registry (${SEO_ROUTES.length} routes), Soniclet JSON-LD, Cloudflare flat HTML canonical, sitemap/robots, JobPosting & 404/403/500 tests passed!`
 );

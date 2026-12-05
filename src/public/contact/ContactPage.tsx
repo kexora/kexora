@@ -168,13 +168,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-2.5">
+                    <div className="divide-y divide-zinc-200/80 border-t border-zinc-200/80">
                       {KEXORA_COMPANY_INFO.contact.emails.map((item) => {
                         const isCopied = copiedEmail === item.address;
                         return (
                           <div
                             key={item.address}
-                            className="p-3.5 rounded-2xl bg-white border border-zinc-200/90 hover:border-zinc-950/40 transition-colors flex items-center justify-between gap-3"
+                            className="py-3.5 flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
                               <div className="text-[11px] font-semibold text-zinc-500">
@@ -194,7 +194,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                             <button
                               type="button"
                               onClick={() => handleCopyEmail(item.address)}
-                              className="px-3 py-1.5 rounded-full bg-zinc-50 border border-zinc-300 hover:border-zinc-950 text-xs font-semibold text-zinc-800 hover:text-zinc-950 transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                              className="px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-950 text-xs font-semibold text-zinc-800 hover:text-white transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                             >
                               {isCopied ? (
                                 <>
@@ -257,8 +257,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                   Leadership Reviewing Your Brief
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-zinc-200/90">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-4 border-y border-zinc-200/80">
+                  <div className="flex items-center gap-3.5">
                     <ProtectedImage
                       src={KEXORA_MEDIA_VAULT.RAJAN_KX}
                       alt="Rajan Singh — CEO & Strategy Head"
@@ -280,7 +280,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-zinc-200/90">
+                  <div className="flex items-center gap-3.5">
                     <ProtectedImage
                       src={KEXORA_MEDIA_VAULT.ADITYA_CTO}
                       alt="Aditya Singh — CTO & Lead Developer"
@@ -328,23 +328,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 </div>
               </div>
 
-              {/* Helpful Quick Links */}
-              <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-bold text-zinc-950">
+              {/* Helpful Quick Pill Links */}
+              <div className="pt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-zinc-950">
                 <button
                   type="button"
                   onClick={() => onNavigatePage('pricing')}
-                  className="inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
+                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>Compare Pricing Plans</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-zinc-300" aria-hidden="true">
-                  ·
-                </span>
                 <button
                   type="button"
                   onClick={() => onNavigatePage('services')}
-                  className="inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
+                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>Explore All 4 Service Pillars</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />

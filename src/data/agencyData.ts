@@ -1,4 +1,4 @@
-import { ServiceItem, CaseStudy, PricingPlan, NewsArticle } from '../types';
+import { ServiceItem, CaseStudy, PricingPlan } from '../types';
 
 export const KEXORA_COMPANY_INFO = {
   name: 'Kexora',
@@ -846,54 +846,6 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Automated vendor payouts and GST-compliant invoice generation',
     ],
     techStack: ['Custom E-Commerce', 'Razorpay & UPI', 'Product JSON-LD', 'Google My Business'],
-  },
-];
-
-export const NEWS_ARTICLES: NewsArticle[] = [
-  {
-    id: 'custom-code-vs-cms-2026',
-    title: 'Why Custom-Coded Websites Outperform Generic Drag-and-Drop Templates in 2026',
-    category: 'Web Engineering · Core Web Vitals',
-    date: 'October 2026',
-    readTime: '4 min read',
-    author: 'Rajan Singh, CEO & Strategy Head',
-    highlightMetric: '0.3s LCP · 99+ PageSpeed',
-    excerpt: 'When every second of load time costs up to 20% of your mobile conversions, relying on heavy page-builder templates holds your brand back.',
-    content: [
-      'Many growing businesses start with generic drag-and-drop website builders or bloated multi-purpose themes. While convenient on day one, these templates bundle megabytes of unused scripts that throttle mobile performance.',
-      'At Kexora, our "Performance Over Everything" engineering philosophy focuses on clean, custom-coded React, Vite, and semantic HTML5 architectures. Your website loads in 0.3 seconds and scores 99+ on Google Lighthouse.',
-      'The result is immediate: lower bounce rates, stronger brand authority, and significantly higher enquiry conversion from both organic Google search and social media campaigns.',
-    ],
-  },
-  {
-    id: 'digi-sagun-digital-india',
-    title: 'Expanding Into Mobile App & Game Development Alongside Digi Sagun & WhatsApp Reader',
-    category: 'Kexora Lab · App & Game Studio',
-    date: 'September 2026',
-    readTime: '3 min read',
-    author: 'Kexora Product Team',
-    highlightMetric: 'Android, iOS & Web Games',
-    excerpt: 'How Kexora builds high-speed mobile applications, interactive 2D/3D games, and browser utilities like the WhatsApp Message Reader.',
-    content: [
-      'Great software engineering spans across web, mobile apps, and interactive gaming experiences. Alongside our custom web and e-commerce builds, Kexora’s app and game development division crafts Android/iOS applications and 2D/3D interactive games.',
-      'Our WhatsApp Message Reader allows businesses and individuals to load exported .txt chat logs and immediately search, filter by participant, and inspect conversations in a clean timeline without uploading sensitive data to external servers.',
-      'Similarly, our Digi Sagun application demonstrates how traditional ledger workflows can be transformed into mobile-first digital products with instant search and PDF reporting.',
-    ],
-  },
-  {
-    id: 'ai-seo-google-sitelinks',
-    title: 'Mastering AI-SEO & Schema.org: How to Earn Full Google SERP Sitelinks for Your Brand',
-    category: 'AI-SEO · Search Architecture',
-    date: 'August 2026',
-    readTime: '5 min read',
-    author: 'Rajan Singh, CEO & Strategy Head',
-    highlightMetric: '6+ Rich Sitelinks Indexed',
-    excerpt: 'A deep dive into how Google’s search engine and AI Overviews parse Organization, WebSite, and ProfessionalService JSON-LD graphs.',
-    content: [
-      'When prospective clients search your company name on Google, does your result command half the screen with rich sitelinks—About Us, Services, Pricing Plan, Contact Us, News—or does it show a single plain link?',
-      'Earning rich sitelinks and AI Overview citations requires more than keywords. It demands strict semantic HTML hierarchy, canonical URL hygiene, fast Core Web Vitals, and interconnected Schema.org JSON-LD graphs.',
-      'Every custom website delivered by Kexora ships with pre-validated Organization, WebSite, Service, and FAQPage structured data so search engines understand your exact business offerings from day one.',
-    ],
   },
 ];
 

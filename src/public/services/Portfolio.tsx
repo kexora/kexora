@@ -72,7 +72,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ openContactModal }) => {
           </div>
         </BlurKex>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12">
           {filteredStudies.map((study, idx) => (
             <BlurKex
               key={study.id}
@@ -80,10 +80,10 @@ export const Portfolio: React.FC<PortfolioProps> = ({ openContactModal }) => {
               direction="up"
               staggerIndex={idx}
               blurPx={14}
-              className={`group overflow-hidden flex flex-col justify-between ${KEXORA_THEME.classes.cardOnWhite}`}
+              className="group flex flex-col justify-between gap-5"
             >
-              <div>
-                <div className="relative aspect-[16/10] overflow-hidden bg-zinc-900">
+              <div className="space-y-5">
+                <div className="relative aspect-[16/10] rounded-3xl overflow-hidden bg-zinc-900">
                   <ProtectedImage
                     src={study.image}
                     alt={study.title}
@@ -101,7 +101,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ openContactModal }) => {
                   </div>
                 </div>
 
-                <div className="p-7 space-y-2.5">
+                <div className="space-y-2.5">
                   <div className="text-xs font-semibold text-zinc-500">
                     {study.categoryLabel}
                   </div>
@@ -114,14 +114,14 @@ export const Portfolio: React.FC<PortfolioProps> = ({ openContactModal }) => {
                 </div>
               </div>
 
-              <div className="px-7 py-4 border-t border-zinc-200/80 flex items-center justify-between gap-2">
+              <div className="pt-4 border-t border-zinc-200/80 flex items-center justify-between gap-2">
                 <div className="text-[11px] text-zinc-500 truncate">
                   {study.techStack.slice(0, 3).join(' · ')}
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedCaseStudy(study)}
-                  className="px-4.5 py-2 text-sm font-bold text-zinc-950 bg-white group-hover:bg-zinc-950 group-hover:text-white border border-zinc-300 group-hover:border-zinc-950 rounded-full flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all duration-300 cursor-pointer"
+                  className="px-4 py-2 text-sm font-bold text-zinc-950 bg-zinc-100 group-hover:bg-zinc-950 group-hover:text-white border border-zinc-200/90 group-hover:border-zinc-950 rounded-full flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all duration-300 cursor-pointer"
                 >
                   <span>View Details</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -160,14 +160,14 @@ export const Portfolio: React.FC<PortfolioProps> = ({ openContactModal }) => {
               {selectedCaseStudy.title}
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-5 rounded-2xl bg-[#F8F8FA] border border-zinc-200 space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-4 border-y border-zinc-200 text-xs">
+              <div className="space-y-1.5">
                 <div className="font-bold text-zinc-950">The Problem</div>
                 <p className="text-zinc-600 leading-relaxed">
                   {selectedCaseStudy.challenge}
                 </p>
               </div>
-              <div className="p-5 rounded-2xl bg-[#F8F8FA] border border-zinc-200 space-y-1.5">
+              <div className="space-y-1.5 sm:pl-6 sm:border-l sm:border-zinc-200">
                 <div className="font-bold text-zinc-950">How Kexora Solved It</div>
                 <p className="text-zinc-600 leading-relaxed">
                   {selectedCaseStudy.solution}

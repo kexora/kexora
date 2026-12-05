@@ -99,8 +99,8 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
           )}
         </BlurKex>
 
-        {/* Modern 3-Column Service Cards with Interactive 3-Tier Switcher */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 mb-14">
+        {/* Box-Free Hairline-Divided 3-Column Service Capabilities with Interactive 3-Tier Switcher */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 mb-16">
           {SERVICES_DATA.map((service, idx) => {
             const tiers = getServiceTiers(service.title);
             const activeTierId = getTierForService(service.id);
@@ -115,12 +115,12 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
                 direction="up"
                 staggerIndex={idx}
                 blurPx={14}
-                className={`group p-7 sm:p-8 flex flex-col justify-between ${KEXORA_THEME.classes.cardOnWhite}`}
+                className="group pt-7 border-t border-zinc-200 hover:border-zinc-950 transition-colors flex flex-col justify-between"
               >
                 <div>
                   {/* Top Icon & Number Row */}
                   <div className="flex items-center justify-between gap-4 mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-zinc-950 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
+                    <div className="w-11 h-11 rounded-full bg-zinc-950 text-white flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
                       {getIcon(service.iconName)}
                     </div>
                     <span className="text-xs font-mono font-bold text-zinc-400 group-hover:text-zinc-950 transition-colors tabular-nums">
@@ -133,8 +133,8 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
                     {service.title}
                   </h3>
 
-                  {/* 3-Tier Switcher (Basic | Standard | Premium) */}
-                  <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F4F4F6] border border-zinc-200/80 mb-4">
+                  {/* 3-Tier Pill Switcher (Basic | Standard | Premium) */}
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-zinc-100 border border-zinc-200/80 mb-4">
                     {TIER_ORDER.map((tId) => {
                       const pkg = tiers[tId];
                       const isCurrent = activeTierId === tId;
@@ -143,7 +143,7 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
                           key={tId}
                           type="button"
                           onClick={() => setTierForService(service.id, tId)}
-                          className={`py-2 px-2 rounded-xl text-center transition-all cursor-pointer ${
+                          className={`py-2 px-2 rounded-full text-center transition-all cursor-pointer ${
                             isCurrent
                               ? 'bg-zinc-950 text-white shadow-xs font-extrabold'
                               : 'text-zinc-600 hover:text-zinc-950'
@@ -161,8 +161,8 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
                     })}
                   </div>
 
-                  {/* Active Tier Price Box */}
-                  <div className="p-3.5 rounded-2xl bg-[#FAFAFB] border border-zinc-200/80 mb-4 flex items-center justify-between gap-2">
+                  {/* Active Tier Price Hairline Readout */}
+                  <div className="py-3.5 border-y border-zinc-200/80 mb-4 flex items-center justify-between gap-2">
                     <div>
                       <div className="text-[11px] font-mono text-zinc-500">
                         {activeTier.tierLabel} Studio Rate:
@@ -189,7 +189,7 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
                   </p>
 
                   {/* Clean Key Deliverables */}
-                  <ul className="space-y-2 mb-6 text-xs text-zinc-700 pt-4 border-t border-zinc-200/80">
+                  <ul className="space-y-2 mb-6 text-xs text-zinc-700 pt-4 border-t border-zinc-200/75">
                     {activeTier.deliverables.map((item, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <Check className="w-3.5 h-3.5 text-zinc-950 shrink-0 mt-0.5" />
@@ -200,7 +200,7 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
                 </div>
 
                 {/* Card Footer CTA */}
-                <div className="pt-4 border-t border-zinc-200/80 flex items-center justify-between gap-3">
+                <div className="pt-4 border-t border-zinc-200/75 flex items-center justify-between gap-3">
                   <span className="text-[11px] font-mono text-zinc-500 tabular-nums truncate">
                     {activeTier.revisions}
                   </span>
@@ -228,22 +228,22 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
           })}
         </div>
 
-        {/* Sleek Monochrome 4-Pillar Complete Service Catalog (With Starting Basic Tier Rate) */}
+        {/* Open Hairline-Divided 4-Pillar Complete Service Directory */}
         <BlurKex
           direction="up"
           blurPx={16}
-          className="p-8 sm:p-10 lg:p-12 rounded-3xl bg-zinc-950 text-white shadow-xl"
+          className="pt-12 border-t-2 border-zinc-950"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-8 border-b border-zinc-800">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-8 border-b border-zinc-200">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-400 mb-2">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">
                 Complete 24-Service Directory · Basic, Standard &amp; Premium
               </div>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-[Outfit]">
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 font-[Outfit]">
                 All 24 Services With 3-Tier Live Quotations
               </h3>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 max-w-md">
+            <p className="text-xs sm:text-sm text-zinc-600 max-w-md">
               Click any service below to open its Basic, Standard, and Premium quotation inside our Contact Desk.
             </p>
           </div>
@@ -251,10 +251,10 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {KEXORA_SERVICE_PILLARS.map((pillar) => (
               <div key={pillar.category} className="space-y-4">
-                <h4 className="text-sm font-extrabold text-white pb-2.5 border-b border-zinc-800 font-[Outfit]">
+                <h4 className="text-sm font-extrabold text-zinc-950 pb-2.5 border-b border-zinc-200 font-[Outfit]">
                   {pillar.category}
                 </h4>
-                <ul className="space-y-3 text-xs sm:text-sm text-zinc-300">
+                <ul className="space-y-1.5 text-xs sm:text-sm text-zinc-700">
                   {pillar.items.map((item) => {
                     const t = getServiceTiers(item);
                     return (
@@ -272,12 +272,12 @@ export const ServicesBento: React.FC<ServicesBentoProps> = ({
                               quote.formattedBrief
                             );
                           }}
-                          className="w-full text-left hover:text-white transition-colors flex items-start justify-between gap-2 group cursor-pointer"
+                          className="w-full px-3 py-2 -mx-3 rounded-full text-left hover:bg-zinc-100 hover:text-zinc-950 transition-colors flex items-center justify-between gap-2 group cursor-pointer"
                         >
-                          <span className="group-hover:underline underline-offset-4 leading-snug">
+                          <span className="leading-snug font-medium">
                             {item}
                           </span>
-                          <span className="text-[11px] font-mono text-emerald-400 shrink-0 price-num">
+                          <span className="text-[11px] font-mono text-emerald-700 font-bold shrink-0 price-num">
                             <span className="currency-symbol">₹</span>
                             {t.basic.kexoraPriceInr.toLocaleString('en-IN')}+
                           </span>

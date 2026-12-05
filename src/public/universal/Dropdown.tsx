@@ -158,7 +158,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={toggleDropdown}
-        className={`w-full px-3.5 py-2.5 rounded-xl text-left transition-all duration-200 flex items-center justify-between gap-2 border ${
+        className={`w-full px-4 py-2.5 rounded-full text-left transition-all duration-200 flex items-center justify-between gap-2 border cursor-pointer ${
           isOpen
             ? 'bg-white border-zinc-950 shadow-[0_0_0_3px_rgba(9,9,11,0.06)]'
             : 'bg-[#FAFAFB] border-zinc-300/90 hover:border-zinc-400 hover:bg-white'
@@ -224,7 +224,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={searchPlaceholder}
-                    className="w-full pl-8 pr-3 py-1.5 bg-zinc-100/80 hover:bg-zinc-100 focus:bg-white rounded-lg text-xs text-zinc-950 placeholder-zinc-400 border border-transparent focus:border-zinc-300 focus:outline-none transition-colors"
+                    className="w-full pl-8 pr-3.5 py-1.5 bg-zinc-100/80 hover:bg-zinc-100 focus:bg-white rounded-full text-xs text-zinc-950 placeholder-zinc-400 border border-transparent focus:border-zinc-300 transition-colors"
                   />
                 </div>
               </div>
@@ -242,7 +242,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => handleSelect(opt.value)}
-                    className={`w-full px-3 py-2 rounded-xl text-left flex items-center justify-between gap-2.5 transition-all duration-150 ${
+                    className={`w-full px-3.5 py-2 rounded-full text-left flex items-center justify-between gap-2.5 transition-all duration-150 cursor-pointer ${
                       isSelected
                         ? 'bg-zinc-950 text-white font-semibold shadow-xs'
                         : 'text-zinc-800 hover:bg-zinc-950/[0.06] active:bg-zinc-950/[0.1]'
@@ -290,7 +290,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
                           role="option"
                           aria-selected={isSelected}
                           onClick={() => handleSelect(opt.value)}
-                          className={`w-full px-3 py-1.5 rounded-xl text-left flex items-center justify-between gap-2.5 transition-all duration-150 ${
+                          className={`w-full px-3.5 py-1.5 rounded-full text-left flex items-center justify-between gap-2.5 transition-all duration-150 cursor-pointer ${
                             isSelected
                               ? 'bg-zinc-950 text-white font-semibold shadow-xs'
                               : 'text-zinc-800 hover:bg-zinc-950/[0.06] active:bg-zinc-950/[0.1]'

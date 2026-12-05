@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ActiveTab } from '../../types';
 import { KEXORA_THEME, BlurKex } from '../universal';
 import { CLIENT_TESTIMONIALS, FREQUENTLY_ASKED_QUESTIONS } from '../../data/agencyData';
-import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Plus, Minus } from 'lucide-react';
 
 interface HomeImpactFaqSectionProps {
   openContactModal: (serviceName?: string, details?: string) => void;
@@ -48,7 +48,7 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
             </h2>
           </BlurKex>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
             {CLIENT_TESTIMONIALS.map((item, idx) => (
               <BlurKex
                 key={item.author}
@@ -57,9 +57,9 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
                 blurPx={10}
                 className="h-full"
               >
-                <article className="group h-full p-6 sm:p-7 rounded-[2rem] bg-[#F8F8FA] hover:bg-white border border-zinc-200/90 hover:border-zinc-950 flex flex-col justify-between space-y-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_-18px_rgba(0,0,0,0.1)]">
+                <article className="group h-full pt-6 border-t border-zinc-200 hover:border-zinc-950 flex flex-col justify-between space-y-6 transition-colors duration-200">
                   <div className="space-y-4">
-                    <span className="inline-flex items-center rounded-full bg-white border border-zinc-200/90 px-3.5 py-1.5 text-xs font-mono font-extrabold text-zinc-950 tabular-nums">
+                    <span className="inline-flex items-center rounded-full bg-zinc-100 border border-zinc-200/90 px-3.5 py-1.5 text-xs font-mono font-extrabold text-zinc-950 tabular-nums">
                       {item.outcome}
                     </span>
                     <p className="text-sm text-zinc-700 leading-relaxed">
@@ -67,7 +67,7 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-zinc-200/80 flex items-center gap-3">
+                  <div className="pt-4 border-t border-zinc-200/70 flex items-center gap-3">
                     <span
                       aria-hidden="true"
                       className="w-10 h-10 rounded-full bg-zinc-950 text-white text-xs font-extrabold font-[Outfit] flex items-center justify-center shrink-0"
@@ -124,30 +124,24 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
             </motion.button>
           </BlurKex>
 
-          <div className="lg:col-span-7 space-y-2.5">
+          <div className="lg:col-span-7 border-y border-zinc-200/90 divide-y divide-zinc-200/90">
             {FREQUENTLY_ASKED_QUESTIONS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <BlurKex key={faq.question} direction="up" staggerIndex={idx} blurPx={8}>
-                  <div
-                    className={`rounded-2xl sm:rounded-[1.5rem] border transition-colors duration-200 overflow-hidden ${
-                      isOpen
-                        ? 'bg-white border-zinc-950 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.16)]'
-                        : 'bg-[#F8F8FA] border-zinc-200/90 hover:border-zinc-400'
-                    }`}
-                  >
+                  <div className="py-1">
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full px-4 sm:px-5 py-3.5 sm:py-4 text-left text-[13.5px] sm:text-[15px] font-extrabold text-zinc-950 flex items-center justify-between gap-3 cursor-pointer"
+                      className="w-full py-4 px-2 rounded-full text-left text-[13.5px] sm:text-[15px] font-extrabold text-zinc-950 flex items-center justify-between gap-3 cursor-pointer hover:bg-black/[0.02] transition-colors"
                     >
                       <span className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                         <span
                           className={`inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[11px] font-mono font-extrabold tabular-nums shrink-0 transition-colors ${
                             isOpen
                               ? 'bg-zinc-950 text-white'
-                              : 'bg-white text-zinc-600 border border-zinc-200/90'
+                              : 'bg-zinc-100 text-zinc-600 border border-zinc-200/90'
                           }`}
                         >
                           0{idx + 1}
@@ -159,14 +153,14 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
                         className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                           isOpen
                             ? 'bg-zinc-950 text-white'
-                            : 'bg-white text-zinc-700 border border-zinc-200/90'
+                            : 'bg-zinc-100 text-zinc-700 border border-zinc-200/90'
                         }`}
                       >
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`}
-                        />
+                        {isOpen ? (
+                          <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        ) : (
+                          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        )}
                       </span>
                     </button>
 
@@ -180,7 +174,7 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
                           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                           className="overflow-hidden"
                         >
-                          <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2.5 sm:pt-3 text-xs sm:text-sm text-zinc-600 leading-relaxed border-t border-zinc-200/70 sm:pl-[3.75rem]">
+                          <div className="px-2 pb-5 pt-1 text-xs sm:text-sm text-zinc-600 leading-relaxed sm:pl-12">
                             {faq.answer}
                           </div>
                         </motion.div>
@@ -193,13 +187,11 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
           </div>
         </div>
 
-        {/* Responsive Studio Conversion Block:
-            - Mobile (< sm): No outer box (transparent, zero box border/padding/shadow), clean open content with top hairline divider
-            - Laptop/Desktop (sm+): Elevated studio box with rounded-[2.25rem], soft surface, border, and shadow */}
+        {/* Open Hairline-Divided Studio Conversion Strip (100% Box-Free Across All Viewports) */}
         <BlurKex direction="up" blurPx={10}>
-          <div className="pt-10 border-t border-zinc-200/80 sm:pt-10 lg:pt-12 sm:p-10 lg:p-12 sm:rounded-[2.25rem] sm:bg-[#F7F7F9] sm:border sm:border-zinc-200/90 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8 sm:shadow-[0_22px_55px_-28px_rgba(0,0,0,0.12)]">
+          <div className="pt-10 sm:pt-12 border-t border-zinc-200/90 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8">
             <div className="space-y-3.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-zinc-100 sm:bg-white border border-zinc-200/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">
+              <div className="inline-flex items-center gap-2 rounded-full bg-zinc-100 border border-zinc-200/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 <span>Direct Architecture Call</span>
               </div>
@@ -217,7 +209,7 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
                   (pill) => (
                     <span
                       key={pill}
-                      className="inline-flex items-center rounded-full bg-zinc-100 sm:bg-white border border-zinc-200/90 px-3 py-1 text-xs font-semibold text-zinc-700"
+                      className="inline-flex items-center rounded-full bg-zinc-100 border border-zinc-200/90 px-3 py-1 text-xs font-semibold text-zinc-700"
                     >
                       {pill}
                     </span>
@@ -242,7 +234,7 @@ export const HomeImpactFaqSection: React.FC<HomeImpactFaqSectionProps> = ({
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => onNavigatePage('pricing')}
-                className="w-full sm:w-auto justify-center px-6 py-3.5 text-sm sm:text-base font-extrabold text-zinc-950 bg-zinc-100 sm:bg-white hover:bg-zinc-200/80 sm:hover:bg-zinc-100 border border-zinc-300/90 hover:border-zinc-950 rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full sm:w-auto justify-center px-6 py-3.5 text-sm sm:text-base font-extrabold text-zinc-950 bg-zinc-100 hover:bg-zinc-950 hover:text-white border border-zinc-300/90 hover:border-zinc-950 rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Compare Pricing</span>
                 <ArrowUpRight className="w-4 h-4" />

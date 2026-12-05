@@ -1,11 +1,17 @@
 import { useEffect, useId } from 'react';
-import { SITE_NAME } from '../../data/seoRegistry';
+import {
+  SITE_NAME,
+  ERROR_TAB_TITLES,
+  getTabTitleForPath,
+} from '../../data/seoRegistry';
+
+export { ERROR_TAB_TITLES, getTabTitleForPath };
 
 const MAX_CONTEXT_LENGTH = 34;
 
 /**
- * Formats a concise, readable browser tab title for display next to the favicon.
- * Always keeps the Kexora brand visible without messy truncation.
+ * Formats a concise, readable browser tab title using a clean vertical bar (" | ")
+ * separator so the brand stays legible next to the favicon without truncation.
  */
 export function formatDynamicTabTitle(
   context?: string | null,
@@ -14,25 +20,28 @@ export function formatDynamicTabTitle(
   const cleaned = (context || '').replace(/\s+/g, ' ').trim();
   if (!cleaned) return brandName;
 
-  // If the string already ends with or starts with the brand separator, return cleanly
-  if (
-    cleaned === brandName ||
-    cleaned.endsWith(`· ${brandName}`) ||
-    cleaned.endsWith(`| ${brandName}`) ||
-    cleaned.startsWith(`${brandName} ·`) ||
-    cleaned.startsWith(`${brandName} —`)
-  ) {
+  if (cleaned === brandName || cleaned.endsWith(`| ${brandName}`)) {
     return cleaned;
   }
 
-  let compact = cleaned;
+  // Normalize any legacy middle-dot or em-dash brand separator to " | "
+  if (cleaned.endsWith(`· ${brandName}`)) {
+    const prefix = cleaned.slice(0, -(brandName.length + 2)).trim();
+    return prefix ? `${prefix} | ${brandName}` : brandName;
+  }
+  if (cleaned.endsWith(`— ${brandName}`)) {
+    const prefix = cleaned.slice(0, -(brandName.length + 2)).trim();
+    return prefix ? `${prefix} | ${brandName}` : brandName;
+  }
+
+  let compact = cleaned.replace(/\s*·\s*/g, ' | ');
   if (compact.length > MAX_CONTEXT_LENGTH) {
     const sliced = compact.slice(0, MAX_CONTEXT_LENGTH);
     const lastSpace = sliced.lastIndexOf(' ');
     compact = (lastSpace > 16 ? sliced.slice(0, lastSpace) : sliced).trimEnd() + '…';
   }
 
-  return `${compact} · ${brandName}`;
+  return `${compact} | ${brandName}`;
 }
 
 interface TitleLayer {
@@ -41,7 +50,7 @@ interface TitleLayer {
   title: string;
 }
 
-let baseTabTitle = `${SITE_NAME} · Web, App & AI-SEO`;
+let baseTabTitle = SITE_NAME;
 const contextualLayers: TitleLayer[] = [];
 
 export function resolveActiveTabTitle(): string {
@@ -58,7 +67,10 @@ export function resolveActiveTabTitle(): string {
 
 function applyTitleToDocument(): void {
   if (typeof document !== 'undefined') {
-    document.title = resolveActiveTabTitle();
+    const nextTitle = resolveActiveTabTitle();
+    if (document.title !== nextTitle) {
+      document.title = nextTitle;
+    }
   }
 }
 
@@ -103,7 +115,7 @@ export function clearContextualTabLayer(id: string): void {
 }
 
 export function resetTabTitleManagerForTest(): void {
-  baseTabTitle = `${SITE_NAME} · Web, App & AI-SEO`;
+  baseTabTitle = SITE_NAME;
   contextualLayers.length = 0;
 }
 

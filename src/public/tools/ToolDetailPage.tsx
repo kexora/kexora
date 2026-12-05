@@ -41,10 +41,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (tool) {
-      document.title = `${tool.shortTitle} — Kexora Browser Utilities`;
-    }
-  }, [slug, tool]);
+  }, [slug]);
 
   if (!tool) {
     return (
@@ -169,16 +166,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
             </p>
           </BlurKex>
 
-          {/* 4 Metric Chips */}
+          {/* 4 Open Hairline-Divided Metric Readouts */}
           <BlurKex
             trigger="mount"
             direction="up"
             delay={0.24}
             blurPx={14}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-10 pt-8 border-t border-zinc-800/80"
+            className="grid grid-cols-2 sm:grid-cols-4 gap-6 mt-10 pt-8 border-t border-zinc-800/80"
           >
             {tool.metrics.map((m, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-zinc-900/70 border border-zinc-800">
+              <div key={idx} className="pt-3 border-t border-zinc-800">
                 <div className="text-xs text-zinc-400 uppercase tracking-wider font-semibold">
                   {m.label}
                 </div>
@@ -192,7 +189,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
       </section>
 
       {/* Main Interactive Tool Workstation */}
-      <section className="py-12 sm:py-16 bg-zinc-100/70 border-b border-zinc-200">
+      <section className="py-12 sm:py-16 bg-white border-b border-zinc-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <BlurKex direction="up" blurPx={14}>
             <div className="mb-4 flex items-center justify-between">
@@ -245,11 +242,11 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
               {tool.howToUseSteps.map((stepItem) => (
                 <div
                   key={stepItem.step}
-                  className="p-6 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3 relative group hover:border-zinc-300 transition-colors"
+                  className="pt-6 border-t border-zinc-200 hover:border-zinc-950 transition-colors space-y-3 group"
                 >
                   <div className="text-2xl font-extrabold font-mono text-zinc-300 group-hover:text-zinc-950 transition-colors">
                     {stepItem.step}
@@ -265,20 +262,20 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
             </div>
           </BlurKex>
 
-          {/* Technical Specs & Privacy Guarantee Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Technical Specs & Privacy Guarantee Grid — Hairline-Divided Open Columns */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-10 border-t border-zinc-200">
             {/* Tech Specs */}
-            <div className="lg:col-span-6 p-7 rounded-3xl bg-zinc-50 border border-zinc-200 space-y-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900 pb-2 border-b border-zinc-200">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900 pb-3 border-b border-zinc-200">
                 <Info className="w-4 h-4 text-zinc-950" />
                 <span>Technical Specifications</span>
               </div>
 
-              <div className="space-y-3 text-xs">
+              <div className="divide-y divide-zinc-200 text-xs">
                 {tool.technicalSpecs.map((spec, i) => (
                   <div
                     key={i}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-white border border-zinc-200 gap-1"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-1"
                   >
                     <span className="text-zinc-500 font-medium">{spec.label}</span>
                     <span className="font-mono text-zinc-950 font-bold">{spec.value}</span>
@@ -288,22 +285,22 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
             </div>
 
             {/* Privacy & Confidentiality Guarantee */}
-            <div className="lg:col-span-6 p-7 rounded-3xl bg-emerald-50/60 border border-emerald-200 space-y-5 flex flex-col justify-between">
+            <div className="lg:col-span-6 lg:pl-10 lg:border-l lg:border-zinc-200 space-y-5 flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900 pb-2 border-b border-emerald-200">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900 pb-3 border-b border-emerald-200">
                   <Lock className="w-4 h-4 text-emerald-700" />
                   <span>Kexora Confidentiality &amp; Privacy Guarantee</span>
                 </div>
 
-                <p className="text-xs sm:text-[13px] text-emerald-950 leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-zinc-700 leading-relaxed border-l-2 border-emerald-600 pl-4 py-0.5">
                   {tool.privacyGuarantee}
                 </p>
 
                 <div className="space-y-2 pt-2">
-                  <div className="text-xs font-bold text-emerald-900">
+                  <div className="text-xs font-bold text-zinc-950">
                     Target User Workflows:
                   </div>
-                  <ul className="space-y-1.5 text-xs text-emerald-900">
+                  <ul className="space-y-1.5 text-xs text-zinc-700">
                     {tool.useCases.map((uc, i) => (
                       <li key={i} className="flex items-center gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
@@ -322,7 +319,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                     `Inquiry inspired by ${tool.title}`
                   )
                 }
-                className="w-full mt-4 py-3 text-xs font-bold text-emerald-950 bg-white hover:bg-emerald-100 border border-emerald-300 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-xs"
+                className="w-full mt-4 py-3 px-5 text-xs font-bold text-zinc-950 bg-zinc-100 hover:bg-zinc-950 hover:text-white border border-zinc-200 hover:border-zinc-950 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Request a Custom Internal Utility for Your Team</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -335,7 +332,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
       {/* Explore Other Kexora Utilities */}
       <section className="py-16 bg-zinc-50 border-b border-zinc-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-10">
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1">
                 Engineering Suite
@@ -348,23 +345,24 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
             <button
               type="button"
               onClick={() => onNavigatePage('tools')}
-              className="text-xs font-bold text-zinc-950 hover:underline flex items-center gap-1"
+              className="px-4 py-2 rounded-full bg-white border border-zinc-200 hover:border-zinc-950 text-xs font-bold text-zinc-950 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>View All 4 Tools</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
             {otherTools.map((other) => (
-              <div
+              <button
                 key={other.slug}
+                type="button"
                 onClick={() => onNavigateTool(other.slug)}
-                className="p-6 rounded-2xl bg-white border border-zinc-200 hover:border-zinc-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between space-y-4 group"
+                className="pt-6 border-t border-zinc-300 hover:border-zinc-950 transition-colors cursor-pointer flex flex-col justify-between space-y-4 group text-left rounded-2xl"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-zinc-700">
                       {other.category}
                     </span>
                     {getToolIcon(other.id)}
@@ -379,16 +377,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-zinc-100 flex items-center justify-between text-xs font-bold text-zinc-950">
+                <div className="pt-3 border-t border-zinc-200/80 flex items-center justify-between text-xs font-bold text-zinc-950 w-full">
                   <span className="text-[11px] font-mono text-zinc-400">
                     /our-tools/{other.slug}
                   </span>
-                  <span className="group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                  <span className="px-3 py-1 rounded-full bg-white border border-zinc-200 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 transition-colors flex items-center gap-1">
                     <span>Launch</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

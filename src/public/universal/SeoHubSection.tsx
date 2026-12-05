@@ -98,12 +98,12 @@ export const SeoHubSection: React.FC = () => {
           </p>
         </BlurKex>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10 mb-14">
           <BlurKex
             direction="up"
             staggerIndex={0}
             blurPx={14}
-            className="p-7 rounded-2xl bg-white border border-zinc-200 space-y-3"
+            className="pt-6 border-t border-zinc-300 space-y-3"
           >
             <FileCode className="w-5 h-5 text-zinc-950" aria-hidden="true" />
             <h3 className="text-lg font-bold text-zinc-950 font-[Outfit]">
@@ -118,7 +118,7 @@ export const SeoHubSection: React.FC = () => {
             direction="up"
             staggerIndex={1}
             blurPx={14}
-            className="p-7 rounded-2xl bg-white border border-zinc-200 space-y-3"
+            className="pt-6 border-t border-zinc-300 space-y-3"
           >
             <Globe className="w-5 h-5 text-zinc-950" aria-hidden="true" />
             <h3 className="text-lg font-bold text-zinc-950 font-[Outfit]">
@@ -133,7 +133,7 @@ export const SeoHubSection: React.FC = () => {
             direction="up"
             staggerIndex={2}
             blurPx={14}
-            className="p-7 rounded-2xl bg-white border border-zinc-200 space-y-3"
+            className="pt-6 border-t border-zinc-300 space-y-3"
           >
             <Shield className="w-5 h-5 text-zinc-950" aria-hidden="true" />
             <h3 className="text-lg font-bold text-zinc-950 font-[Outfit]">
@@ -145,17 +145,17 @@ export const SeoHubSection: React.FC = () => {
           </BlurKex>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200">
+        <div className="pt-10 border-t border-zinc-200">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-zinc-200">
             <div className="flex items-center gap-2.5 text-sm font-bold text-zinc-950">
               <Search className="w-4 h-4 text-zinc-950 shrink-0" aria-hidden="true" />
               <span>Kexora Live Technical SEO &amp; 7-Day Crawl Console</span>
             </div>
-            <div className="flex flex-wrap gap-1.5 p-1 bg-zinc-100 rounded-xl border border-zinc-200">
+            <div className="flex flex-wrap gap-1.5 p-1 bg-white rounded-full border border-zinc-200">
               <button
                 type="button"
                 onClick={() => setActiveTab('checklist')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'checklist'
                     ? 'bg-zinc-950 text-white font-bold'
                     : 'text-zinc-600 hover:text-zinc-950'
@@ -166,7 +166,7 @@ export const SeoHubSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('schema')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'schema'
                     ? 'bg-zinc-950 text-white font-bold'
                     : 'text-zinc-600 hover:text-zinc-950'
@@ -177,7 +177,7 @@ export const SeoHubSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('crawl')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'crawl'
                     ? 'bg-zinc-950 text-white font-bold'
                     : 'text-zinc-600 hover:text-zinc-950'
@@ -188,7 +188,7 @@ export const SeoHubSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('llms')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'llms'
                     ? 'bg-zinc-950 text-white font-bold'
                     : 'text-zinc-600 hover:text-zinc-950'
@@ -202,7 +202,7 @@ export const SeoHubSection: React.FC = () => {
           {activeTab === 'checklist' && (
             <div className="space-y-6">
               {/* Progress Bar & Summary */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
                 <div className="space-y-1">
                   <div className="text-xs font-bold text-zinc-950">
                     Google Search Console &amp; Site Name Launch Progress
@@ -224,7 +224,7 @@ export const SeoHubSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={resetChecklist}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-zinc-200 hover:border-zinc-950 text-xs font-semibold text-zinc-700 hover:text-zinc-950 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 hover:border-zinc-950 text-xs font-semibold text-zinc-700 hover:text-zinc-950 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Reset</span>
@@ -233,28 +233,26 @@ export const SeoHubSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="w-full h-2 rounded-full bg-zinc-100 overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-zinc-200/80 overflow-hidden">
                 <div
                   className="h-full bg-zinc-950 transition-all duration-300"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
 
-              {/* 7 Daily Steps */}
-              <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-2xl overflow-hidden bg-white">
+              {/* 7 Daily Steps — Hairline-Divided List */}
+              <div className="divide-y divide-zinc-200 border-y border-zinc-200">
                 {SEVEN_DAY_INDEXING_PLAN.map((task) => {
                   const isDone = completedIds.includes(task.id);
                   return (
                     <div
                       key={task.id}
-                      className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 transition-colors ${
-                        isDone ? 'bg-zinc-50/80' : 'bg-white'
-                      }`}
+                      className="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 transition-colors"
                     >
                       <button
                         type="button"
                         onClick={() => toggleTask(task.id)}
-                        className="flex items-start gap-3.5 text-left flex-1 cursor-pointer group"
+                        className="flex items-start gap-3.5 text-left flex-1 cursor-pointer group rounded-2xl p-1 -m-1"
                       >
                         <span className="mt-0.5 text-zinc-950 shrink-0">
                           {isDone ? (
@@ -290,7 +288,7 @@ export const SeoHubSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleCopy(task.id, task.copyValue!)}
-                          className="self-start sm:self-center px-3.5 py-2 rounded-lg bg-zinc-50 hover:bg-zinc-950 text-zinc-800 hover:text-white border border-zinc-200 hover:border-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="self-start sm:self-center px-4 py-2 rounded-full bg-white hover:bg-zinc-950 text-zinc-800 hover:text-white border border-zinc-200 hover:border-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           {copiedId === task.id ? (
                             <>
