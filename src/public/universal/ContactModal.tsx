@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ContactForm } from './ContactForm';
 import { X } from 'lucide-react';
 
@@ -15,6 +15,17 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   initialDetails = '',
   initialService = 'Web Design & Custom Code',
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -22,16 +33,26 @@ export const ContactModal: React.FC<ContactModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="contact-modal-title"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+      data-accent-focus="indigo"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-[#090B12]/65 backdrop-blur-md flex items-start sm:items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="relative w-full max-w-2xl bg-white border border-zinc-200 rounded-3xl p-6 sm:p-8 shadow-2xl text-zinc-950 my-8">
+      <div className="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl shadow-indigo-950/25 ring-1 ring-slate-200/80 text-slate-950 my-8 overflow-hidden">
+        {/* Subtle Kexora Brand Top Hairline Gradient */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400"
+        />
+
         <button
           type="button"
           aria-label="Close contact dialog"
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 text-zinc-500 hover:text-zinc-950 rounded-full hover:bg-zinc-100 transition-colors"
+          className="absolute top-5 right-5 z-10 p-2 text-slate-500 hover:text-indigo-700 rounded-full bg-white/80 hover:bg-indigo-50 border border-slate-200/80 hover:border-indigo-200 transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         <ContactForm

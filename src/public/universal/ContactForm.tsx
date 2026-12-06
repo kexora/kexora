@@ -36,11 +36,31 @@ interface ContactFormProps {
   onSuccessClose?: () => void;
 }
 
-const QUICK_ADD_TAGS = [
-  'Need Fast Delivery',
-  'Include Google SEO',
-  'Need Logo & Branding',
-  'Connect on WhatsApp',
+const QUICK_ADD_TAGS: {
+  label: string;
+  activeClass: string;
+  inactiveClass: string;
+}[] = [
+  {
+    label: 'Need Fast Delivery',
+    activeClass: 'bg-amber-500 text-white border-amber-500 shadow-xs shadow-amber-500/25 font-semibold',
+    inactiveClass: 'bg-amber-50/80 text-amber-800 border-amber-200/70 hover:bg-amber-100/90 hover:border-amber-300',
+  },
+  {
+    label: 'Include Google SEO',
+    activeClass: 'bg-cyan-600 text-white border-cyan-600 shadow-xs shadow-cyan-500/25 font-semibold',
+    inactiveClass: 'bg-cyan-50/80 text-cyan-800 border-cyan-200/70 hover:bg-cyan-100/90 hover:border-cyan-300',
+  },
+  {
+    label: 'Need Logo & Branding',
+    activeClass: 'bg-rose-600 text-white border-rose-600 shadow-xs shadow-rose-500/25 font-semibold',
+    inactiveClass: 'bg-rose-50/80 text-rose-800 border-rose-200/70 hover:bg-rose-100/90 hover:border-rose-300',
+  },
+  {
+    label: 'Connect on WhatsApp',
+    activeClass: 'bg-emerald-600 text-white border-emerald-600 shadow-xs shadow-emerald-500/25 font-semibold',
+    inactiveClass: 'bg-emerald-50/80 text-emerald-800 border-emerald-200/70 hover:bg-emerald-100/90 hover:border-emerald-300',
+  },
 ];
 
 /**
@@ -551,27 +571,30 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 
   if (submittedRef) {
     return (
-      <div className="text-zinc-950 space-y-6 pt-2">
-        <div className="flex items-center justify-between gap-4 pb-4 border-b border-zinc-200">
-          <div className="w-11 h-11 rounded-full bg-zinc-950 text-white flex items-center justify-center shrink-0">
+      <div
+        data-accent-focus="indigo"
+        className="text-slate-950 space-y-6 pt-2"
+      >
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div className="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
-          <span className="px-3 py-1 rounded-full bg-zinc-100 text-xs font-mono font-bold text-zinc-700 tabular-nums">
+          <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-mono font-bold tabular-nums">
             SLA · {liveQuotation.turnaround}
           </span>
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="text-2xl font-bold text-zinc-950 font-[Outfit] tracking-tight">
+          <h3 className="text-2xl font-extrabold text-slate-950 font-[Outfit] tracking-tight">
             Quotation &amp; Enquiry Logged by Kexora Studio
           </h3>
-          <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Thank you,{' '}
-            <strong className="text-zinc-950 font-semibold">
+            <strong className="text-slate-950 font-semibold">
               {formData.name}
             </strong>
             . Rajan Singh and Aditya Singh’s engineering desk has registered your quotation request and will reach out to{' '}
-            <strong className="text-zinc-950 font-semibold">
+            <strong className="text-indigo-700 font-semibold">
               {formData.email}
             </strong>
             .
@@ -579,18 +602,22 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         </div>
 
         {/* Open Hairline-Divided Official Quotation Receipt */}
-        <div className="border-y border-zinc-200 divide-y divide-zinc-200 text-xs">
+        <div className="border-y border-slate-200 divide-y divide-slate-200 text-xs">
           <div className="py-3.5 flex items-center justify-between gap-2">
-            <span className="text-zinc-500">Quotation Reference ID</span>
+            <span className="text-slate-500">Quotation Reference ID</span>
             <div className="inline-flex items-center gap-2">
-              <span className="font-mono font-bold text-zinc-950 tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-mono font-bold tabular-nums">
                 {submittedRef}
               </span>
               <button
                 type="button"
                 onClick={handleCopyRef}
                 aria-label="Copy Reference ID"
-                className="p-1.5 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-700 hover:text-white transition-colors cursor-pointer"
+                className={`p-1.5 rounded-full transition-colors cursor-pointer border ${
+                  copiedRef
+                    ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                    : 'bg-slate-100 text-slate-700 border-transparent hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200'
+                }`}
               >
                 {copiedRef ? (
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -602,25 +629,25 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           </div>
 
           <div className="py-3.5 flex items-center justify-between gap-4">
-            <span className="text-zinc-500">Selected Service</span>
-            <span className="font-bold text-zinc-950 text-right">
+            <span className="text-slate-500">Selected Service</span>
+            <span className="font-bold text-slate-950 text-right">
               {liveQuotation.serviceTitle}
             </span>
           </div>
 
           <div className="py-3.5 flex items-center justify-between gap-4">
-            <span className="text-zinc-500">Selected Tier / Package</span>
-            <span className="font-bold text-emerald-700 text-right">
+            <span className="text-slate-500">Selected Tier / Package</span>
+            <span className="font-bold text-indigo-700 text-right">
               {liveQuotation.tierLabel} ({liveQuotation.tierBadge})
             </span>
           </div>
 
           <div className="py-3.5 flex items-center justify-between gap-4">
-            <span className="text-zinc-500">Estimated Studio Rate</span>
-            <span className="text-base font-extrabold text-zinc-950 price-num">
+            <span className="text-slate-500">Estimated Studio Rate</span>
+            <span className="text-base font-extrabold text-slate-950 price-num">
               <span className="currency-symbol">{liveQuotation.symbol}</span>
               {liveQuotation.kexoraPrice.toLocaleString()}{' '}
-              <span className="text-[11px] font-normal text-zinc-500">
+              <span className="text-[11px] font-semibold text-emerald-700">
                 ({liveQuotation.billingLabel} · Save{' '}
                 <span className="currency-symbol">{liveQuotation.symbol}</span>
                 {liveQuotation.savedAmount.toLocaleString()})
@@ -633,7 +660,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="px-4 py-2.5 text-xs font-bold text-zinc-700 hover:text-zinc-950 bg-zinc-100 hover:bg-zinc-200/80 rounded-full transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 text-xs font-bold text-slate-700 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 rounded-full transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Modify or New Quotation</span>
@@ -643,7 +670,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             <button
               type="button"
               onClick={onSuccessClose}
-              className="px-5 py-2.5 text-xs font-bold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-colors cursor-pointer"
+              className="px-5 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:brightness-110 shadow-sm shadow-indigo-500/25 rounded-full transition-all cursor-pointer"
             >
               Done
             </button>
@@ -655,36 +682,44 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 
   return (
     <div
+      data-accent-focus="indigo"
       className={`${
         variant === 'page'
-          ? 'lg:border-l lg:border-zinc-200 lg:pl-10'
+          ? 'lg:border-l lg:border-slate-200/90 lg:pl-10'
           : ''
-      } text-zinc-950`}
+      } text-slate-950`}
     >
-      {/* Header with Live Quotation & Currency Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-zinc-200/80">
-        <div>
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-0.5">
-            <Wand2 className="w-3.5 h-3.5 text-zinc-950" />
+      {/* Header with Subtle Soft Tinted Wash & Vibrant Currency Switcher */}
+      <div
+        className={`relative flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 mb-5 border-b border-slate-200/85 bg-gradient-to-r from-indigo-50/75 via-cyan-50/35 to-transparent rounded-2xl px-4 pt-3.5 -mx-4 sm:px-5 sm:-mx-5 ${
+          variant === 'compact' ? 'pr-12 sm:pr-14' : 'lg:-mt-3.5'
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 mb-1">
+            <Wand2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
             <span>Dynamic Pricing &amp; Quotation Desk</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 font-[Outfit] tracking-tight">
+          <h2
+            id="contact-modal-title"
+            className="text-xl sm:text-2xl font-extrabold text-slate-950 font-[Outfit] tracking-tight"
+          >
             Instant Quotation &amp; Project Booking
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-1">
             Choose any service and compare Basic (Sasta), Standard (Middle), or Premium (Max) tiers live below.
           </p>
         </div>
 
-        {/* Currency Switcher for Live Quotation */}
-        <div className="inline-flex items-center p-1 bg-[#F4F4F6] rounded-full border border-zinc-200/90 self-start sm:self-auto shrink-0">
+        {/* Currency Switcher for Live Quotation — Indigo-to-Violet Gradient Active Pill */}
+        <div className="inline-flex items-center p-1 bg-slate-100/95 rounded-full border border-slate-200/90 self-start sm:self-center shrink-0">
           <button
             type="button"
             onClick={() => handleCurrencyToggle('INR')}
-            className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer price-num ${
+            className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer price-num ${
               quoteCurrency === 'INR'
-                ? 'bg-zinc-950 text-white shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-950'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25'
+                : 'text-slate-600 hover:text-indigo-700'
             }`}
           >
             <span className="currency-symbol">₹</span> INR
@@ -692,10 +727,10 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           <button
             type="button"
             onClick={() => handleCurrencyToggle('USD')}
-            className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer price-num ${
+            className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer price-num ${
               quoteCurrency === 'USD'
-                ? 'bg-zinc-950 text-white shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-950'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25'
+                : 'text-slate-600 hover:text-indigo-700'
             }`}
           >
             <span className="currency-symbol">$</span> USD
@@ -706,13 +741,13 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       {errorMsg && (
         <div
           role="alert"
-          className="px-4 py-2.5 mb-5 rounded-full bg-zinc-950 text-white font-medium text-xs flex items-center justify-between gap-3"
+          className="px-4 py-2.5 mb-5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 font-semibold text-xs flex items-center justify-between gap-3"
         >
           <span>{errorMsg}</span>
           <button
             type="button"
             onClick={() => setErrorMsg('')}
-            className="text-zinc-300 hover:text-white underline text-[11px] shrink-0 cursor-pointer"
+            className="text-rose-600 hover:text-rose-900 underline text-[11px] shrink-0 cursor-pointer"
           >
             Dismiss
           </button>
@@ -730,6 +765,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             groups={serviceDropdownGroups}
             searchable
             searchPlaceholder="Search all 24 Kexora services..."
+            accent="indigo"
           />
 
           <Dropdown
@@ -738,28 +774,37 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             value={formData.budgetRange}
             onChange={handlePlanChange}
             groups={dynamicTierGroups}
+            accent="indigo"
           />
         </div>
 
         {/* =====================================================================
-            LIVE STUDIO QUOTATION STRIP (BOX-FREE HAIRLINE-DIVIDED)
+            LIVE STUDIO QUOTATION STRIP (100% BOX-FREE HAIRLINE-DIVIDED)
            ===================================================================== */}
-        <div className="py-6 border-y border-zinc-200 space-y-5">
-          {/* Top Bar: Quotation Code, Pillar & Copy Quote Pill */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-zinc-200/80">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-500">
-              <FileText className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-              <span className="font-bold text-zinc-950">
-                LIVE QUOTATION · {liveQuotation.quotationCode}
+        <div className="py-6 border-y border-slate-200/90 space-y-5">
+          {/* Top Bar: Indigo Quotation Code Pill, Pillar & Copy Quote Pill */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 font-bold">
+                <FileText className="w-3 h-3 text-indigo-600 shrink-0" />
+                <span>LIVE QUOTATION · {liveQuotation.quotationCode}</span>
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{liveQuotation.pillarName}</span>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+              <span className="font-medium text-slate-600">
+                {liveQuotation.pillarName}
+              </span>
             </div>
 
             <button
               type="button"
               onClick={handleCopyQuotation}
-              className="px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-950 text-[11px] font-bold text-zinc-800 hover:text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer border ${
+                copiedQuote
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-slate-100/90 text-slate-700 border-transparent hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200'
+              }`}
             >
               {copiedQuote ? (
                 <>
@@ -775,19 +820,19 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             </button>
           </div>
 
-          {/* Interactive 3-Tier Pill Switcher (Basic vs Standard vs Premium) */}
+          {/* Interactive 3-Tier Pill Switcher (Sky Basic / Indigo-Violet Standard / Fuchsia-Rose Premium) */}
           <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
               <span>
                 Compare &amp; Switch Tier for{' '}
-                <strong className="text-zinc-950">{activeServiceItem.title}</strong>:
+                <strong className="text-slate-950">{activeServiceItem.title}</strong>:
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-mono font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-mono font-bold">
                 30% Below Market Rate
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {TIER_ORDER.map((tId) => {
                 const pkg = activeServiceTiers[tId];
                 const tPrice =
@@ -797,28 +842,71 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 const isSelected = liveQuotation.tierId === tId;
                 const tierHints: Record<ServiceTierId, string> = {
                   basic: 'Sabse Sasta',
-                  standard: 'Middle · Popular',
+                  standard: 'Middle Tier',
                   premium: 'Max Scope',
                 };
+
+                const tierStyles: Record<
+                  ServiceTierId,
+                  { active: string; inactive: string; hintActive: string; priceInactive: string }
+                > = {
+                  basic: {
+                    active:
+                      'bg-gradient-to-r from-sky-600 to-cyan-600 text-white border-transparent shadow-sm shadow-sky-500/25',
+                    inactive:
+                      'bg-sky-50/55 text-slate-800 border-sky-200/70 hover:bg-sky-100/75 hover:border-sky-300',
+                    hintActive: 'text-sky-100',
+                    priceInactive: 'text-sky-900',
+                  },
+                  standard: {
+                    active:
+                      'bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white border-transparent shadow-md shadow-indigo-500/25',
+                    inactive:
+                      'bg-indigo-50/60 text-slate-800 border-indigo-200/80 hover:bg-indigo-100/80 hover:border-indigo-300',
+                    hintActive: 'text-indigo-100',
+                    priceInactive: 'text-indigo-900',
+                  },
+                  premium: {
+                    active:
+                      'bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white border-transparent shadow-sm shadow-rose-500/25',
+                    inactive:
+                      'bg-rose-50/55 text-slate-800 border-rose-200/70 hover:bg-rose-100/75 hover:border-rose-300',
+                    hintActive: 'text-rose-100',
+                    priceInactive: 'text-rose-900',
+                  },
+                };
+
+                const style = tierStyles[tId];
 
                 return (
                   <button
                     key={tId}
                     type="button"
                     onClick={() => handleDirectTierClick(tId)}
-                    className={`px-4 py-2.5 rounded-full text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                      isSelected
-                        ? 'bg-zinc-950 text-white'
-                        : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-950'
+                    className={`px-4 py-2.5 rounded-full text-left transition-all duration-150 cursor-pointer border flex items-center justify-between gap-2 ${
+                      isSelected ? style.active : style.inactive
                     }`}
                   >
                     <div className="min-w-0">
-                      <span className="text-xs font-extrabold font-[Outfit] block leading-tight">
-                        {pkg.tierLabel}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-extrabold font-[Outfit] leading-tight">
+                          {pkg.tierLabel}
+                        </span>
+                        {tId === 'standard' && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold leading-none whitespace-nowrap ${
+                              isSelected
+                                ? 'bg-amber-300/25 text-amber-200'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            Popular
+                          </span>
+                        )}
+                      </div>
                       <span
-                        className={`text-[10px] font-mono block ${
-                          isSelected ? 'text-zinc-300' : 'text-zinc-500'
+                        className={`text-[10px] font-mono block mt-0.5 ${
+                          isSelected ? style.hintActive : 'text-slate-500'
                         }`}
                       >
                         {tierHints[tId]}
@@ -826,7 +914,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                     </div>
                     <div
                       className={`text-sm font-black price-num shrink-0 ${
-                        isSelected ? 'text-white' : 'text-zinc-950'
+                        isSelected ? 'text-white' : style.priceInactive
                       }`}
                     >
                       <span className="currency-symbol">{symbol}</span>
@@ -841,25 +929,25 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           {/* Active Quotation Price, Savings & Deliverables Breakdown — Open Hairline Split */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-3 items-start">
             {/* Price & SLA Summary (5 cols) */}
-            <div className="sm:col-span-5 sm:pr-5 sm:border-r sm:border-zinc-200 space-y-3">
+            <div className="sm:col-span-5 sm:pr-5 sm:border-r sm:border-slate-200 space-y-3">
               <div>
-                <div className="text-[11px] font-mono text-emerald-700 font-bold">
+                <div className="text-[11px] font-mono text-indigo-600 font-bold">
                   {liveQuotation.tierLabel} · {liveQuotation.tierBadge}
                 </div>
                 <div className="flex items-baseline gap-1.5 mt-1">
-                  <span className="currency-symbol text-xl font-bold text-zinc-950">
+                  <span className="currency-symbol text-xl font-bold text-slate-950">
                     {liveQuotation.symbol}
                   </span>
-                  <span className="price-num text-3xl font-extrabold text-zinc-950 tracking-tight">
+                  <span className="price-num text-3xl font-extrabold text-slate-950 tracking-tight">
                     {liveQuotation.kexoraPrice.toLocaleString()}
                   </span>
-                  <span className="text-xs text-zinc-500 font-mono">
+                  <span className="text-xs text-slate-500 font-mono">
                     / {liveQuotation.billingLabel}
                   </span>
                 </div>
 
                 {liveQuotation.setupFee !== undefined && (
-                  <div className="text-xs font-mono text-zinc-600 mt-1">
+                  <div className="text-xs font-mono text-slate-600 mt-1">
                     + <span className="currency-symbol">{liveQuotation.symbol}</span>
                     <span className="price-num">
                       {liveQuotation.setupFee.toLocaleString()}
@@ -867,59 +955,60 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                     one-time setup
                   </div>
                 )}
+
+                <div className="mt-2.5">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-mono font-bold price-num">
+                    Save <span className="currency-symbol ml-1">{liveQuotation.symbol}</span>
+                    {liveQuotation.savedAmount.toLocaleString()} (-{liveQuotation.savingsPercent}%)
+                  </span>
+                </div>
               </div>
 
-              <div className="pt-3 border-t border-zinc-200 space-y-1.5 text-[11px] font-mono">
-                <div className="flex items-center justify-between text-zinc-500">
+              <div className="pt-3 border-t border-slate-200 space-y-1.5 text-[11px] font-mono">
+                <div className="flex items-center justify-between text-slate-500">
                   <span>Market Rate:</span>
                   <span className="line-through price-num">
                     <span className="currency-symbol">{liveQuotation.symbol}</span>
                     {liveQuotation.marketPrice.toLocaleString()}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-emerald-700 font-bold">
-                  <span>Direct Savings:</span>
-                  <span className="price-num">
-                    Save <span className="currency-symbol">{liveQuotation.symbol}</span>
-                    {liveQuotation.savedAmount.toLocaleString()} (~
-                    {liveQuotation.savingsPercent}%)
+                <div className="flex items-center justify-between text-slate-700 pt-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-cyan-600" /> Delivery:
                   </span>
-                </div>
-                <div className="flex items-center justify-between text-zinc-700 pt-1">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-zinc-400" /> Delivery:
-                  </span>
-                  <span className="font-bold text-zinc-950">
+                  <span className="font-bold text-slate-950">
                     {liveQuotation.turnaround}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-zinc-700">
-                  <span className="inline-flex items-center gap-1">
-                    <Layers className="w-3 h-3 text-zinc-400" /> Revisions:
+                <div className="flex items-center justify-between text-slate-700">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-violet-600" /> Revisions:
                   </span>
-                  <span className="text-zinc-900">{liveQuotation.revisions}</span>
+                  <span className="font-semibold text-slate-900">
+                    {liveQuotation.revisions}
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Itemized Deliverables Checklist (7 cols) */}
             <div className="sm:col-span-7 space-y-2.5">
-              <div className="text-xs font-bold text-zinc-950 font-[Outfit]">
+              <div className="text-xs font-bold text-slate-950 font-[Outfit]">
                 {liveQuotation.subtitle}
               </div>
-              <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-indigo-600/80 font-semibold">
                 Included in {liveQuotation.tierLabel} Quotation:
               </div>
-              <ul className="space-y-2 text-xs text-zinc-700">
+              <ul className="space-y-2 text-xs text-slate-700">
                 {liveQuotation.deliverables.map((deliv, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                     <span className="leading-snug">{deliv}</span>
                   </li>
                 ))}
               </ul>
-              <div className="pt-1 flex items-center gap-1.5 text-[11px] text-zinc-500">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <div className="pt-1 flex items-center gap-1.5 text-[11px] text-slate-600">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>Support SLA: {liveQuotation.support}</span>
               </div>
             </div>
@@ -931,9 +1020,9 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           <div>
             <label
               htmlFor="kexora-form-name"
-              className="text-xs font-bold text-zinc-800 block mb-1"
+              className="text-xs font-bold text-slate-800 block mb-1.5"
             >
-              Your Full Name <span className="text-zinc-950">*</span>
+              Your Full Name <span className="text-indigo-600">*</span>
             </label>
             <input
               id="kexora-form-name"
@@ -944,16 +1033,16 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 setFormData({ ...formData, name: e.target.value })
               }
               placeholder="e.g., Vikram Sharma"
-              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-slate-50/80 hover:bg-slate-50 focus:bg-white border border-slate-200/90 hover:border-indigo-300/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-full text-xs sm:text-[13px] text-slate-950 placeholder-slate-400 transition-all"
             />
           </div>
 
           <div>
             <label
               htmlFor="kexora-form-email"
-              className="text-xs font-bold text-zinc-800 block mb-1"
+              className="text-xs font-bold text-slate-800 block mb-1.5"
             >
-              Email Address <span className="text-zinc-950">*</span>
+              Email Address <span className="text-indigo-600">*</span>
             </label>
             <input
               id="kexora-form-email"
@@ -964,7 +1053,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 setFormData({ ...formData, email: e.target.value })
               }
               placeholder="name@company.com"
-              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-slate-50/80 hover:bg-slate-50 focus:bg-white border border-slate-200/90 hover:border-indigo-300/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-full text-xs sm:text-[13px] text-slate-950 placeholder-slate-400 transition-all"
             />
           </div>
         </div>
@@ -974,7 +1063,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           <div>
             <label
               htmlFor="kexora-form-phone"
-              className="text-xs font-bold text-zinc-800 block mb-1"
+              className="text-xs font-bold text-slate-800 block mb-1.5"
             >
               Phone / WhatsApp Number
             </label>
@@ -986,14 +1075,14 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 setFormData({ ...formData, phone: e.target.value })
               }
               placeholder="+91 98765 43210"
-              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-slate-50/80 hover:bg-slate-50 focus:bg-white border border-slate-200/90 hover:border-indigo-300/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-full text-xs sm:text-[13px] text-slate-950 placeholder-slate-400 transition-all"
             />
           </div>
 
           <div>
             <label
               htmlFor="kexora-form-company"
-              className="text-xs font-bold text-zinc-800 block mb-1"
+              className="text-xs font-bold text-slate-800 block mb-1.5"
             >
               Business Name or Website (Optional)
             </label>
@@ -1009,39 +1098,38 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 })
               }
               placeholder="e.g., Apex Retail / yoursite.com"
-              className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-full text-xs sm:text-[13px] text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
+              className="w-full px-4 py-2.5 bg-slate-50/80 hover:bg-slate-50 focus:bg-white border border-slate-200/90 hover:border-indigo-300/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-full text-xs sm:text-[13px] text-slate-950 placeholder-slate-400 transition-all"
             />
           </div>
         </div>
 
-        {/* Row 4: Auto-Generated Formal Quotation Brief + 1-Tap Requirement Chips */}
-        <div className="space-y-2">
+        {/* Row 4: Auto-Generated Formal Quotation Brief + Colorful 1-Tap Add-On Pills */}
+        <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="kexora-form-details"
-              className="text-xs font-bold text-zinc-800"
+              className="text-xs font-bold text-slate-800"
             >
               Auto-Generated Quotation Note{' '}
-              <span className="font-normal text-zinc-500">
+              <span className="font-normal text-slate-500">
                 (Synced with your selected tier)
               </span>
             </label>
 
             <div className="flex flex-wrap items-center gap-1.5">
               {QUICK_ADD_TAGS.map((tag) => {
-                const active = selectedQuickTags.includes(tag);
+                const active = selectedQuickTags.includes(tag.label);
                 return (
                   <button
-                    key={tag}
+                    key={tag.label}
                     type="button"
-                    onClick={() => toggleQuickTag(tag)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-zinc-950 text-white font-semibold'
-                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-950'
+                    aria-pressed={active}
+                    onClick={() => toggleQuickTag(tag.label)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer whitespace-nowrap ${
+                      active ? tag.activeClass : tag.inactiveClass
                     }`}
                   >
-                    {active ? `✓ ${tag}` : `+ ${tag}`}
+                    {active ? `✓ ${tag.label}` : `+ ${tag.label}`}
                   </button>
                 );
               })}
@@ -1056,15 +1144,15 @@ export const ContactForm: React.FC<ContactFormProps> = ({
               setUserEditedMessage(true);
               setFormData({ ...formData, projectDetails: e.target.value });
             }}
-            className="w-full px-4 py-3 bg-white border border-zinc-300 rounded-3xl text-xs sm:text-[13px] text-zinc-800 focus:border-zinc-950 transition-colors leading-relaxed font-mono"
+            className="w-full px-4 py-3 bg-slate-50/80 hover:bg-slate-50 focus:bg-white border border-slate-200/90 hover:border-indigo-300/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-3xl text-xs sm:text-[13px] text-slate-800 transition-all leading-relaxed font-mono"
           />
         </div>
 
-        {/* Row 5: Submit Button */}
-        <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-[11px] text-zinc-500">
+        {/* Row 5: Vibrant High-Conversion Gradient Submit Button */}
+        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-[11px] text-slate-500">
             Direct review by Rajan Singh &amp; Aditya Singh · Lock in{' '}
-            <strong className="text-zinc-950 price-num">
+            <strong className="text-indigo-700 price-num">
               <span className="currency-symbol">{liveQuotation.symbol}</span>
               {liveQuotation.kexoraPrice.toLocaleString()}
             </strong>{' '}
@@ -1074,7 +1162,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="group px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-extrabold text-white bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-400 rounded-full transition-all duration-200 inline-flex items-center justify-center gap-2.5 whitespace-nowrap shrink-0 shadow-md cursor-pointer"
+            className="group px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:brightness-110 disabled:opacity-60 rounded-full transition-all duration-200 inline-flex items-center justify-center gap-2.5 whitespace-nowrap shrink-0 shadow-lg shadow-indigo-500/25 cursor-pointer"
           >
             {isSubmitting ? (
               <span>Locking Quotation...</span>

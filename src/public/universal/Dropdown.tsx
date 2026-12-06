@@ -24,6 +24,7 @@ export interface DropdownProps {
   searchable?: boolean;
   searchPlaceholder?: string;
   className?: string;
+  accent?: 'default' | 'indigo';
 }
 
 export const Dropdown: React.FC<DropdownProps> = ({
@@ -37,7 +38,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
   searchable = false,
   searchPlaceholder = 'Filter options...',
   className = '',
+  accent = 'default',
 }) => {
+  const isIndigo = accent === 'indigo';
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [openUpward, setOpenUpward] = useState(false);
@@ -159,9 +162,13 @@ export const Dropdown: React.FC<DropdownProps> = ({
         aria-expanded={isOpen}
         onClick={toggleDropdown}
         className={`w-full px-4 py-2.5 rounded-full text-left transition-all duration-200 flex items-center justify-between gap-2 border cursor-pointer ${
-          isOpen
-            ? 'bg-white border-zinc-950 shadow-[0_0_0_3px_rgba(9,9,11,0.06)]'
-            : 'bg-[#FAFAFB] border-zinc-300/90 hover:border-zinc-400 hover:bg-white'
+          isIndigo
+            ? isOpen
+              ? 'bg-white border-indigo-500 shadow-[0_0_0_3px_rgba(79,70,229,0.12)]'
+              : 'bg-slate-50/90 border-slate-200/90 hover:border-indigo-300 hover:bg-indigo-50/40'
+            : isOpen
+              ? 'bg-white border-zinc-950 shadow-[0_0_0_3px_rgba(9,9,11,0.06)]'
+              : 'bg-[#FAFAFB] border-zinc-300/90 hover:border-zinc-400 hover:bg-white'
         }`}
       >
         <div className="min-w-0 flex-1 flex items-baseline justify-between gap-2">
@@ -169,15 +176,25 @@ export const Dropdown: React.FC<DropdownProps> = ({
             {selectedOption.label}
           </span>
           {selectedOption.sublabel && (
-            <span className="text-[11px] font-mono text-zinc-500 tabular-nums shrink-0">
+            <span
+              className={`text-[11px] font-mono tabular-nums shrink-0 ${
+                isIndigo ? 'text-indigo-600/80 font-medium' : 'text-zinc-500'
+              }`}
+            >
               {selectedOption.sublabel}
             </span>
           )}
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-zinc-500 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isOpen ? 'rotate-180 text-zinc-950' : ''
+          className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isIndigo
+              ? isOpen
+                ? 'rotate-180 text-indigo-600'
+                : 'text-indigo-500'
+              : isOpen
+                ? 'rotate-180 text-zinc-950'
+                : 'text-zinc-500'
           }`}
         />
       </button>
@@ -244,8 +261,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
                     onClick={() => handleSelect(opt.value)}
                     className={`w-full px-3.5 py-2 rounded-full text-left flex items-center justify-between gap-2.5 transition-all duration-150 cursor-pointer ${
                       isSelected
-                        ? 'bg-zinc-950 text-white font-semibold shadow-xs'
-                        : 'text-zinc-800 hover:bg-zinc-950/[0.06] active:bg-zinc-950/[0.1]'
+                        ? isIndigo
+                          ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-xs'
+                          : 'bg-zinc-950 text-white font-semibold shadow-xs'
+                        : isIndigo
+                          ? 'text-slate-800 hover:bg-indigo-50/80 hover:text-indigo-950'
+                          : 'text-zinc-800 hover:bg-zinc-950/[0.06] active:bg-zinc-950/[0.1]'
                     }`}
                   >
                     <div className="min-w-0 flex-1 flex items-baseline justify-between gap-2">
@@ -253,7 +274,11 @@ export const Dropdown: React.FC<DropdownProps> = ({
                       {opt.sublabel && (
                         <span
                           className={`text-[11px] font-mono tabular-nums shrink-0 ${
-                            isSelected ? 'text-zinc-300' : 'text-zinc-500'
+                            isSelected
+                              ? isIndigo
+                                ? 'text-indigo-100'
+                                : 'text-zinc-300'
+                              : 'text-zinc-500'
                           }`}
                         >
                           {opt.sublabel}
@@ -292,8 +317,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
                           onClick={() => handleSelect(opt.value)}
                           className={`w-full px-3.5 py-1.5 rounded-full text-left flex items-center justify-between gap-2.5 transition-all duration-150 cursor-pointer ${
                             isSelected
-                              ? 'bg-zinc-950 text-white font-semibold shadow-xs'
-                              : 'text-zinc-800 hover:bg-zinc-950/[0.06] active:bg-zinc-950/[0.1]'
+                              ? isIndigo
+                                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-xs'
+                                : 'bg-zinc-950 text-white font-semibold shadow-xs'
+                              : isIndigo
+                                ? 'text-slate-800 hover:bg-indigo-50/80 hover:text-indigo-950'
+                                : 'text-zinc-800 hover:bg-zinc-950/[0.06] active:bg-zinc-950/[0.1]'
                           }`}
                         >
                           <div className="min-w-0 flex-1 flex items-baseline justify-between gap-2">
@@ -301,7 +330,11 @@ export const Dropdown: React.FC<DropdownProps> = ({
                             {opt.sublabel && (
                               <span
                                 className={`text-[11px] font-mono tabular-nums shrink-0 ${
-                                  isSelected ? 'text-zinc-300' : 'text-zinc-500'
+                                  isSelected
+                                    ? isIndigo
+                                      ? 'text-indigo-100'
+                                      : 'text-zinc-300'
+                                    : 'text-zinc-500'
                                 }`}
                               >
                                 {opt.sublabel}

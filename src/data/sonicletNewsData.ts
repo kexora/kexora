@@ -1,55 +1,169 @@
 export const SONICLET_PLAY_STORE_URL = '[PASTE_YOUR_SONICLET_PLAY_STORE_URL_HERE]';
 
-export interface PublishedNewsPost {
+export interface BlogExternalCta {
+  /** Compact label for inline row pills (e.g. "Google Play") */
+  label: string;
+  /** Full label for article headers and primary CTAs */
+  fullLabel: string;
+  url: string;
+}
+
+export interface PublishedBlogPost {
   id: string;
   slug: string;
   path: string;
-  badge: string;
   title: string;
-  summary: string;
+  shortTitle: string;
+  excerpt: string;
+  category: string;
+  statusLabel?: string;
+  publishedDate: string;
+  updatedDate: string;
   displayDate: string;
-  datePublished: string;
-  dateModified: string;
   readTime: string;
   author: string;
-  externalCtaLabel?: string;
-  externalCtaUrl?: string;
+  authorRole: string;
+  authorInitials: string;
+  highlights: string[];
+  externalCta?: BlogExternalCta;
 }
 
+/** Backwards-compatible type alias */
+export type PublishedNewsPost = PublishedBlogPost;
+
 /**
- * Published real blog posts displayed on /news.
- * Add new real articles here to automatically list them in chronological order.
+ * Configurable official Kexora social & brand links for blog author bio strips.
+ * Add official profile URLs when ready — only non-empty URLs are rendered (zero dead '#' links).
  */
-export const PUBLISHED_NEWS_POSTS: PublishedNewsPost[] = [
+export interface KexoraSocialLinkItem {
+  id: string;
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export const KEXORA_SOCIAL_CONFIG = {
+  website: '/',
+  contact: '/contact',
+  email: 'mailto:contact@kexora.in',
+  emailLabel: 'contact@kexora.in',
+  googlePlay: SONICLET_PLAY_STORE_URL,
+  instagram: '',
+  x: '',
+  github: '',
+  youtube: '',
+  linkedin: '',
+} as const;
+
+export const KEXORA_AUTHOR_BIO_LINKS: KexoraSocialLinkItem[] = [
+  { id: 'website', label: 'kexora.in', href: KEXORA_SOCIAL_CONFIG.website, external: false },
+  { id: 'contact', label: 'Contact Studio', href: KEXORA_SOCIAL_CONFIG.contact, external: false },
+  {
+    id: 'email',
+    label: KEXORA_SOCIAL_CONFIG.emailLabel,
+    href: KEXORA_SOCIAL_CONFIG.email,
+    external: false,
+  },
+  ...(KEXORA_SOCIAL_CONFIG.instagram
+    ? [{ id: 'instagram', label: 'Instagram', href: KEXORA_SOCIAL_CONFIG.instagram, external: true }]
+    : []),
+  ...(KEXORA_SOCIAL_CONFIG.x
+    ? [{ id: 'x', label: 'X (Twitter)', href: KEXORA_SOCIAL_CONFIG.x, external: true }]
+    : []),
+  ...(KEXORA_SOCIAL_CONFIG.linkedin
+    ? [{ id: 'linkedin', label: 'LinkedIn', href: KEXORA_SOCIAL_CONFIG.linkedin, external: true }]
+    : []),
+  ...(KEXORA_SOCIAL_CONFIG.github
+    ? [{ id: 'github', label: 'GitHub', href: KEXORA_SOCIAL_CONFIG.github, external: true }]
+    : []),
+  ...(KEXORA_SOCIAL_CONFIG.youtube
+    ? [{ id: 'youtube', label: 'YouTube', href: KEXORA_SOCIAL_CONFIG.youtube, external: true }]
+    : []),
+];
+
+const RAW_PUBLISHED_BLOG_POSTS: PublishedBlogPost[] = [
   {
     id: 'soniclet',
     slug: 'soniclet',
     path: '/news/soniclet',
-    badge: 'Product Release • Android App',
     title: 'Soniclet Music Player by Kexora — Pure Material 3, 100% Offline, Zero Ads',
-    summary:
+    shortTitle: 'Soniclet Music Player — Pure Material 3, 100% Offline',
+    excerpt:
       'Meet our offline-first Android Hi-Res music player with a built-in Video-to-M4A extractor, distraction-free Car Drive Mode, 7 customizable Material 3 widgets, 10-Band EQ, and automatic call-recording separation.',
-    displayDate: 'December 2026',
-    datePublished: '2026-12-01',
-    dateModified: '2026-12-05',
+    category: 'Product Release · Android App',
+    statusLabel: 'Now on Google Play',
+    publishedDate: '2026-12-01',
+    updatedDate: '2026-12-05',
+    displayDate: 'Dec 1, 2026',
     readTime: '6 min read',
     author: 'Team Kexora',
-    externalCtaLabel: 'Get on Google Play',
-    externalCtaUrl: SONICLET_PLAY_STORE_URL,
+    authorRole: 'Product & Android Engineering',
+    authorInitials: 'KX',
+    highlights: ['100% Offline', 'Video to M4A', '7 Widgets', 'Zero Ads'],
+    externalCta: {
+      label: 'Google Play',
+      fullLabel: 'Download on Google Play',
+      url: SONICLET_PLAY_STORE_URL,
+    },
   },
 ];
 
+/**
+ * Single dynamic source of truth for all published blog posts on kexora.in.
+ * Automatically sorted newest-first by publishedDate so both /news and Home stay 100% synced.
+ */
+export const PUBLISHED_BLOG_POSTS: PublishedBlogPost[] = [...RAW_PUBLISHED_BLOG_POSTS].sort(
+  (a, b) => b.publishedDate.localeCompare(a.publishedDate)
+);
+
+/** Backwards-compatible alias referencing the single dynamic blog source */
+export const PUBLISHED_NEWS_POSTS: PublishedBlogPost[] = PUBLISHED_BLOG_POSTS;
+
+export const SONICLET_POST = PUBLISHED_BLOG_POSTS.find((p) => p.slug === 'soniclet')!;
+
 export const SONICLET_ARTICLE_META = {
-  badge: 'Now Live on Google Play • 100% Offline • Zero Ads',
-  title: 'Soniclet Music Player by Kexora — Pure Material 3, 100% Offline, Zero Ads',
+  badge: 'Product Release · Android App',
+  statusLabel: 'Now on Google Play',
+  title: SONICLET_POST.title,
   subtitle:
     'An offline-first Android Hi-Res music player engineered by Kexora with native Video-to-M4A extraction, distraction-free Drive Mode, 7 Material 3 home screen widgets, smart recording vaults, and zero ads or tracking.',
-  displayDate: 'December 2026',
-  datePublished: '2026-12-01',
-  dateModified: '2026-12-05',
-  readTime: '6 min read',
-  author: 'Team Kexora',
+  displayDate: SONICLET_POST.displayDate,
+  datePublished: SONICLET_POST.publishedDate,
+  dateModified: SONICLET_POST.updatedDate,
+  readTime: SONICLET_POST.readTime,
+  author: SONICLET_POST.author,
+  authorRole: SONICLET_POST.authorRole,
+  authorInitials: SONICLET_POST.authorInitials,
 };
+
+export interface ArticleSnapshotFact {
+  label: string;
+  value: string;
+}
+
+export const SONICLET_SNAPSHOT_FACTS: ArticleSnapshotFact[] = [
+  { label: 'Platform', value: 'Android' },
+  { label: 'Price', value: 'Free · Zero Ads' },
+  { label: 'Mode', value: '100% Offline' },
+  { label: 'Developer', value: 'Kexora' },
+];
+
+export interface ArticleTocItem {
+  id: string;
+  label: string;
+}
+
+export const SONICLET_TOC_ITEMS: ArticleTocItem[] = [
+  { id: 'quick-overview', label: 'Quick Overview' },
+  { id: 'video-to-m4a', label: 'Video to M4A' },
+  { id: 'drive-mode', label: 'Drive Mode' },
+  { id: 'home-screen-widgets', label: '7 Widgets' },
+  { id: 'material-3-personalization', label: 'Material 3' },
+  { id: 'smart-library-vaults', label: 'Smart Library' },
+  { id: 'studio-sound-engine', label: 'Sound Engine' },
+  { id: 'specs-and-comparison', label: 'Specs & Comparison' },
+  { id: 'faq', label: 'FAQ' },
+];
 
 export const SONICLET_KEY_HIGHLIGHTS: string[] = [
   '100% offline Android music playback supporting MP3, M4A, FLAC, WAV, AAC, OGG, and OPUS—including 24-bit and 32-bit Hi-Res audio.',

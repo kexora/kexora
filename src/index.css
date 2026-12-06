@@ -183,6 +183,16 @@
   [data-dark-surface="true"] input:focus-visible {
     box-shadow: 0 0 0 2px #0A0B0D, 0 0 0 4px #F5F7FA;
   }
+
+  /* Scoped Indigo pill focus rings for Kexora Contact & Quotation surfaces */
+  [data-accent-focus="indigo"] a:focus-visible,
+  [data-accent-focus="indigo"] button:focus-visible,
+  [data-accent-focus="indigo"] select:focus-visible,
+  [data-accent-focus="indigo"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
+  [data-accent-focus="indigo"] textarea:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #4F46E5;
+  }
 }
 
 /* Minimal monochrome scrollbars */

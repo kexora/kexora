@@ -8,8 +8,9 @@ import {
   BlurKex,
 } from '../universal';
 import { KEXORA_COMPANY_INFO } from '../../data/agencyData';
-import { PUBLISHED_NEWS_POSTS } from '../../data/sonicletNewsData';
-import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
+import { PUBLISHED_BLOG_POSTS } from '../../data/sonicletNewsData';
+import { BlogPostRow } from '../news/BlogPostRow';
+import { ArrowRight, MapPin } from 'lucide-react';
 
 interface HomeLeadershipJournalSectionProps {
   openContactModal: (serviceName?: string, details?: string) => void;
@@ -21,6 +22,8 @@ export const HomeLeadershipJournalSection: React.FC<HomeLeadershipJournalSection
   onNavigatePage,
   onNavigatePath,
 }) => {
+  const latestPosts = PUBLISHED_BLOG_POSTS.slice(0, 3);
+
   const leaders = [
     {
       name: KEXORA_COMPANY_INFO.founder.name,
@@ -38,12 +41,7 @@ export const HomeLeadershipJournalSection: React.FC<HomeLeadershipJournalSection
     },
   ];
 
-  const handleOpenPost = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    targetPath: string
-  ) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
+  const handleNavigateTarget = (targetPath: string) => {
     if (onNavigatePath) {
       onNavigatePath(targetPath);
     } else {
@@ -51,15 +49,21 @@ export const HomeLeadershipJournalSection: React.FC<HomeLeadershipJournalSection
     }
   };
 
+  const handleViewAllNewsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    handleNavigateTarget('/news');
+  };
+
   return (
     <section
       id="home-leadership-journal"
-      aria-label="Kexora Leadership and Studio Releases"
+      aria-label="Kexora Leadership and Latest News"
       className="py-20 sm:py-28 bg-[#F7F7F9] border-b border-zinc-200/80"
     >
       <div className={KEXORA_THEME.classes.container}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column (6 cols): Leadership Portraits + Open HQ Strip */}
+          {/* Left Column (6 cols): Leadership Portraits + Open Story Strip */}
           <div className="lg:col-span-6 space-y-6">
             <BlurKex direction="up" blurPx={10} className="space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full bg-white border border-zinc-200/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">
@@ -146,94 +150,46 @@ export const HomeLeadershipJournalSection: React.FC<HomeLeadershipJournalSection
             </BlurKex>
           </div>
 
-          {/* Right Column (6 cols): Latest Published Studio Releases */}
+          {/* Right Column (6 cols): Dynamic Top 3 Latest News / Blog Posts */}
           <div className="lg:col-span-6 space-y-6">
             <BlurKex
               direction="up"
               blurPx={10}
               className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
             >
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white border border-zinc-200/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">
-                  <span>News &amp; Releases</span>
+              <div className="space-y-2.5">
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-500">
+                  Latest from Kexora News
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 font-[Outfit] leading-tight">
-                  Latest Studio Release
-                </h3>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 font-[Outfit] leading-tight">
+                  News, Launches &amp; Guides
+                </h2>
               </div>
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => onNavigatePage('news')}
-                className="px-5 py-2.5 text-xs sm:text-sm font-extrabold text-zinc-950 bg-white border border-zinc-300/90 hover:border-zinc-950 hover:bg-zinc-950 hover:text-white rounded-full transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+
+              <a
+                href="/news"
+                onClick={handleViewAllNewsClick}
+                className="px-4 py-2 text-xs sm:text-[13px] font-extrabold text-zinc-950 bg-white border border-zinc-300/90 hover:border-zinc-950 hover:bg-zinc-950 hover:text-white rounded-full transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto"
               >
-                <span>All News</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </motion.button>
+                <span>View All News</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </BlurKex>
 
             <div className="border-y border-zinc-200/90 divide-y divide-zinc-200/90">
-              {PUBLISHED_NEWS_POSTS.map((post, idx) => (
+              {latestPosts.map((post, idx) => (
                 <BlurKex
                   key={post.id}
                   direction="up"
                   staggerIndex={idx + 1}
-                  blurPx={10}
+                  blurPx={8}
                 >
-                  <article className="py-7 space-y-4">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-xs text-zinc-500">
-                      <span className="inline-flex items-center rounded-full bg-zinc-950 px-3 py-1 text-[11px] font-bold text-white">
-                        {post.badge}
-                      </span>
-                      <span className="tabular-nums">{post.displayDate}</span>
-                      <span aria-hidden="true" className="text-zinc-300">
-                        ·
-                      </span>
-                      <span>{post.readTime}</span>
-                      <span aria-hidden="true" className="text-zinc-300">
-                        ·
-                      </span>
-                      <span className="font-medium text-zinc-700">{post.author}</span>
-                    </div>
-
-                    <h4 className="text-xl sm:text-2xl font-extrabold text-zinc-950 font-[Outfit] leading-snug">
-                      <a
-                        href={post.path}
-                        onClick={(e) => handleOpenPost(e, post.path)}
-                        className="hover:text-zinc-600 transition-colors"
-                      >
-                        {post.title}
-                      </a>
-                    </h4>
-
-                    <p className="text-sm text-zinc-600 leading-relaxed">
-                      {post.summary}
-                    </p>
-
-                    <div className="pt-1 flex flex-wrap items-center gap-3">
-                      <a
-                        href={post.path}
-                        onClick={(e) => handleOpenPost(e, post.path)}
-                        className="px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                      >
-                        <span>Read Full Post</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </a>
-
-                      {post.externalCtaUrl && post.externalCtaLabel && (
-                        <a
-                          href={post.externalCtaUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-5 py-2.5 text-xs sm:text-sm font-extrabold text-zinc-950 bg-white border border-zinc-300 hover:border-zinc-950 rounded-full transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                        >
-                          <span>{post.externalCtaLabel}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
-                  </article>
+                  <BlogPostRow
+                    post={post}
+                    onNavigatePath={handleNavigateTarget}
+                    headingLevel="h3"
+                    layout="compact"
+                  />
                 </BlurKex>
               ))}
             </div>

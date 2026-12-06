@@ -15,9 +15,11 @@ import {
   SEVEN_DAY_INDEXING_PLAN,
 } from './seoRegistry';
 import {
-  PUBLISHED_NEWS_POSTS,
+  KEXORA_AUTHOR_BIO_LINKS,
+  PUBLISHED_BLOG_POSTS,
   SONICLET_FAQS,
   SONICLET_PLAY_STORE_URL,
+  SONICLET_TOC_ITEMS,
 } from './sonicletNewsData';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,10 +34,21 @@ assert.equal(
   'Expected 12 canonical routes (7 core + 4 tools + /news/soniclet)'
 );
 assert.equal(
-  PUBLISHED_NEWS_POSTS.length,
+  PUBLISHED_BLOG_POSTS.length,
   1,
-  'Expected /news to list only real published posts (currently 1: Soniclet)'
+  'Expected /news and Home to list only real published posts (currently 1: Soniclet)'
 );
+for (const post of PUBLISHED_BLOG_POSTS) {
+  assert.ok(post.slug && post.path.startsWith('/news/'), `Invalid blog post path: ${post.path}`);
+  assert.ok(post.shortTitle && post.excerpt && post.category, `Missing metadata on blog post ${post.slug}`);
+  assert.ok(post.publishedDate && post.updatedDate && post.readTime, `Missing dates/readTime on ${post.slug}`);
+  assert.ok(post.author && post.authorRole, `Missing author metadata on ${post.slug}`);
+  assert.ok(post.highlights.length >= 2, `Expected at least 2 highlight micro-tags on ${post.slug}`);
+}
+for (const link of KEXORA_AUTHOR_BIO_LINKS) {
+  assert.ok(link.href && link.href !== '#', `Author bio link ${link.id} must not be empty or '#'`);
+}
+assert.equal(SONICLET_TOC_ITEMS.length, 9, 'Expected 9 anchored TOC sections on /news/soniclet');
 
 // Homepage canonical must be strictly https://kexora.in/
 const homeRoute = SEO_ROUTES.find((r) => r.path === '/');
