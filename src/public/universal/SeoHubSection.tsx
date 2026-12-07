@@ -360,17 +360,14 @@ Disallow: /404
 Disallow: /500
 Sitemap: https://kexora.in/sitemap.xml
 
-<!-- /sitemap.xml (11 Canonical HTTPS Routes, lastmod ${SITEMAP_LASTMOD}) -->
+<!-- /sitemap.xml (32 Canonical HTTPS Routes, lastmod ${SITEMAP_LASTMOD}) -->
 https://kexora.in/                         (priority 1.0 · daily)
 https://kexora.in/services                 (priority 0.95 · weekly)
 https://kexora.in/pricing                  (priority 0.95 · weekly)
 https://kexora.in/our-tools                (priority 0.90 · weekly)
-https://kexora.in/our-tools/whatsapp-reader (priority 0.85 · monthly)
-https://kexora.in/our-tools/seo-audit      (priority 0.85 · monthly)
-https://kexora.in/our-tools/cost-calculator (priority 0.85 · monthly)
-https://kexora.in/our-tools/schema-generator (priority 0.85 · monthly)
 https://kexora.in/about-us                 (priority 0.85 · monthly)
-https://kexora.in/news                     (priority 0.80 · weekly)
+https://kexora.in/news                     (priority 0.85 · weekly)
+https://kexora.in/news/soniclet            (priority 0.90 · weekly)
 https://kexora.in/contact                  (priority 0.85 · monthly)`}
             </pre>
           )}

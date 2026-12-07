@@ -79,7 +79,11 @@ export function filterWhatsAppMessages(
  */
 export function calculateKexoraEstimate(input: CalculationInput): CalculationResult {
   const isUsd = input.currency === 'USD';
-  const rate = isUsd ? 1 / 80 : 1; // Clean conversion factor for USD display
+  const usdRate =
+    typeof input.usdToInrRate === 'number' && input.usdToInrRate > 0
+      ? input.usdToInrRate
+      : 80;
+  const rate = isUsd ? 1 / usdRate : 1; // Auto-conversion factor for USD display
   const currencySymbol = isUsd ? '$' : '₹';
 
   let baseSetupInr = 8000;

@@ -1,540 +1,541 @@
-import React, { useState } from 'react';
-import { ActiveTab, ToolTab } from '../../types';
-import { KEXORA_TOOLS_CATALOG, ToolItem } from '../../data/toolsData';
+import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import { ActiveTab } from '../../types';
+import { KEXORA_TOOLS_CATALOG } from '../../data/toolsData';
+import { SONICLET_PLAY_STORE_URL } from '../../data/sonicletNewsData';
+import { BlurKex, useContextualTabTitle } from '../universal';
 import {
-  PageBanner,
-  SeoHubSection,
-  BlurKex,
-  useContextualTabTitle,
-} from '../universal';
-import { WhatsAppReaderTool } from './WhatsAppReaderTool';
-import { SeoAuditorTool } from './SeoAuditorTool';
-import { CostEstimatorTool } from './CostEstimatorTool';
-import { SchemaBuilderTool } from './SchemaBuilderTool';
-import { DigiSagunTool } from './DigiSagunTool';
-import {
-  MessageSquare,
-  Gauge,
-  Calculator,
-  FileCode,
-  Smartphone,
-  Search,
   ArrowRight,
-  ShieldCheck,
-  Zap,
-  CheckCircle2,
-  ExternalLink,
-  Sparkles,
-  ChevronDown,
-  Layers,
-  Lock,
-  Share2,
+  ArrowUpRight,
   Check,
+  ChevronRight,
+  Music2,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+  X,
 } from 'lucide-react';
 
 interface OurToolsPageProps {
   onNavigatePage: (page: ActiveTab) => void;
   onNavigateTool: (slug: string) => void;
+  onNavigatePath?: (path: string) => void;
   openContactModal: (serviceName?: string, details?: string) => void;
 }
+
+const TOOL_STANDARDS = [
+  {
+    step: '01',
+    title: 'Real Utility Only',
+    desc: 'Every published tool solves a genuine daily task — no simulated scores, placeholder calculators, or mock demos.',
+    tag: 'Zero fake outputs',
+  },
+  {
+    step: '02',
+    title: 'Runs Inside Your Browser',
+    desc: 'Where possible, processing happens directly in local browser memory so sensitive files never touch a third-party server.',
+    tag: 'Privacy-first architecture',
+  },
+  {
+    step: '03',
+    title: 'Zero Ads or Login Walls',
+    desc: 'Open a tool, finish your work, and leave. No forced sign-ups, no popups, and no subscription traps.',
+    tag: '100% free access',
+  },
+  {
+    step: '04',
+    title: 'Shipped One by One',
+    desc: 'Each utility is engineered, stress-tested, and published individually as soon as it meets our production speed standard.',
+    tag: 'Quality over volume',
+  },
+];
+
+const SONICLET_SPECS = [
+  '100% offline playback with zero ads or tracking',
+  'Built-in Video to M4A audio extractor',
+  'Pure Material 3 design with 7 home widgets',
+  '10-Band Equalizer & dedicated Drive Mode',
+];
 
 export const OurToolsPage: React.FC<OurToolsPageProps> = ({
   onNavigatePage,
   onNavigateTool,
+  onNavigatePath,
   openContactModal,
 }) => {
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [expandedPreviewSlug, setExpandedPreviewSlug] = useState<string | null>(null);
-  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
-  const expandedTool = expandedPreviewSlug
-    ? KEXORA_TOOLS_CATALOG.find((t) => t.slug === expandedPreviewSlug)
-    : null;
+  const hasPublishedTools = KEXORA_TOOLS_CATALOG.length > 0;
 
-  useContextualTabTitle(
-    expandedTool
-      ? expandedTool.shortTitle || expandedTool.title
-      : searchQuery.trim()
-        ? `Tools: ${searchQuery.trim()}`
-        : selectedCategory !== 'all'
-          ? `${selectedCategory} Tools`
-          : null,
-    10
-  );
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(KEXORA_TOOLS_CATALOG.map((tool) => tool.category))
+    );
+    return ['all', ...unique];
+  }, []);
 
-  const categories = [
-    { id: 'all', label: 'All Utilities (4)' },
-    { id: 'Privacy & Messaging', label: 'Privacy & Messaging' },
-    { id: 'AI & SEO', label: 'AI & SEO' },
-    { id: 'Scoping & Pricing', label: 'Scoping & Pricing' },
-    { id: 'Search Architecture', label: 'Search Architecture' },
-  ];
-
-  const filteredTools = KEXORA_TOOLS_CATALOG.filter((tool) => {
-    const matchesCategory =
-      selectedCategory === 'all' || tool.category === selectedCategory;
-    const matchesSearch =
-      searchQuery.trim() === '' ||
-      tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tool.shortDesc.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tool.features.some((f) =>
-        f.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredTools = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return KEXORA_TOOLS_CATALOG.filter((tool) => {
+      const matchesCategory =
+        selectedCategory === 'all' || tool.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!query) return true;
+      return (
+        tool.title.toLowerCase().includes(query) ||
+        tool.shortTitle.toLowerCase().includes(query) ||
+        tool.shortDesc.toLowerCase().includes(query) ||
+        tool.category.toLowerCase().includes(query) ||
+        tool.features.some((f) => f.toLowerCase().includes(query))
       );
-    return matchesCategory && matchesSearch;
-  });
+    });
+  }, [searchQuery, selectedCategory]);
 
-  const getToolIcon = (id: string) => {
-    switch (id) {
-      case 'whatsapp-reader':
-        return <MessageSquare className="w-5 h-5 text-emerald-600" />;
-      case 'seo-audit':
-        return <Gauge className="w-5 h-5 text-blue-600" />;
-      case 'cost-calculator':
-        return <Calculator className="w-5 h-5 text-purple-600" />;
-      case 'schema-generator':
-        return <FileCode className="w-5 h-5 text-amber-600" />;
-      default:
-        return <Sparkles className="w-5 h-5 text-zinc-950" />;
-    }
-  };
+  const toolsTabContext = searchQuery.trim()
+    ? `Tools: ${searchQuery.trim()}`
+    : selectedCategory !== 'all'
+      ? `Tools: ${selectedCategory}`
+      : null;
 
-  const copyToolUrl = (slug: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (typeof window !== 'undefined') {
-      const fullUrl = `${window.location.origin}/our-tools/${slug}`;
-      navigator.clipboard.writeText(fullUrl);
-      setCopiedSlug(slug);
-      setTimeout(() => setCopiedSlug(null), 2000);
+  useContextualTabTitle(toolsTabContext, 10);
+
+  const openSonicletPost = () => {
+    if (onNavigatePath) {
+      onNavigatePath('/news/soniclet');
+    } else {
+      onNavigatePage('news');
     }
   };
 
   return (
-    <div className="bg-white text-zinc-950">
-      {/* 1. Header Banner */}
-      <PageBanner
-        kicker="Our Tools · Kexora Browser Utilities & Engineering Lab"
-        title="Free In-Browser Utilities for"
-        highlightText="Founders, Marketers & Developers"
-        description="Explore Kexora’s signature client-side utilities. Each tool runs 100% in your local browser memory with zero cloud telemetry, sub-second execution, and dedicated dynamic pages."
-        primaryCtaLabel="Request a Custom Web Utility"
-        onPrimaryCta={() =>
-          openContactModal(
-            'Custom Web App / Utility Development',
-            'Inquiry for a custom in-browser tool or progressive web app.'
-          )
-        }
-        onBackHome={onNavigatePage}
-      />
-
-      {/* 2. Key Telemetry Strip */}
-      <section className="py-6 bg-zinc-950 text-white border-b border-zinc-900">
+    <div className="bg-white text-slate-900" data-accent-focus="indigo">
+      {/* 1. Executive Light Editorial Hero */}
+      <section className="pt-28 sm:pt-36 pb-16 sm:pb-20 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <BlurKex direction="up" blurPx={12} className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div className="space-y-1">
-              <div className="text-xl sm:text-2xl font-extrabold font-[Outfit] text-white">
-                4 Micro-Apps
-              </div>
-              <div className="text-xs text-zinc-400">Production-Ready &amp; Free</div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-xl sm:text-2xl font-extrabold font-[Outfit] text-emerald-400">
-                0 Server Uploads
-              </div>
-              <div className="text-xs text-zinc-400">100% In-Browser Privacy</div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-xl sm:text-2xl font-extrabold font-[Outfit] text-white">
-                0.3s Target LCP
-              </div>
-              <div className="text-xs text-zinc-400">Sub-Second Execution</div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-xl sm:text-2xl font-extrabold font-[Outfit] text-purple-400">
-                Dedicated URLs
-              </div>
-              <div className="text-xs text-zinc-400">Dynamic Slug Routing</div>
-            </div>
-          </BlurKex>
-        </div>
-      </section>
+          <BlurKex direction="up" blurPx={10}>
+            {/* Breadcrumb */}
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6"
+            >
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('home');
+                }}
+                className="hover:text-slate-900 rounded-full transition-colors"
+              >
+                Home
+              </a>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
+              <span className="text-slate-900">Our Tools</span>
+            </nav>
 
-      {/* 3. Main Tools Directory & Showcase List */}
-      <section id="directory" className="py-16 sm:py-20 bg-zinc-50 border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Section Heading & Category Filter Bar */}
-          <BlurKex
-            direction="up"
-            blurPx={14}
-            className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-zinc-200"
-          >
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1">
-                Kexora Utility Directory
+            <div className="max-w-4xl space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-700">
+                <span>Kexora Tools Lab · Privacy-First Utilities</span>
               </div>
-              <h2
-                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 font-[Outfit]"
+
+              <h1
+                className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.08]"
                 style={{ textWrap: 'balance' }}
               >
-                Explore All Free Client Utilities
-              </h2>
-              <p className="text-xs sm:text-sm text-zinc-600 mt-1 max-w-xl">
-                Browse detailed technical breakdowns below. Click any card to launch its dedicated dynamic page with the complete interactive experience.
-              </p>
-            </div>
+                Practical Tools, Built Real &amp; Shipped Step by Step
+              </h1>
 
-            {/* Search Input — Pill */}
-            <div className="relative w-full lg:w-80 shrink-0">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search tools, features, specs..."
-                className="w-full pl-10 pr-14 py-2.5 bg-white border border-zinc-300 rounded-full text-xs text-zinc-950 placeholder-zinc-400 focus:border-zinc-950 transition-colors"
-              />
-              {searchQuery && (
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                We only publish tools we genuinely engineer and test from scratch
+                — zero simulated outputs, zero ad clutter, and zero login walls.
+                Every new Kexora utility goes live right here the moment it is
+                ready for real everyday use.
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500 hover:text-zinc-950 cursor-pointer"
+                  onClick={() =>
+                    openContactModal(
+                      'Custom Web Tool Request',
+                      'I have an idea or requirement for a browser tool or internal web utility.'
+                    )
+                  }
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors cursor-pointer"
                 >
-                  Clear
+                  <span>Suggest or Request a Tool</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </button>
+
+                <a
+                  href="/services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigatePage('services');
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-slate-900 border border-slate-200 hover:border-slate-900 text-sm font-bold transition-colors"
+                >
+                  <span>Explore All 24 Services</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Clean 4-Column Hairline Key Facts Bar */}
+            <div className="mt-14 pt-8 border-t border-slate-200/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+              {[
+                {
+                  label: 'Published Tools',
+                  value: hasPublishedTools
+                    ? `${KEXORA_TOOLS_CATALOG.length} Live Utilities`
+                    : 'Releasing One by One',
+                },
+                { label: 'Execution Model', value: 'Browser-First & Private' },
+                { label: 'Account Wall', value: 'Zero Login Required' },
+                { label: 'Experience', value: '100% Free & Ad-Free' },
+              ].map((stat) => (
+                <div key={stat.label} className="space-y-1">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    {stat.label}
+                  </div>
+                  <div className="text-sm sm:text-base font-extrabold text-slate-900 font-[Outfit] tabular-nums">
+                    {stat.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </BlurKex>
+        </div>
+      </section>
+
+      {/* 2. Dynamic Published Tools Directory OR Honest Tools Lab Workshop */}
+      <section className="py-16 sm:py-24 bg-[#F8FAFC] border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {hasPublishedTools ? (
+            <div className="space-y-12">
+              {/* Filter & Search Bar (Shown automatically once tools are published) */}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200/80">
+                <div className="space-y-2 max-w-2xl">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700">
+                    Published Utilities · Instant Launch
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Live Tools Built by Kexora
+                  </h2>
+                </div>
+
+                {KEXORA_TOOLS_CATALOG.length > 1 && (
+                  <div className="w-full lg:w-80 relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search tools..."
+                      aria-label="Search Kexora tools"
+                      className="w-full pl-11 pr-10 py-2.5 rounded-full bg-white border border-slate-200 hover:border-slate-300 focus:border-indigo-700 focus:outline-none text-sm text-slate-900 placeholder-slate-400 transition-colors"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-900 cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {categories.length > 2 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {categories.map((cat) => {
+                    const isActive = selectedCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-900 hover:text-slate-900'
+                        }`}
+                      >
+                        {cat === 'all' ? 'All Tools' : cat}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Hairline-Divided Open Tool Grid */}
+              {filteredTools.length === 0 ? (
+                <div className="py-12 border-t border-slate-200/80 space-y-3">
+                  <p className="text-base font-bold text-slate-900">
+                    No tools matched &ldquo;{searchQuery}&rdquo;.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSelectedCategory('all');
+                    }}
+                    className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-12">
+                  {filteredTools.map((tool, idx) => (
+                    <BlurKex
+                      key={tool.slug}
+                      direction="up"
+                      staggerIndex={idx}
+                      blurPx={10}
+                      className="pt-7 border-t border-slate-300/90 hover:border-slate-900 transition-colors flex flex-col justify-between gap-6"
+                    >
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-700">
+                            {tool.index} · {tool.category}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>{tool.badge}</span>
+                          </span>
+                        </div>
+
+                        <div className="space-y-2">
+                          <h3 className="text-2xl font-extrabold text-slate-900 font-[Outfit] tracking-tight">
+                            {tool.shortTitle}
+                          </h3>
+                          <p className="text-sm text-slate-600 leading-relaxed">
+                            {tool.shortDesc}
+                          </p>
+                        </div>
+
+                        <ul className="space-y-2 pt-1">
+                          {tool.features.slice(0, 3).map((feat) => (
+                            <li
+                              key={feat}
+                              className="flex items-start gap-2.5 text-sm text-slate-700"
+                            >
+                              <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="pt-5 border-t border-slate-200/80 flex items-center justify-between gap-4">
+                        <span className="text-xs font-medium text-slate-500">
+                          {tool.privacyNote}
+                        </span>
+                        <motion.button
+                          type="button"
+                          whileHover={{ y: -1 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => onNavigateTool(tool.slug)}
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                        >
+                          <span>Open Tool</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </motion.button>
+                      </div>
+                    </BlurKex>
+                  ))}
+                </div>
               )}
             </div>
-          </BlurKex>
-
-          {/* Category Filter Pills */}
-          <BlurKex direction="up" delay={0.06} blurPx={10} className="flex flex-wrap items-center gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  selectedCategory === cat.id
-                    ? 'bg-zinc-950 text-white'
-                    : 'bg-zinc-200/70 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-950'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </BlurKex>
-
-          {/* Box-Free Hairline-Divided Tools Directory */}
-          <div className="divide-y divide-zinc-200 border-t border-zinc-200">
-            {filteredTools.length === 0 ? (
-              <div className="text-center py-16 space-y-3">
-                <Search className="w-8 h-8 text-zinc-300 mx-auto" />
-                <h3 className="text-base font-bold text-zinc-950 font-[Outfit]">
-                  No matching tools found
-                </h3>
-                <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-                  Try adjusting your search query or reset the category filter to view all utilities.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('all');
-                    setSearchQuery('');
-                  }}
-                  className="px-5 py-2.5 bg-zinc-950 text-white rounded-full text-xs font-bold cursor-pointer"
+          ) : (
+            /* Clean Empty-Catalog Workshop State — Zero Fake Tools */
+            <div className="space-y-14">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-10 border-b border-slate-200/80">
+                <BlurKex
+                  direction="up"
+                  blurPx={10}
+                  className="lg:col-span-7 space-y-4"
                 >
-                  Reset Filters
-                </button>
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700">
+                    <Wrench className="w-3.5 h-3.5" />
+                    <span>Tools Workshop · Actively Building</span>
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Real Utilities Are Being Built — Zero Mock Demos Here
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+                    We cleared out placeholder and simulated demos so this space
+                    only ever holds real, working software. Each Kexora tool is
+                    being designed, coded, and tested properly before release —
+                    and will appear automatically right here as it ships.
+                  </p>
+                </BlurKex>
+
+                <BlurKex
+                  direction="up"
+                  delay={0.08}
+                  blurPx={10}
+                  className="lg:col-span-5 lg:text-right flex flex-col lg:items-end gap-3"
+                >
+                  <div className="text-xs font-semibold text-slate-500">
+                    Want a specific utility prioritized next?
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openContactModal(
+                        'Tool Suggestion — Kexora Tools Lab',
+                        'I would like to suggest the following free tool for Kexora Tools Lab:'
+                      )
+                    }
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-slate-900 border border-slate-300 hover:border-slate-900 text-sm font-bold transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 text-indigo-700" />
+                    <span>Tell Us What Tool You Need</span>
+                  </button>
+                </BlurKex>
               </div>
-            ) : (
-              filteredTools.map((tool, idx) => {
-                const isExpanded = expandedPreviewSlug === tool.slug;
-                return (
+
+              {/* 4-Column Hairline Standards Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+                {TOOL_STANDARDS.map((item, idx) => (
                   <BlurKex
-                    key={tool.slug}
+                    key={item.step}
                     direction="up"
                     staggerIndex={idx}
-                    blurPx={15}
-                    className="py-10 space-y-6"
+                    blurPx={10}
+                    className="pt-6 border-t border-slate-300/90 hover:border-slate-900 transition-colors flex flex-col justify-between gap-6"
                   >
-                    {/* Tool Header & Summary */}
-                    <div className="space-y-6">
-                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                        <div className="space-y-2.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[11px] font-bold px-3 py-0.5 rounded-full bg-zinc-200/80 text-zinc-800">
-                              {tool.category}
-                            </span>
-                            <span className="text-[11px] font-mono font-semibold text-zinc-500">
-                              /our-tools/{tool.slug}
-                            </span>
-                            <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-0.5 rounded-full inline-flex items-center gap-1">
-                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                              <span>{tool.badge}</span>
-                            </span>
-                          </div>
-
-                          <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 font-[Outfit]">
-                            {tool.title}
-                          </h3>
-                        </div>
-
-                        {/* Top Pill Action Buttons */}
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={(e) => copyToolUrl(tool.slug, e)}
-                            title="Copy link to this tool"
-                            className="p-2.5 rounded-full bg-zinc-200/70 hover:bg-zinc-950 text-zinc-700 hover:text-white transition-colors cursor-pointer"
-                          >
-                            {copiedSlug === tool.slug ? (
-                              <Check className="w-4 h-4 text-emerald-600" />
-                            ) : (
-                              <Share2 className="w-4 h-4" />
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => onNavigateTool(tool.slug)}
-                            className="px-5 py-2.5 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold transition-all inline-flex items-center gap-2 cursor-pointer"
-                          >
-                            <span>Launch Dedicated Page</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                    <div className="space-y-3">
+                      <div className="font-mono text-xs font-bold tracking-[0.16em] text-indigo-700 tabular-nums">
+                        {item.step}
                       </div>
-
-                      <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-4xl">
-                        {tool.fullDesc}
+                      <h3 className="text-lg font-extrabold text-slate-900 font-[Outfit]">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {item.desc}
                       </p>
-
-                      {/* 4 Metric Stats — Open Hairline-Divided Strip */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-zinc-200/80">
-                        {tool.metrics.map((metric, i) => (
-                          <div key={i} className="space-y-0.5">
-                            <div className="text-[11px] font-medium text-zinc-500">
-                              {metric.label}
-                            </div>
-                            <div className="text-base sm:text-lg font-bold font-[Outfit] text-zinc-950 tabular-nums">
-                              {metric.value}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Feature Capabilities Checklist */}
-                      <div>
-                        <div className="text-xs font-bold text-zinc-900 mb-3">
-                          Key Capabilities &amp; Built-In Features:
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                          {tool.features.map((feat, i) => (
-                            <div
-                              key={i}
-                              className="flex items-start gap-2 text-xs text-zinc-700"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                              <span>{feat}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Quick Inline Preview Toggle */}
-                      <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedPreviewSlug(
-                              isExpanded ? null : tool.slug
-                            )
-                          }
-                          className="px-4 py-2 rounded-full bg-zinc-200/70 hover:bg-zinc-950 text-zinc-900 hover:text-white font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                        >
-                          <span>
-                            {isExpanded
-                              ? 'Hide Interactive Console'
-                              : 'Test / Preview Tool Directly on This Page'}
-                          </span>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                              isExpanded ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => onNavigateTool(tool.slug)}
-                          className="font-bold text-zinc-950 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>Open Fullscreen in /our-tools/{tool.slug}</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
                     </div>
-
-                    {/* Inline Interactive Sandbox if expanded */}
-                    {isExpanded && (
-                      <div className="pt-6 border-t border-zinc-200">
-                        <div className="mb-4 flex items-center justify-between">
-                          <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                            Inline Console Sandbox
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => onNavigateTool(tool.slug)}
-                            className="text-xs font-bold text-zinc-950 hover:underline flex items-center gap-1"
-                          >
-                            <span>Open in Full Dynamic Page</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-
-                        {tool.slug === 'whatsapp-reader' && <WhatsAppReaderTool />}
-                        {tool.slug === 'seo-audit' && (
-                          <SeoAuditorTool
-                            onEnquireUpgrade={(url) =>
-                              openContactModal(
-                                'AI-SEO & 0.3s Speed Rebuild',
-                                `Requested speed and AI-SEO overhaul for audited domain: ${url}`
-                              )
-                            }
-                          />
-                        )}
-                        {tool.slug === 'cost-calculator' && (
-                          <CostEstimatorTool
-                            onLockInEstimate={(details) =>
-                              openContactModal(
-                                'Project Cost & Speed Estimate',
-                                details
-                              )
-                            }
-                          />
-                        )}
-                        {tool.slug === 'schema-generator' && <SchemaBuilderTool />}
-                      </div>
-                    )}
+                    <div className="pt-4 border-t border-slate-200/80 flex items-center gap-2 text-xs font-semibold text-slate-700">
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>{item.tag}</span>
+                    </div>
                   </BlurKex>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Cultural PWA Spotlight: Digi Sagun */}
-      <section className="py-20 bg-white border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <BlurKex direction="up" blurPx={14} className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold mb-3">
-              <Smartphone className="w-3.5 h-3.5 text-amber-700" />
-              <span>Progressive Web App Innovation</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 font-[Outfit]">
-              Digi Sagun — Cultural Wedding Gift Ledger PWA
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-600 mt-2 leading-relaxed">
-              In addition to developer tools, Kexora builds real-world consumer PWAs. Digi Sagun digitizes the traditional Indian wedding gift diary (Sagun Bahi) into an offline-first mobile app that works seamlessly in rural and urban settings with zero connectivity.
-            </p>
-          </BlurKex>
-
-          <DigiSagunTool />
-        </div>
-      </section>
-
-      {/* 5. Architectural Comparison: In-Browser Micro-Apps vs Heavy SaaS */}
-      <section className="py-20 bg-zinc-50 border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="max-w-2xl">
-            <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
-              Engineering Architecture
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 font-[Outfit]">
-              Why Kexora In-Browser Micro-Apps Beat Traditional SaaS
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-600 mt-2">
-              We design our tools with strict zero-server bloat. Here is how our architecture protects client privacy and delivers instant performance.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto border-y border-zinc-200">
-            <table className="w-full text-left text-xs">
-              <thead className="text-zinc-900 font-bold uppercase tracking-wider text-[11px] border-b border-zinc-200">
-                  <tr>
-                    <th className="py-4 px-6">Architectural Dimension</th>
-                    <th className="py-4 px-6 text-emerald-700 bg-emerald-50/50">
-                      Kexora In-Browser Micro-Apps
-                    </th>
-                    <th className="py-4 px-6 text-zinc-500">
-                      Traditional Heavy SaaS Platforms
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200 text-zinc-700">
-                  <tr>
-                    <td className="py-4 px-6 font-bold text-zinc-900">
-                      Confidential Data &amp; Chat Storage
-                    </td>
-                    <td className="py-4 px-6 font-medium text-emerald-800 bg-emerald-50/20">
-                      0 Bytes Uploaded · Pure local browser memory
-                    </td>
-                    <td className="py-4 px-6 text-zinc-500">
-                      Stored indefinitely on remote third-party databases
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-4 px-6 font-bold text-zinc-900">
-                      Initial Page Load &amp; Execution
-                    </td>
-                    <td className="py-4 px-6 font-medium text-emerald-800 bg-emerald-50/20">
-                      0.3s Instant · Tree-shaken Vite + React bundles
-                    </td>
-                    <td className="py-4 px-6 text-zinc-500">
-                      4–8 seconds with heavy tracker and marketing scripts
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-4 px-6 font-bold text-zinc-900">
-                      Pricing &amp; Account Mandates
-                    </td>
-                    <td className="py-4 px-6 font-medium text-emerald-800 bg-emerald-50/20">
-                      100% Free · No signups, no credit cards, no login walls
-                    </td>
-                    <td className="py-4 px-6 text-zinc-500">
-                      $29 to $99/mo monthly subscription paywalls
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-4 px-6 font-bold text-zinc-900">
-                      Session Lifecycle &amp; Telemetry
-                    </td>
-                    <td className="py-4 px-6 font-medium text-emerald-800 bg-emerald-50/20">
-                      Flushed instantly from RAM on tab close
-                    </td>
-                    <td className="py-4 px-6 text-zinc-500">
-                      Persistent session cookies and behavioral fingerprinting
-                    </td>
-                  </tr>
-                </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Custom Internal Utility Proposal Callout — Box-Free Dark Editorial Strip */}
-      <section className="py-16 sm:py-20 bg-zinc-950 text-white border-b border-zinc-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-2xl">
-              <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                Custom Engineering Studio
+                ))}
               </div>
-              <h3 className="text-2xl sm:text-4xl font-extrabold text-white font-[Outfit] tracking-tight">
-                Need a Custom In-Browser Tool or PWA for Your Brand?
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Whether you need a confidential contract parser, mortgage calculator, inventory scanner, or custom client portal—Rajan Singh &amp; Aditya Singh build custom code web apps that load in 0.3 seconds.
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 3. Live Shipped Product Spotlight — Soniclet Music Player (Real Published Product) */}
+      <section className="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <BlurKex direction="up" blurPx={10} className="lg:col-span-7 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-700">
+                <Music2 className="w-3.5 h-3.5" />
+                <span>Already Live · Official Kexora Product</span>
+              </div>
+
+              <h2
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.1]"
+                style={{ textWrap: 'balance' }}
+              >
+                Try Soniclet — Our 100% Offline Material 3 Android App
+              </h2>
+
+              <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
+                While our browser utilities roll out one by one, you can
+                experience Kexora’s product craftsmanship today with Soniclet
+                Music Player on Google Play — engineered for zero ads, instant
+                offline playback, and local Video-to-M4A extraction.
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href={SONICLET_PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors"
+                >
+                  <span>Get on Google Play</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+
+                <a
+                  href="/news/soniclet"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openSonicletPost();
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-slate-900 border border-slate-200 hover:border-slate-900 text-sm font-bold transition-colors"
+                >
+                  <span>Read Full Release Notes</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+            </BlurKex>
+
+            <BlurKex
+              direction="up"
+              delay={0.08}
+              blurPx={10}
+              className="lg:col-span-5 pt-6 lg:pt-7 border-t border-slate-300/90 space-y-5"
+            >
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                Built With the Same Zero-Bloat Philosophy
+              </div>
+              <ul className="divide-y divide-slate-200/80 border-y border-slate-200/80">
+                {SONICLET_SPECS.map((spec) => (
+                  <li
+                    key={spec}
+                    className="py-3.5 flex items-start gap-3 text-sm font-medium text-slate-800"
+                  >
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{spec}</span>
+                  </li>
+                ))}
+              </ul>
+            </BlurKex>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Executive Custom Tool CTA Strip */}
+      <section className="py-16 sm:py-24 pb-24 sm:pb-28 bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <BlurKex
+            direction="up"
+            blurPx={10}
+            className="pt-10 border-t border-slate-300/90 flex flex-col lg:flex-row lg:items-end justify-between gap-8"
+          >
+            <div className="space-y-3 max-w-2xl">
+              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700">
+                Custom Engineering for Teams
+              </div>
+              <h2
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
+                style={{ textWrap: 'balance' }}
+              >
+                Need a Custom Calculator, Dashboard, or Internal Web App?
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                We build private, high-speed web portals, workflow tools, and
+                client dashboards tailored to your business — with 100% source
+                code ownership.
               </p>
             </div>
 
@@ -543,22 +544,31 @@ export const OurToolsPage: React.FC<OurToolsPageProps> = ({
                 type="button"
                 onClick={() =>
                   openContactModal(
-                    'Custom Web App / Utility Development',
-                    'Requesting custom in-browser tool or PWA engineering.'
+                    'Web Portal & Custom Tool Engineering',
+                    'I need a custom browser utility, calculator, or internal web portal built for my business.'
                   )
                 }
-                className="px-6 py-3.5 text-xs sm:text-sm font-bold text-zinc-950 bg-white hover:bg-zinc-200 rounded-full transition-all inline-flex items-center gap-2 cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors cursor-pointer"
               >
-                <span>Request Custom Tool Proposal</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Request a Custom Build</span>
+                <ArrowUpRight className="w-4 h-4" />
               </button>
+
+              <a
+                href="/pricing"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('pricing');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-slate-900 border border-slate-200 hover:border-slate-900 text-sm font-bold transition-colors"
+              >
+                <span>Compare Pricing Plans</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
             </div>
-          </div>
+          </BlurKex>
         </div>
       </section>
-
-      {/* 7. SEO Hub Section */}
-      <SeoHubSection />
     </div>
   );
 };

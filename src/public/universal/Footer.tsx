@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ActiveTab, ToolTab } from '../../types';
 import { KEXORA_COMPANY_INFO } from '../../data/agencyData';
+import { KEXORA_TOOLS_CATALOG } from '../../data/toolsData';
 import {
   Mail,
   ArrowUpRight,
@@ -12,12 +13,14 @@ import {
 
 interface FooterProps {
   setActiveTab: (tab: ActiveTab) => void;
+  onNavigatePath?: (path: string) => void;
   openContactModal: (serviceName?: string, details?: string) => void;
   openToolsWithTab?: (tab: ToolTab) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   setActiveTab,
+  onNavigatePath,
   openContactModal,
   openToolsWithTab,
 }) => {
@@ -62,12 +65,7 @@ export const Footer: React.FC<FooterProps> = ({
     'Business, GST, Trademark & ISO Registration',
   ];
 
-  const toolLinks: { id: ToolTab; label: string }[] = [
-    { id: 'whatsapp-reader', label: 'WhatsApp Chat Reader' },
-    { id: 'seo-audit', label: 'Live AI SEO Auditor' },
-    { id: 'cost-calculator', label: 'Cost & Speed Estimator' },
-    { id: 'schema-generator', label: 'JSON-LD Schema Builder' },
-  ];
+  const publishedTools = KEXORA_TOOLS_CATALOG;
 
   return (
     <>
@@ -223,34 +221,98 @@ export const Footer: React.FC<FooterProps> = ({
                   </ul>
                 </nav>
 
-                {/* Column D: Free Utilities */}
+                {/* Column D: Products & Tools Lab */}
                 <nav
-                  aria-label="Kexora Free Browser Utilities"
+                  aria-label="Kexora Products and Tools Lab"
                   className="lg:col-span-2 lg:order-4 flex flex-col gap-4"
                 >
                   <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6B7280]">
-                    Free Utilities
+                    Products &amp; Lab
                   </h3>
                   <ul className="flex flex-col gap-2.5 text-sm">
-                    {toolLinks.map((tool) => (
-                      <li key={tool.id}>
-                        <a
-                          href={`/our-tools/${tool.id}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (openToolsWithTab) {
-                              openToolsWithTab(tool.id);
-                            } else {
+                    {publishedTools.length > 0 ? (
+                      publishedTools.map((tool) => (
+                        <li key={tool.slug}>
+                          <a
+                            href={`/our-tools/${tool.slug}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (openToolsWithTab) {
+                                openToolsWithTab(tool.slug);
+                              } else {
+                                setActiveTab('tools');
+                              }
+                            }}
+                            className="text-[#9CA3AF] hover:text-white transition-colors inline-flex items-center gap-1 group leading-snug"
+                          >
+                            <span>{tool.shortTitle}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0 hidden sm:inline" />
+                          </a>
+                        </li>
+                      ))
+                    ) : (
+                      <>
+                        <li>
+                          <a
+                            href="/our-tools"
+                            onClick={(e) => {
+                              e.preventDefault();
                               setActiveTab('tools');
-                            }
-                          }}
-                          className="text-[#9CA3AF] hover:text-white transition-colors inline-flex items-center gap-1 group leading-snug"
-                        >
-                          <span>{tool.label}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0 hidden sm:inline" />
-                        </a>
-                      </li>
-                    ))}
+                            }}
+                            className="text-[#9CA3AF] hover:text-white transition-colors inline-flex items-center gap-1 group leading-snug"
+                          >
+                            <span>Kexora Tools Lab</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0 hidden sm:inline" />
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="/news/soniclet"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (onNavigatePath) {
+                                onNavigatePath('/news/soniclet');
+                              } else {
+                                setActiveTab('news');
+                              }
+                            }}
+                            className="text-[#9CA3AF] hover:text-white transition-colors inline-flex items-center gap-1 group leading-snug"
+                          >
+                            <span>Soniclet Music Player</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0 hidden sm:inline" />
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="/pricing"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setActiveTab('pricing');
+                            }}
+                            className="text-[#9CA3AF] hover:text-white transition-colors inline-flex items-center gap-1 group leading-snug"
+                          >
+                            <span>Pricing Plans</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0 hidden sm:inline" />
+                          </a>
+                        </li>
+                        <li>
+                          <a
+                            href="/contact"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              openContactModal(
+                                'Custom Web Tool Development',
+                                'I would like to request or suggest a custom utility.'
+                              );
+                            }}
+                            className="text-[#9CA3AF] hover:text-white transition-colors inline-flex items-center gap-1 group leading-snug"
+                          >
+                            <span>Request a Tool</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0 hidden sm:inline" />
+                          </a>
+                        </li>
+                      </>
+                    )}
                   </ul>
                 </nav>
               </div>

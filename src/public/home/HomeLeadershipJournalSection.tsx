@@ -10,7 +10,7 @@ import {
 import { KEXORA_COMPANY_INFO } from '../../data/agencyData';
 import { PUBLISHED_BLOG_POSTS } from '../../data/sonicletNewsData';
 import { BlogPostRow } from '../news/BlogPostRow';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface HomeLeadershipJournalSectionProps {
   openContactModal: (serviceName?: string, details?: string) => void;
@@ -28,16 +28,12 @@ export const HomeLeadershipJournalSection: React.FC<HomeLeadershipJournalSection
     {
       name: KEXORA_COMPANY_INFO.founder.name,
       role: KEXORA_COMPANY_INFO.founder.role,
-      bio: KEXORA_COMPANY_INFO.founder.bio,
       image: KEXORA_MEDIA_VAULT.RAJAN_KX,
-      badge: 'Founder & CEO',
     },
     {
       name: KEXORA_COMPANY_INFO.cto.name,
       role: KEXORA_COMPANY_INFO.cto.role,
-      bio: KEXORA_COMPANY_INFO.cto.bio,
       image: KEXORA_MEDIA_VAULT.ADITYA_CTO,
-      badge: 'Co-Founder & CTO',
     },
   ];
 
@@ -55,146 +51,129 @@ export const HomeLeadershipJournalSection: React.FC<HomeLeadershipJournalSection
     handleNavigateTarget('/news');
   };
 
+  const handleMeetStudioClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onNavigatePage('about');
+  };
+
   return (
     <section
       id="home-leadership-journal"
-      aria-label="Kexora Leadership and Latest News"
-      className="py-20 sm:py-28 bg-[#F7F7F9] border-b border-zinc-200/80"
+      aria-label="Latest from Kexora News and Studio Leadership"
+      data-accent-focus="indigo"
+      className="py-20 sm:py-28 bg-white border-b border-slate-200/80"
     >
       <div className={KEXORA_THEME.classes.container}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column (6 cols): Leadership Portraits + Open Story Strip */}
-          <div className="lg:col-span-6 space-y-6">
-            <BlurKex direction="up" blurPx={10} className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-zinc-200/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">
-                <span>05</span>
-                <span aria-hidden="true" className="text-zinc-400">
-                  ·
+        {/* Top Full-Width Block: Latest From Kexora News (Synced to PUBLISHED_BLOG_POSTS) */}
+        <div className="space-y-7">
+          <BlurKex
+            direction="up"
+            blurPx={10}
+            className="flex flex-col sm:flex-row sm:items-end justify-between gap-5"
+          >
+            <div className="max-w-2xl space-y-3.5">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                <span className="text-indigo-700 font-mono">05</span>
+                <span aria-hidden="true" className="mx-2 text-slate-300">
+                  /
                 </span>
-                <span>Studio Leadership</span>
+                <span>Newsroom &amp; Studio Leadership</span>
               </div>
               <h2
-                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950 font-[Outfit] leading-[1.08]"
+                className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.08]"
                 style={{ textWrap: 'balance' }}
               >
-                Built by Engineers Obsessed With Speed &amp; Craft
+                Latest from Kexora News
               </h2>
-              <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-                Led by <strong className="text-zinc-950">Rajan Singh</strong> and{' '}
-                <strong className="text-zinc-950">Aditya Singh</strong>, Kexora delivers
-                enterprise-grade web, mobile app, game, and AI-SEO engineering directly to
-                founders worldwide.
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                Product launches, Android releases, and engineering dispatches straight from our team.
               </p>
-            </BlurKex>
-
-            {/* Founder & CTO Portraits — Open Editorial Layout */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-              {leaders.map((leader, idx) => (
-                <BlurKex
-                  key={leader.name}
-                  direction="up"
-                  staggerIndex={idx + 1}
-                  blurPx={10}
-                  className="h-full"
-                >
-                  <article className="group h-full flex flex-col gap-4">
-                    <div className="aspect-[4/3] rounded-3xl bg-zinc-900 relative overflow-hidden">
-                      <ProtectedImage
-                        src={leader.image}
-                        alt={leader.name}
-                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/15 to-transparent" />
-                      <span className="absolute top-3.5 left-3.5 inline-flex items-center rounded-full bg-zinc-950/75 backdrop-blur-md border border-white/15 px-3 py-1 text-[11px] font-bold text-white">
-                        {leader.badge}
-                      </span>
-                      <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                        <div className="text-lg font-extrabold font-[Outfit] leading-tight">
-                          {leader.name}
-                        </div>
-                        <div className="text-xs text-zinc-300 font-medium mt-0.5">
-                          {leader.role}
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed flex-1">
-                      {leader.bio}
-                    </p>
-                  </article>
-                </BlurKex>
-              ))}
             </div>
 
-            {/* Open Hairline-Divided Studio Story Strip */}
-            <BlurKex direction="up" staggerIndex={3} blurPx={10}>
-              <div className="py-4 border-y border-zinc-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-full bg-zinc-950 text-white flex items-center justify-center shrink-0">
-                    <MapPin className="w-4 h-4" />
-                  </span>
-                  <div className="text-xs sm:text-sm font-semibold text-zinc-800 leading-snug">
-                    Global Remote Engineering · Serving India &amp; Worldwide Clients
-                  </div>
-                </div>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => onNavigatePage('about')}
-                  className="px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <span>Full Studio Story</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </motion.button>
-              </div>
-            </BlurKex>
-          </div>
-
-          {/* Right Column (6 cols): Dynamic Top 3 Latest News / Blog Posts */}
-          <div className="lg:col-span-6 space-y-6">
-            <BlurKex
-              direction="up"
-              blurPx={10}
-              className="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+            <a
+              href="/news"
+              onClick={handleViewAllNewsClick}
+              className="px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 bg-white hover:bg-slate-900 hover:text-white border border-slate-200 hover:border-slate-900 rounded-full transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 self-start sm:self-auto"
             >
-              <div className="space-y-2.5">
-                <div className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-500">
-                  Latest from Kexora News
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 font-[Outfit] leading-tight">
-                  News, Launches &amp; Guides
-                </h2>
-              </div>
+              <span>View All News</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </BlurKex>
 
-              <a
-                href="/news"
-                onClick={handleViewAllNewsClick}
-                className="px-4 py-2 text-xs sm:text-[13px] font-extrabold text-zinc-950 bg-white border border-zinc-300/90 hover:border-zinc-950 hover:bg-zinc-950 hover:text-white rounded-full transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-auto"
+          {/* Hairline-Divided Dynamic News List */}
+          <div className="border-y border-slate-200/80 divide-y divide-slate-200/80">
+            {latestPosts.map((post, idx) => (
+              <BlurKex
+                key={post.id}
+                direction="up"
+                staggerIndex={idx}
+                blurPx={8}
               >
-                <span>View All News</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </BlurKex>
-
-            <div className="border-y border-zinc-200/90 divide-y divide-zinc-200/90">
-              {latestPosts.map((post, idx) => (
-                <BlurKex
-                  key={post.id}
-                  direction="up"
-                  staggerIndex={idx + 1}
-                  blurPx={8}
-                >
-                  <BlogPostRow
-                    post={post}
-                    onNavigatePath={handleNavigateTarget}
-                    headingLevel="h3"
-                    layout="compact"
-                  />
-                </BlurKex>
-              ))}
-            </div>
+                <BlogPostRow
+                  post={post}
+                  onNavigatePath={handleNavigateTarget}
+                  headingLevel="h3"
+                  layout="horizontal"
+                />
+              </BlurKex>
+            ))}
           </div>
         </div>
+
+        {/* Compact, Refined Studio Leadership Strip */}
+        <BlurKex
+          direction="up"
+          delay={0.05}
+          blurPx={10}
+          className="mt-10 sm:mt-12 pt-8 sm:pt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-7"
+        >
+          <div className="flex flex-col md:flex-row md:items-center gap-6 sm:gap-8 min-w-0">
+            <div className="space-y-1 max-w-xs shrink-0">
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                Founder-Led Engineering
+              </div>
+              <p className="text-sm font-medium text-slate-700 leading-snug">
+                Work directly with our CEO &amp; CTO — zero middlemen or account handoffs.
+              </p>
+            </div>
+
+            <div className="hidden md:block w-px h-12 bg-slate-200 shrink-0" aria-hidden="true" />
+
+            <div className="flex flex-wrap items-center gap-5 sm:gap-7">
+              {leaders.map((leader) => (
+                <div key={leader.name} className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden ring-1 ring-slate-200 bg-slate-900 shrink-0">
+                    <ProtectedImage
+                      src={leader.image}
+                      alt={leader.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm sm:text-base font-bold text-slate-900 font-[Outfit] leading-tight">
+                      {leader.name}
+                    </div>
+                    <div className="text-xs font-medium text-slate-500 mt-0.5">
+                      {leader.role}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <motion.a
+            whileHover={{ y: -1.5 }}
+            whileTap={{ scale: 0.98 }}
+            href="/about-us"
+            onClick={handleMeetStudioClick}
+            className="px-6 py-3 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-full transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 self-start lg:self-auto cursor-pointer"
+          >
+            <span>Meet the Studio</span>
+            <ArrowRight className="w-4 h-4" />
+          </motion.a>
+        </BlurKex>
       </div>
     </section>
   );

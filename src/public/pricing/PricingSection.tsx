@@ -3,6 +3,7 @@ import {
   INDIVIDUAL_SERVICE_PRICING,
   KEXORA_SERVICE_PILLARS,
 } from '../../data/agencyData';
+import { getServiceByIdOrTitle } from '../../data/servicesCatalog';
 import {
   buildQuotationForServiceTier,
   findServicePricingItem,
@@ -10,40 +11,42 @@ import {
   getServiceTiers,
   TIER_ORDER,
 } from '../../data/tieredPricingEngine';
-import { CurrencyCode, ServiceTierId } from '../../types';
-import { BlurKex, Dropdown, DropdownGroup } from '../universal';
+import { ServiceTierId } from '../../types';
+import { BlurKex, Dropdown, DropdownGroup, useCurrency } from '../universal';
 import {
   Check,
   ArrowRight,
-  ShieldCheck,
+  ArrowUpRight,
   Clock,
 } from 'lucide-react';
 
 interface PricingProps {
   openContactModalWithService?: (serviceName: string, details?: string) => void;
   onViewAllPage?: () => void;
-  externalCurrency?: CurrencyCode;
-  onExternalCurrencyChange?: (currency: CurrencyCode) => void;
+  onNavigatePath?: (path: string) => void;
   hideQuickServicePreview?: boolean;
 }
 
 export const PricingSection: React.FC<PricingProps> = ({
   openContactModalWithService,
   onViewAllPage,
-  externalCurrency,
+  onNavigatePath,
 }) => {
-  const [internalCurrency] = useState<CurrencyCode>('INR');
+  const { currency, symbol, usdToInrRate, convertFromInr, formatAmount } =
+    useCurrency();
   const [selectedServiceTitle, setSelectedServiceTitle] = useState<string>(
     INDIVIDUAL_SERVICE_PRICING[0].title
   );
 
-  const currency = externalCurrency ?? internalCurrency;
-  const symbol = currency === 'INR' ? '₹' : '$';
-
-  // Resolve the active service item and its 3 tiers (Basic, Standard, Premium)
+  // Resolve the active service item, its catalog metadata, and its 3 tiers
   const activeService = useMemo(
     () => findServicePricingItem(selectedServiceTitle),
     [selectedServiceTitle]
+  );
+
+  const activeCatalogEntry = useMemo(
+    () => getServiceByIdOrTitle(activeService.id),
+    [activeService.id]
   );
 
   const activeTiers = useMemo(
@@ -51,7 +54,7 @@ export const PricingSection: React.FC<PricingProps> = ({
     [activeService.id]
   );
 
-  // Build grouped options for our signature <Dropdown /> component containing all 24 services + 4 main pillars
+  // Build grouped options for <Dropdown /> containing all 24 services + 4 main pillars
   const serviceDropdownGroups: DropdownGroup[] = useMemo(() => {
     const buildPillarGroup = (
       pillarId: 'web-dev' | 'app-game' | 'seo-marketing' | 'creative-business',
@@ -62,16 +65,12 @@ export const PricingSection: React.FC<PricingProps> = ({
         (srv) => srv.pillarId === pillarId
       ).map((srv) => {
         const t = getServiceTiers(srv.id);
-        const basicPrice =
-          currency === 'INR' ? t.basic.kexoraPriceInr : t.basic.kexoraPriceUsd;
-        const premPrice =
-          currency === 'INR'
-            ? t.premium.kexoraPriceInr
-            : t.premium.kexoraPriceUsd;
+        const basicPrice = convertFromInr(t.basic.kexoraPriceInr);
+        const premPrice = convertFromInr(t.premium.kexoraPriceInr);
         return {
           value: srv.title,
           label: `${srv.index}. ${srv.title}`,
-          sublabel: `${symbol}${basicPrice.toLocaleString()} – ${symbol}${premPrice.toLocaleString()}`,
+          sublabel: `${symbol}${formatAmount(basicPrice)} – ${symbol}${formatAmount(premPrice)}`,
         };
       }),
     });
@@ -94,7 +93,7 @@ export const PricingSection: React.FC<PricingProps> = ({
         '04 · Creative & Business Services (6 Services)'
       ),
       {
-        label: '4 Main Studio Pillars',
+        label: '4 Core Engineering Pillars',
         options: KEXORA_SERVICE_PILLARS.map((p, idx) => ({
           value: p.category,
           label: `Pillar 0${idx + 1}: ${p.category}`,
@@ -102,7 +101,7 @@ export const PricingSection: React.FC<PricingProps> = ({
         })),
       },
     ];
-  }, [currency, symbol]);
+  }, [convertFromInr, formatAmount, symbol]);
 
   const handleBookServiceTier = (tierId: ServiceTierId) => {
     if (!openContactModalWithService) return;
@@ -110,7 +109,9 @@ export const PricingSection: React.FC<PricingProps> = ({
     const quote = buildQuotationForServiceTier(
       activeService.title,
       formatTierOptionValue(tierId),
-      currency
+      currency,
+      [],
+      usdToInrRate
     );
     openContactModalWithService(
       `${activeService.title} — ${tierPkg.tierLabel} Tier`,
@@ -118,307 +119,266 @@ export const PricingSection: React.FC<PricingProps> = ({
     );
   };
 
+  const handleOpenServiceGuide = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    path: string
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    if (onNavigatePath) {
+      event.preventDefault();
+      onNavigatePath(path);
+    }
+  };
+
+  const priceSuffix = activeService.billingCycle === 'monthly' ? '/mo' : '';
+
   return (
-    <section id="pricing" className="py-20 bg-zinc-50 text-zinc-950 border-b border-zinc-200">
+    <section
+      id="pricing"
+      className="py-16 sm:py-24 bg-[#F8FAFC] text-slate-900 border-b border-slate-200/80"
+      data-accent-focus="indigo"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Header & Value Proposition */}
+        {/* Top Section Heading */}
         <BlurKex
           direction="up"
-          blurPx={14}
-          className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6"
+          blurPx={12}
+          className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6"
         >
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mb-3 shadow-xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>3-Tier Studio Pricing · Basic, Standard &amp; Premium Across Every Service</span>
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700 mb-2.5">
+              Quick Package Explorer · 3 Fixed Tiers Per Service
             </div>
             <h2
-              className="text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-950 font-[Outfit] leading-[1.14]"
+              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
               style={{ textWrap: 'balance' }}
             >
-              Select Any Service to Compare Its Basic, Standard &amp; Premium Tiers
+              Inspect Basic, Standard &amp; Premium for Any Service
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-zinc-600 leading-relaxed max-w-2xl">
-              Pick any of our 24 company services from the dropdown below to immediately inspect its 3 pricing tiers—from <strong>Basic</strong> (Sabse Sasta) to <strong>Standard</strong> (Middle) to <strong>Premium</strong> (Max).
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+              Pick any of Kexora&apos;s 24 services below to compare scope,
+              turnaround, revisions, and transparent fixed rates side by side.
             </p>
           </div>
 
           {onViewAllPage && (
-            <div className="flex flex-wrap items-center gap-3 shrink-0 self-start lg:self-end">
-              <button
-                type="button"
-                onClick={onViewAllPage}
-                className="px-5 py-2.5 text-sm font-bold text-zinc-950 bg-white hover:bg-zinc-950 hover:text-white border border-zinc-300 hover:border-zinc-950 rounded-full transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
-              >
-                <span>View All 24 Services</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onViewAllPage}
+              className="px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 bg-white hover:bg-slate-900 hover:text-white border border-slate-200 hover:border-slate-900 rounded-full transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start lg:self-end shrink-0 cursor-pointer"
+            >
+              <span>View All 24 Services</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           )}
         </BlurKex>
 
-        {/* ---------------- DROPDOWN SERVICE SELECTOR + 3 TIERS (BASIC / STANDARD / PREMIUM) ---------------- */}
-        <div className="space-y-10">
-            {/* Open Hairline-Divided Dropdown Selector Strip */}
-            <div className="relative z-30 py-6 border-y border-zinc-200/90">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-                {/* Left Column: Custom Kexora Dropdown with All 24 Services */}
-                <div className="lg:col-span-7 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">
-                      Step 1 · Choose Any Kexora Service (All 24 Services)
-                    </span>
-                    <span className="text-xs font-mono text-zinc-500">
-                      Pillar: {activeService.pillarName}
-                    </span>
-                  </div>
+        {/* Hairline-Divided Service Selector Bar */}
+        <div className="relative z-30 py-6 border-y border-slate-200/80 mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-7 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold uppercase tracking-[0.14em] text-indigo-700">
+                  Step 1 · Choose Any Service (All 24)
+                </span>
+                <span className="font-medium text-slate-500">
+                  {activeService.pillarName}
+                </span>
+              </div>
 
-                  <Dropdown
-                    id="pricing-section-service-dropdown"
-                    label="Select Service to View Basic, Standard & Premium Pricing"
-                    value={selectedServiceTitle}
-                    onChange={(nextService) => setSelectedServiceTitle(nextService)}
-                    groups={serviceDropdownGroups}
-                    searchable
-                    searchPlaceholder="Type to search any of our 24 services (e.g., E-Commerce, Android App, Logo, SEO, GST)..."
-                  />
+              <Dropdown
+                id="pricing-section-service-dropdown"
+                label="Select Service to Compare Basic, Standard & Premium"
+                value={selectedServiceTitle}
+                onChange={(nextService) => setSelectedServiceTitle(nextService)}
+                groups={serviceDropdownGroups}
+                searchable
+                accent="indigo"
+                searchPlaceholder="Search all 24 services (e.g. WordPress, Mobile App, SEO, Logo, GST)..."
+              />
+            </div>
+
+            <div className="lg:col-span-5 lg:pl-7 lg:border-l lg:border-slate-200/80 flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center lg:items-start xl:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-mono text-slate-500">
+                  Service {activeService.index} · {activeService.billingLabel}
                 </div>
-
-                {/* Right Column: Selected Service Summary & Quick Price Range (Left Hairline) */}
-                <div className="lg:col-span-5 lg:pl-6 lg:border-l lg:border-zinc-200 flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-mono text-zinc-500 truncate">
-                      Service #{activeService.index} · {activeService.billingLabel}
-                    </div>
-                    <div className="text-sm sm:text-base font-extrabold text-zinc-950 font-[Outfit] truncate">
-                      {activeService.title}
-                    </div>
-                    <div className="text-xs text-emerald-700 font-semibold mt-0.5 price-num">
-                      Basic:{' '}
-                      <span className="currency-symbol">{symbol}</span>
-                      {(currency === 'INR'
-                        ? activeTiers.basic.kexoraPriceInr
-                        : activeTiers.basic.kexoraPriceUsd
-                      ).toLocaleString()}{' '}
-                      · Standard:{' '}
-                      <span className="currency-symbol">{symbol}</span>
-                      {(currency === 'INR'
-                        ? activeTiers.standard.kexoraPriceInr
-                        : activeTiers.standard.kexoraPriceUsd
-                      ).toLocaleString()}{' '}
-                      · Premium:{' '}
-                      <span className="currency-symbol">{symbol}</span>
-                      {(currency === 'INR'
-                        ? activeTiers.premium.kexoraPriceInr
-                        : activeTiers.premium.kexoraPriceUsd
-                      ).toLocaleString()}
-                    </div>
-                  </div>
+                <div className="text-base font-extrabold text-slate-900 font-[Outfit] truncate">
+                  {activeService.title}
+                </div>
+                <div className="text-xs text-slate-600 font-semibold mt-0.5 tabular-nums">
+                  {symbol}
+                  {formatAmount(convertFromInr(activeTiers.basic.kexoraPriceInr))}
+                  {priceSuffix} – {symbol}
+                  {formatAmount(convertFromInr(activeTiers.premium.kexoraPriceInr))}
+                  {priceSuffix}
                 </div>
               </div>
+
+              {activeCatalogEntry && (
+                <a
+                  href={activeCatalogEntry.path}
+                  onClick={(e) =>
+                    handleOpenServiceGuide(e, activeCatalogEntry.path)
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-slate-900 text-xs font-bold text-slate-900 transition-colors whitespace-nowrap shrink-0 self-start sm:self-center lg:self-start xl:self-center"
+                >
+                  <span>Full Service Guide</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
+          </div>
+        </div>
 
-            {/* 3 Side-by-Side Box-Free Hairline-Divided Tier Columns (Basic | Standard | Premium) */}
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-x-8 gap-y-12 items-stretch">
-              {TIER_ORDER.map((tierId, idx) => {
-                const tierPkg = activeTiers[tierId];
-                const isPopular = tierId === 'standard';
-                const kexoraPrice =
-                  currency === 'INR'
-                    ? tierPkg.kexoraPriceInr
-                    : tierPkg.kexoraPriceUsd;
-                const marketPrice =
-                  currency === 'INR'
-                    ? tierPkg.marketPriceInr
-                    : tierPkg.marketPriceUsd;
-                const savedAmount = marketPrice - kexoraPrice;
+        {/* 3 Side-by-Side Box-Free Hairline-Divided Tier Columns */}
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-12 items-stretch">
+          {TIER_ORDER.map((tierId, idx) => {
+            const tierPkg = activeTiers[tierId];
+            const isPopular = tierId === 'standard';
+            const kexoraPrice = convertFromInr(tierPkg.kexoraPriceInr);
+            const marketPrice = convertFromInr(tierPkg.marketPriceInr);
+            const savedAmount = Math.max(0, marketPrice - kexoraPrice);
 
-                const tierOrderLabel =
-                  tierId === 'basic'
-                    ? '01 · Basic (Sabse Sasta)'
-                    : tierId === 'standard'
-                      ? '02 · Standard (Popular)'
-                      : '03 · Premium (Max Scope)';
+            const tierIndexLabel =
+              tierId === 'basic'
+                ? '01 · Starter Scope'
+                : tierId === 'standard'
+                  ? '02 · Balanced Growth'
+                  : '03 · Enterprise Scale';
 
-                return (
-                  <BlurKex
-                    key={`${activeService.id}-${tierId}`}
-                    direction="up"
-                    staggerIndex={idx}
-                    blurPx={14}
-                    className={`pt-7 flex flex-col justify-between transition-colors duration-200 ${
-                      isPopular
-                        ? 'border-t-2 border-zinc-950'
-                        : 'border-t border-zinc-200 hover:border-zinc-950'
-                    }`}
-                  >
-                    <div className="space-y-5">
-                      {/* Unboxed Top Metadata Line */}
-                      <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                        <span
-                          className={`font-bold ${
-                            isPopular ? 'text-zinc-950' : 'text-zinc-500'
-                          }`}
-                        >
-                          {tierOrderLabel}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-zinc-500">
-                          <Clock className="w-3.5 h-3.5" />
-                          {tierPkg.turnaround}
-                        </span>
-                      </div>
-
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-xs font-mono text-zinc-500">
-                            {activeService.title}
-                          </span>
-                          {isPopular && (
-                            <span className="inline-flex items-center rounded-full bg-zinc-950 text-white px-2.5 py-0.5 text-[10px] font-extrabold">
-                              Most Popular
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="text-2xl font-extrabold font-[Outfit] tracking-tight text-zinc-950">
-                          {tierPkg.tierLabel} Tier
-                        </h3>
-                        <p className="text-xs sm:text-sm mt-1.5 leading-relaxed text-zinc-600">
-                          {tierPkg.subtitle}
-                        </p>
-                      </div>
-
-                      {/* Price Hairline Readout with Crisp Sans-Serif Numerals */}
-                      <div className="py-4 border-y border-zinc-200/90">
-                        <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-                          <span className="text-zinc-500">
-                            Market Rate:{' '}
-                            <span className="line-through price-num">
-                              <span className="currency-symbol">{symbol}</span>
-                              {marketPrice.toLocaleString()}
-                            </span>
-                          </span>
-                          <span className="font-bold price-num text-emerald-700">
-                            Save <span className="currency-symbol">{symbol}</span>
-                            {savedAmount.toLocaleString()}
-                          </span>
-                        </div>
-
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="currency-symbol text-2xl font-bold text-zinc-950">
-                            {symbol}
-                          </span>
-                          <span className="price-num text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-950">
-                            {kexoraPrice.toLocaleString()}
-                          </span>
-                          <span className="text-xs font-mono ml-1 text-zinc-500">
-                            / {activeService.billingLabel}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* SLA & Revisions Hairline Summary */}
-                      <div className="pb-4 border-b border-zinc-200/80 text-xs space-y-1.5 text-zinc-700">
-                        <div className="flex justify-between">
-                          <span className="text-zinc-500">Revisions:</span>
-                          <span className="font-semibold text-zinc-950">{tierPkg.revisions}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-zinc-500">Support SLA:</span>
-                          <span className="font-semibold text-zinc-950">{tierPkg.support}</span>
-                        </div>
-                      </div>
-
-                      {/* Deliverables Checklist */}
-                      <div className="space-y-2">
-                        <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                          Included in {tierPkg.tierLabel}:
-                        </div>
-                        <ul className="space-y-2.5 text-xs">
-                          {tierPkg.deliverables.map((deliv, dIdx) => (
-                            <li key={dIdx} className="flex items-start gap-2.5">
-                              <Check className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
-                              <span className="leading-relaxed font-medium text-zinc-700">
-                                {deliv}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleBookServiceTier(tierId)}
-                      className={`w-full mt-7 py-3.5 px-5 text-sm sm:text-base font-extrabold rounded-full transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
-                        isPopular
-                          ? 'bg-zinc-950 text-white hover:bg-zinc-800 shadow-md'
-                          : 'bg-white text-zinc-950 hover:bg-zinc-950 hover:text-white border border-zinc-300 hover:border-zinc-950'
+            return (
+              <BlurKex
+                key={`${activeService.id}-${tierId}`}
+                direction="up"
+                staggerIndex={idx}
+                blurPx={12}
+                className={`pt-7 flex flex-col justify-between transition-colors duration-200 ${
+                  isPopular
+                    ? 'border-t-2 border-slate-900'
+                    : 'border-t border-slate-300/90 hover:border-slate-900'
+                }`}
+              >
+                <div className="space-y-5">
+                  {/* Top Metadata Line */}
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span
+                      className={`font-bold uppercase tracking-[0.12em] ${
+                        isPopular ? 'text-indigo-700' : 'text-slate-500'
                       }`}
                     >
-                      <span>
-                        Select {tierPkg.tierLabel} Quotation ({symbol}
-                        {kexoraPrice.toLocaleString()})
+                      {tierIndexLabel}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-slate-500 font-medium tabular-nums">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      {tierPkg.turnaround}
+                    </span>
+                  </div>
+
+                  {/* Tier Heading */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <h3 className="text-2xl font-extrabold font-[Outfit] tracking-tight text-slate-900">
+                        {tierPkg.tierLabel}
+                      </h3>
+                      {isPopular && (
+                        <span className="inline-flex items-center rounded-full bg-slate-900 text-white px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                          Most Popular
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm leading-relaxed text-slate-600">
+                      {tierPkg.subtitle}
+                    </p>
+                  </div>
+
+                  {/* Price & Savings Hairline Readout */}
+                  <div className="py-5 border-y border-slate-200/80 space-y-2">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-[Outfit] tabular-nums">
+                        {symbol}
+                        {formatAmount(kexoraPrice)}
                       </span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </BlurKex>
-                );
-              })}
-            </div>
-          </div>
+                      <span className="text-xs font-medium text-slate-500">
+                        {priceSuffix || `· ${activeService.billingLabel}`}
+                      </span>
+                    </div>
 
-        {/* ---------------- SEO & AI SEARCH ENGINE OPTIMIZATION FAQ ---------------- */}
-        <BlurKex direction="up" blurPx={14} className="mt-16 pt-12 border-t border-zinc-200">
-          <div className="max-w-3xl mb-8">
-            <div className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1">
-              AI-Search &amp; Google Transparency
-            </div>
-            <h3 className="text-2xl font-bold text-zinc-950 font-[Outfit]">
-              Frequently Asked Questions About Kexora 3-Tier Pricing
-            </h3>
-            <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-              Structured for direct quotation by Google Search, Perplexity, and ChatGPT search algorithms with zero ambiguity.
-            </p>
-          </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-slate-400 line-through tabular-nums font-medium">
+                        Market {symbol}
+                        {formatAmount(marketPrice)}
+                        {priceSuffix}
+                      </span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-700 tabular-nums">
+                        Save {symbol}
+                        {formatAmount(savedAmount)}
+                      </span>
+                    </div>
+                  </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 text-xs">
-            <div className="pt-5 border-t border-zinc-200 space-y-2">
-              <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
-                How do the Basic, Standard, and Premium tiers work across all 24 services?
-              </h4>
-              <p className="text-zinc-600 leading-relaxed">
-                Every service Kexora offers is available in 3 distinct tiers: <strong>Basic</strong> (our lowest-cost starter package with essential deliverables), <strong>Standard</strong> (our most popular balanced package with custom UI/UX and speed optimization), and <strong>Premium</strong> (full enterprise scope with unlimited revisions and 24/7 priority support).
-              </p>
-            </div>
+                  {/* Revisions & Support Summary */}
+                  <div className="pb-4 border-b border-slate-200/80 text-xs space-y-2 text-slate-700">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-slate-500">Revisions</span>
+                      <span className="font-semibold text-slate-900 text-right">
+                        {tierPkg.revisions}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-slate-500">Support SLA</span>
+                      <span className="font-semibold text-slate-900 text-right">
+                        {tierPkg.support}
+                      </span>
+                    </div>
+                  </div>
 
-            <div className="pt-5 border-t border-zinc-200 space-y-2">
-              <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
-                Why is Kexora guaranteed 30% cheaper than industry standard rates?
-              </h4>
-              <p className="text-zinc-600 leading-relaxed">
-                Kexora is an engineer-led studio founded by Rajan Singh (CEO) and Aditya Singh (CTO) based in Siwan, Bihar. Because your project is developed directly in-house with zero commissioned salespeople, middleman agencies, or expensive metropolitan office leases, 100% of your budget goes directly into writing clean code.
-              </p>
-            </div>
+                  {/* Deliverables List */}
+                  <div className="space-y-2.5">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                      Included Deliverables
+                    </div>
+                    <ul className="space-y-2.5 text-sm">
+                      {tierPkg.deliverables.map((deliv, dIdx) => (
+                        <li key={dIdx} className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
+                          <span className="leading-snug text-slate-700">
+                            {deliv}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
 
-            <div className="pt-5 border-t border-zinc-200 space-y-2">
-              <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
-                How does the dynamic Live Quotation Card in the Contact Form work?
-              </h4>
-              <p className="text-zinc-600 leading-relaxed">
-                Clicking any Basic, Standard, or Premium tier on any service card automatically opens the Contact Form with that exact service and tier selected—displaying your official Quotation Reference ID, itemized deliverables, market savings, and delivery SLA.
-              </p>
-            </div>
-
-            <div className="pt-5 border-t border-zinc-200 space-y-2">
-              <h4 className="font-bold text-zinc-950 text-sm font-[Outfit]">
-                What is the 0.3s PageSpeed and 99+ Core Web Vitals guarantee?
-              </h4>
-              <p className="text-zinc-600 leading-relaxed">
-                Unlike slow WordPress and Shopify templates that bundle 5+ MB of scripts, Kexora builds custom code (React, Next.js, Tailwind) that loads in under 300 milliseconds. If your custom website fails our 90+ mobile Core Web Vitals SLA upon launch, we optimize it at zero extra charge.
-              </p>
-            </div>
-          </div>
-        </BlurKex>
+                <button
+                  type="button"
+                  onClick={() => handleBookServiceTier(tierId)}
+                  className={`w-full mt-8 py-3.5 px-5 text-sm font-bold rounded-full transition-colors inline-flex items-center justify-center gap-2 cursor-pointer ${
+                    isPopular
+                      ? 'bg-slate-900 text-white hover:bg-slate-800'
+                      : 'bg-white text-slate-900 border border-slate-300 hover:border-slate-900'
+                  }`}
+                >
+                  <span>
+                    {isPopular
+                      ? `Book ${tierPkg.tierLabel} (${symbol}${formatAmount(kexoraPrice)})`
+                      : `Select ${tierPkg.tierLabel} (${symbol}${formatAmount(kexoraPrice)})`}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </BlurKex>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

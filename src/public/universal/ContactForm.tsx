@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { Dropdown, DropdownGroup, DropdownOption } from './Dropdown';
 import { useContextualTabTitle } from './tabTitle';
+import { useCurrency } from './currencyContext';
 
 interface ContactFormProps {
   initialService?: string;
@@ -72,7 +73,8 @@ const QUICK_ADD_TAGS: {
 function resolveSmartEnquirySelection(
   rawService?: string,
   rawDetails?: string,
-  currency: CurrencyCode = 'INR'
+  currency: CurrencyCode = 'INR',
+  usdToInrRate?: number
 ): {
   serviceType: string;
   budgetRange: string;
@@ -90,7 +92,7 @@ function resolveSmartEnquirySelection(
   if (combinedLower.includes('beginner plan')) {
     const srv = 'Landing Page & News Website Designing';
     const planLabel = 'Beginner Plan (₹999/mo + ₹8,000 setup)';
-    const quote = buildQuotationForServiceTier(srv, planLabel, currency);
+    const quote = buildQuotationForServiceTier(srv, planLabel, currency, [], usdToInrRate);
     return {
       serviceType: srv,
       budgetRange: planLabel,
@@ -101,7 +103,7 @@ function resolveSmartEnquirySelection(
   if (combinedLower.includes('creative plan')) {
     const srv = 'Ecommerce & Custom Web Design';
     const planLabel = 'Creative Plan (₹2,499/mo + ₹18,000 setup)';
-    const quote = buildQuotationForServiceTier(srv, planLabel, currency);
+    const quote = buildQuotationForServiceTier(srv, planLabel, currency, [], usdToInrRate);
     return {
       serviceType: srv,
       budgetRange: planLabel,
@@ -112,7 +114,7 @@ function resolveSmartEnquirySelection(
   if (combinedLower.includes('expert plan')) {
     const srv = 'Multi-Vendor Ecommerce Solutions';
     const planLabel = 'Expert Plan (₹4,999/mo + ₹40,000+ setup)';
-    const quote = buildQuotationForServiceTier(srv, planLabel, currency);
+    const quote = buildQuotationForServiceTier(srv, planLabel, currency, [], usdToInrRate);
     return {
       serviceType: srv,
       budgetRange: planLabel,
@@ -133,7 +135,9 @@ function resolveSmartEnquirySelection(
   const quote = buildQuotationForServiceTier(
     matchedServiceItem.title,
     tierOptionValue,
-    currency
+    currency,
+    [],
+    usdToInrRate
   );
 
   return {
@@ -153,11 +157,18 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   variant = 'page',
   onSuccessClose,
 }) => {
-  const [quoteCurrency, setQuoteCurrency] = useState<CurrencyCode>('INR');
+  const {
+    currency: quoteCurrency,
+    symbol,
+    usdToInrRate,
+    convertFromInr,
+    formatAmount,
+  } = useCurrency();
   const initialResolved = resolveSmartEnquirySelection(
     initialService,
     initialDetails,
-    quoteCurrency
+    quoteCurrency,
+    usdToInrRate
   );
 
   const [formData, setFormData] = useState<ProposalFormData>({
@@ -180,7 +191,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     const resolved = resolveSmartEnquirySelection(
       initialService,
       initialDetails,
-      quoteCurrency
+      quoteCurrency,
+      usdToInrRate
     );
     setFormData((prev) => ({
       ...prev,
@@ -210,17 +222,27 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         activeServiceItem.title,
         formData.budgetRange,
         quoteCurrency,
-        selectedQuickTags
+        selectedQuickTags,
+        usdToInrRate
       ),
     [
       activeServiceItem.title,
       formData.budgetRange,
       quoteCurrency,
       selectedQuickTags,
+      usdToInrRate,
     ]
   );
 
-  const symbol = quoteCurrency === 'INR' ? '₹' : '$';
+  // Keep auto-generated brief synchronized whenever the global Header currency changes
+  useEffect(() => {
+    if (userEditedMessage) return;
+    setFormData((prev) =>
+      prev.projectDetails === liveQuotation.formattedBrief
+        ? prev
+        : { ...prev, projectDetails: liveQuotation.formattedBrief }
+    );
+  }, [liveQuotation.formattedBrief, userEditedMessage]);
 
   // Build grouped service dropdown options (All 24 services across 4 pillars + 6 core solutions)
   const allCatalogTitles = INDIVIDUAL_SERVICE_PRICING.map((s) => s.title);
@@ -259,14 +281,11 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         (s) => s.pillarId === 'web-dev'
       ).map((s) => {
         const t = getServiceTiers(s.id);
-        const basicPrice =
-          quoteCurrency === 'INR'
-            ? t.basic.kexoraPriceInr
-            : t.basic.kexoraPriceUsd;
+        const basicPrice = convertFromInr(t.basic.kexoraPriceInr);
         return {
           value: s.title,
           label: s.title,
-          sublabel: `From ${symbol}${basicPrice.toLocaleString()}`,
+          sublabel: `From ${symbol}${formatAmount(basicPrice)}`,
         };
       }),
     },
@@ -276,14 +295,11 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         (s) => s.pillarId === 'app-game'
       ).map((s) => {
         const t = getServiceTiers(s.id);
-        const basicPrice =
-          quoteCurrency === 'INR'
-            ? t.basic.kexoraPriceInr
-            : t.basic.kexoraPriceUsd;
+        const basicPrice = convertFromInr(t.basic.kexoraPriceInr);
         return {
           value: s.title,
           label: s.title,
-          sublabel: `From ${symbol}${basicPrice.toLocaleString()}`,
+          sublabel: `From ${symbol}${formatAmount(basicPrice)}`,
         };
       }),
     },
@@ -293,14 +309,11 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         (s) => s.pillarId === 'seo-marketing'
       ).map((s) => {
         const t = getServiceTiers(s.id);
-        const basicPrice =
-          quoteCurrency === 'INR'
-            ? t.basic.kexoraPriceInr
-            : t.basic.kexoraPriceUsd;
+        const basicPrice = convertFromInr(t.basic.kexoraPriceInr);
         return {
           value: s.title,
           label: s.title,
-          sublabel: `From ${symbol}${basicPrice.toLocaleString()}`,
+          sublabel: `From ${symbol}${formatAmount(basicPrice)}`,
         };
       }),
     },
@@ -310,14 +323,11 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         (s) => s.pillarId === 'creative-business'
       ).map((s) => {
         const t = getServiceTiers(s.id);
-        const basicPrice =
-          quoteCurrency === 'INR'
-            ? t.basic.kexoraPriceInr
-            : t.basic.kexoraPriceUsd;
+        const basicPrice = convertFromInr(t.basic.kexoraPriceInr);
         return {
           value: s.title,
           label: s.title,
-          sublabel: `From ${symbol}${basicPrice.toLocaleString()}`,
+          sublabel: `From ${symbol}${formatAmount(basicPrice)}`,
         };
       }),
     },
@@ -333,46 +343,35 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 
   // Build dynamic Tier / Plan options based on the currently selected Service
   const dynamicTierGroups: DropdownGroup[] = useMemo(() => {
-    const basicPrice =
-      quoteCurrency === 'INR'
-        ? activeServiceTiers.basic.kexoraPriceInr
-        : activeServiceTiers.basic.kexoraPriceUsd;
-    const stdPrice =
-      quoteCurrency === 'INR'
-        ? activeServiceTiers.standard.kexoraPriceInr
-        : activeServiceTiers.standard.kexoraPriceUsd;
-    const premPrice =
-      quoteCurrency === 'INR'
-        ? activeServiceTiers.premium.kexoraPriceInr
-        : activeServiceTiers.premium.kexoraPriceUsd;
+    const basicPrice = convertFromInr(activeServiceTiers.basic.kexoraPriceInr);
+    const stdPrice = convertFromInr(activeServiceTiers.standard.kexoraPriceInr);
+    const premPrice = convertFromInr(activeServiceTiers.premium.kexoraPriceInr);
 
     const serviceTierOptions: DropdownOption[] = [
       {
         value: formatTierOptionValue('basic'),
-        label: 'Basic Tier (Sabse Sasta)',
-        sublabel: `${symbol}${basicPrice.toLocaleString()} · Starter`,
+        label: 'Basic Tier (Starter Scope)',
+        sublabel: `${symbol}${formatAmount(basicPrice)} · Starter`,
       },
       {
         value: formatTierOptionValue('standard'),
         label: 'Standard Tier (Middle · Popular)',
-        sublabel: `${symbol}${stdPrice.toLocaleString()} · Recommended`,
+        sublabel: `${symbol}${formatAmount(stdPrice)} · Recommended`,
       },
       {
         value: formatTierOptionValue('premium'),
         label: 'Premium Tier (Max Scope)',
-        sublabel: `${symbol}${premPrice.toLocaleString()} · Enterprise`,
+        sublabel: `${symbol}${formatAmount(premPrice)} · Enterprise`,
       },
     ];
 
     const retainerOptions: DropdownOption[] = PRICING_PLANS.map((plan) => {
-      const mPrice =
-        quoteCurrency === 'INR' ? plan.monthlyPriceInr : plan.monthlyPriceUsd;
-      const sPrice =
-        quoteCurrency === 'INR' ? plan.setupFeeInr : plan.setupFeeUsd;
+      const mPrice = convertFromInr(plan.monthlyPriceInr);
+      const sPrice = convertFromInr(plan.setupFeeInr);
       return {
         value: `${plan.name} (₹${plan.monthlyPriceInr.toLocaleString()}/mo + ₹${plan.setupFeeInr.toLocaleString()} setup)`,
         label: plan.name,
-        sublabel: `${symbol}${mPrice.toLocaleString()}/mo + ${symbol}${sPrice.toLocaleString()} setup`,
+        sublabel: `${symbol}${formatAmount(mPrice)}/mo + ${symbol}${formatAmount(sPrice)} setup`,
       };
     });
 
@@ -386,7 +385,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         options: retainerOptions,
       },
     ];
-  }, [activeServiceItem.title, activeServiceTiers, quoteCurrency, symbol]);
+  }, [activeServiceItem.title, activeServiceTiers, convertFromInr, formatAmount, symbol]);
 
   const handleServiceChange = (nextService: string) => {
     const currentTierId =
@@ -399,7 +398,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       nextService,
       nextPlanValue,
       quoteCurrency,
-      selectedQuickTags
+      selectedQuickTags,
+      usdToInrRate
     );
 
     setFormData((prev) => ({
@@ -417,7 +417,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       formData.serviceType,
       nextPlan,
       quoteCurrency,
-      selectedQuickTags
+      selectedQuickTags,
+      usdToInrRate
     );
     setFormData((prev) => ({
       ...prev,
@@ -434,7 +435,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       activeServiceItem.title,
       nextPlanValue,
       quoteCurrency,
-      selectedQuickTags
+      selectedQuickTags,
+      usdToInrRate
     );
     setUserEditedMessage(false);
     setFormData((prev) => ({
@@ -443,22 +445,6 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       budgetRange: nextPlanValue,
       projectDetails: nextQuote.formattedBrief,
     }));
-  };
-
-  const handleCurrencyToggle = (nextCurrency: CurrencyCode) => {
-    setQuoteCurrency(nextCurrency);
-    const nextQuote = buildQuotationForServiceTier(
-      formData.serviceType,
-      formData.budgetRange,
-      nextCurrency,
-      selectedQuickTags
-    );
-    if (!userEditedMessage) {
-      setFormData((prev) => ({
-        ...prev,
-        projectDetails: nextQuote.formattedBrief,
-      }));
-    }
   };
 
   const toggleQuickTag = (tag: string) => {
@@ -472,7 +458,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       formData.serviceType,
       formData.budgetRange,
       quoteCurrency,
-      nextTags
+      nextTags,
+      usdToInrRate
     );
     setFormData((prev) => ({
       ...prev,
@@ -689,9 +676,9 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           : ''
       } text-slate-950`}
     >
-      {/* Header with Subtle Soft Tinted Wash & Vibrant Currency Switcher */}
+      {/* Header with Subtle Soft Tinted Wash */}
       <div
-        className={`relative flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 mb-5 border-b border-slate-200/85 bg-gradient-to-r from-indigo-50/75 via-cyan-50/35 to-transparent rounded-2xl px-4 pt-3.5 -mx-4 sm:px-5 sm:-mx-5 ${
+        className={`relative pb-5 mb-5 border-b border-slate-200/85 bg-gradient-to-r from-indigo-50/75 via-cyan-50/35 to-transparent rounded-2xl px-4 pt-3.5 -mx-4 sm:px-5 sm:-mx-5 ${
           variant === 'compact' ? 'pr-12 sm:pr-14' : 'lg:-mt-3.5'
         }`}
       >
@@ -707,34 +694,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             Instant Quotation &amp; Project Booking
           </h2>
           <p className="text-xs text-slate-600 mt-1">
-            Choose any service and compare Basic (Sasta), Standard (Middle), or Premium (Max) tiers live below.
+            Choose any service and compare Basic, Standard, or Premium tiers live below.
           </p>
-        </div>
-
-        {/* Currency Switcher for Live Quotation — Indigo-to-Violet Gradient Active Pill */}
-        <div className="inline-flex items-center p-1 bg-slate-100/95 rounded-full border border-slate-200/90 self-start sm:self-center shrink-0">
-          <button
-            type="button"
-            onClick={() => handleCurrencyToggle('INR')}
-            className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer price-num ${
-              quoteCurrency === 'INR'
-                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25'
-                : 'text-slate-600 hover:text-indigo-700'
-            }`}
-          >
-            <span className="currency-symbol">₹</span> INR
-          </button>
-          <button
-            type="button"
-            onClick={() => handleCurrencyToggle('USD')}
-            className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer price-num ${
-              quoteCurrency === 'USD'
-                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25'
-                : 'text-slate-600 hover:text-indigo-700'
-            }`}
-          >
-            <span className="currency-symbol">$</span> USD
-          </button>
         </div>
       </div>
 
@@ -835,10 +796,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {TIER_ORDER.map((tId) => {
                 const pkg = activeServiceTiers[tId];
-                const tPrice =
-                  quoteCurrency === 'INR'
-                    ? pkg.kexoraPriceInr
-                    : pkg.kexoraPriceUsd;
+                const tPrice = convertFromInr(pkg.kexoraPriceInr);
                 const isSelected = liveQuotation.tierId === tId;
                 const tierHints: Record<ServiceTierId, string> = {
                   basic: 'Sabse Sasta',

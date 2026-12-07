@@ -4,13 +4,20 @@ import {
   SONICLET_FAQS,
   SONICLET_PLAY_STORE_URL,
 } from './sonicletNewsData';
+import {
+  SERVICE_CATALOG,
+  VALID_SERVICE_SLUGS,
+  getServiceBySlug,
+} from './servicesCatalog';
+import { getServiceTiers } from './tieredPricingEngine';
+import { KEXORA_TOOLS_CATALOG } from './toolsData';
 
 export const CANONICAL_ORIGIN = 'https://kexora.in';
 export const SITE_NAME = 'Kexora';
 export const SITE_ALTERNATE_NAMES = ['Kexora Studio', 'Kexora Agency'];
 export const DEFAULT_OG_IMAGE = `${CANONICAL_ORIGIN}/og-image.jpg`;
 export const DEFAULT_LOGO_URL = `${CANONICAL_ORIGIN}/favicon-512x512.png`;
-export const SITEMAP_LASTMOD = '2026-12-05';
+export const SITEMAP_LASTMOD = '2026-12-06';
 
 export type ErrorCode = 404 | 403 | 500;
 export type NewsSectionKind = 'hub' | 'soniclet';
@@ -24,6 +31,7 @@ export interface SeoRouteDefinition {
   path: string;
   tab: ActiveTab;
   toolSlug?: string;
+  serviceSlug?: string;
   newsSection?: NewsSectionKind;
   label: string;
   tabTitle: string;
@@ -40,6 +48,7 @@ export interface SeoRouteDefinition {
     | 'AboutPage'
     | 'ContactPage'
     | 'SoftwareApplication'
+    | 'Service'
     | 'Blog'
     | 'BlogPosting';
   datePublished?: string;
@@ -85,6 +94,24 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     ],
     schemaType: 'CollectionPage',
   },
+  ...SERVICE_CATALOG.map<SeoRouteDefinition>((service) => ({
+    path: service.path,
+    tab: 'services',
+    serviceSlug: service.slug,
+    label: service.title,
+    tabTitle: service.tabTitle,
+    title: service.seoTitle,
+    description: service.seoDescription,
+    ogType: 'website',
+    priority: '0.88',
+    changefreq: 'weekly',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Services', path: '/services' },
+      { name: service.shortTitle, path: service.path },
+    ],
+    schemaType: 'Service',
+  })),
   {
     path: '/pricing',
     tab: 'pricing',
@@ -107,9 +134,9 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     tab: 'tools',
     label: 'Our Tools',
     tabTitle: 'Tools | Kexora',
-    title: 'Our Tools — Free Privacy-First Browser Utilities | Kexora',
+    title: 'Our Tools — Privacy-First Browser Utilities Lab | Kexora',
     description:
-      'Use free in-browser tools from Kexora: WhatsApp Chat Reader, Live AI SEO Auditor, Project Cost Estimator, and Schema.org JSON-LD Builder with zero server uploads.',
+      'Explore Kexora Tools Lab — practical, privacy-first browser utilities engineered from scratch to run locally with zero ads and zero login walls.',
     ogType: 'website',
     priority: '0.90',
     changefreq: 'weekly',
@@ -119,82 +146,26 @@ export const SEO_ROUTES: SeoRouteDefinition[] = [
     ],
     schemaType: 'CollectionPage',
   },
-  {
-    path: '/our-tools/whatsapp-reader',
-    tab: 'tools',
-    toolSlug: 'whatsapp-reader',
-    label: 'WhatsApp Message Reader',
-    tabTitle: 'WhatsApp Reader | Kexora',
-    title: 'WhatsApp Chat Export Reader — Free Local Viewer | Kexora',
-    description:
-      'Read and filter exported WhatsApp .txt chat logs privately inside your browser memory with zero cloud uploads, instant keyword search, and sender filters.',
-    ogType: 'website',
-    priority: '0.85',
-    changefreq: 'monthly',
-    breadcrumbs: [
-      { name: 'Home', path: '/' },
-      { name: 'Our Tools', path: '/our-tools' },
-      { name: 'WhatsApp Message Reader', path: '/our-tools/whatsapp-reader' },
-    ],
-    schemaType: 'SoftwareApplication',
-  },
-  {
-    path: '/our-tools/seo-audit',
-    tab: 'tools',
-    toolSlug: 'seo-audit',
-    label: 'AI SEO Auditor',
-    tabTitle: 'SEO Audit | Kexora',
-    title: 'AI SEO & Core Web Vitals Auditor — Live Domain Scan | Kexora',
-    description:
-      'Audit any website for Core Web Vitals (LCP, CLS), meta tags, and Schema.org sitelink readiness with actionable recommendations from Kexora.',
-    ogType: 'website',
-    priority: '0.85',
-    changefreq: 'monthly',
-    breadcrumbs: [
-      { name: 'Home', path: '/' },
-      { name: 'Our Tools', path: '/our-tools' },
-      { name: 'AI SEO Auditor', path: '/our-tools/seo-audit' },
-    ],
-    schemaType: 'SoftwareApplication',
-  },
-  {
-    path: '/our-tools/cost-calculator',
-    tab: 'tools',
-    toolSlug: 'cost-calculator',
-    label: 'Cost & Speed Estimator',
-    tabTitle: 'Cost Estimator | Kexora',
-    title: 'Website & App Cost Estimator — INR & USD Calculator | Kexora',
-    description:
-      'Calculate transparent setup costs, timelines, and retainers for custom websites, mobile apps, games, and e-commerce stores in INR and USD.',
-    ogType: 'website',
-    priority: '0.85',
-    changefreq: 'monthly',
-    breadcrumbs: [
-      { name: 'Home', path: '/' },
-      { name: 'Our Tools', path: '/our-tools' },
-      { name: 'Cost & Speed Estimator', path: '/our-tools/cost-calculator' },
-    ],
-    schemaType: 'SoftwareApplication',
-  },
-  {
-    path: '/our-tools/schema-generator',
-    tab: 'tools',
-    toolSlug: 'schema-generator',
-    label: 'Schema.org JSON-LD Builder',
-    tabTitle: 'Schema Builder | Kexora',
-    title: 'Schema.org JSON-LD Generator — Google Rich Results | Kexora',
-    description:
-      'Generate Google-compliant Organization, ProfessionalService, and WebSite JSON-LD structured data to strengthen Site Names and SERP sitelinks.',
-    ogType: 'website',
-    priority: '0.85',
-    changefreq: 'monthly',
-    breadcrumbs: [
-      { name: 'Home', path: '/' },
-      { name: 'Our Tools', path: '/our-tools' },
-      { name: 'Schema.org Builder', path: '/our-tools/schema-generator' },
-    ],
-    schemaType: 'SoftwareApplication',
-  },
+  ...KEXORA_TOOLS_CATALOG.map(
+    (tool): SeoRouteDefinition => ({
+      path: `/our-tools/${tool.slug}`,
+      tab: 'tools',
+      toolSlug: tool.slug,
+      label: tool.shortTitle,
+      tabTitle: `${tool.shortTitle} | Kexora`,
+      title: `${tool.title} | Kexora`,
+      description: tool.shortDesc,
+      ogType: 'website',
+      priority: '0.85',
+      changefreq: 'monthly',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Our Tools', path: '/our-tools' },
+        { name: tool.shortTitle, path: `/our-tools/${tool.slug}` },
+      ],
+      schemaType: 'SoftwareApplication',
+    })
+  ),
   {
     path: '/about-us',
     tab: 'about',
@@ -280,6 +251,7 @@ export type RouteResolution =
       status: 'ok';
       tab: ActiveTab;
       toolSlug: string | null;
+      serviceSlug?: string | null;
       newsSection?: NewsSectionKind | null;
       canonicalPath: string;
     }
@@ -346,12 +318,34 @@ export function resolveRoute(pathname: string): RouteResolution {
     };
   }
 
+  // Individual service detail routes: strictly validate slug so invalid slugs render real 404
+  if (
+    clean.startsWith('/services/') ||
+    clean.startsWith('/service/') ||
+    clean.startsWith('/our-services/')
+  ) {
+    const remainder = clean.replace(/^\/(?:services|service|our-services)\//, '');
+    const parts = remainder.split('/').filter(Boolean);
+    if (parts.length === 1 && VALID_SERVICE_SLUGS.has(parts[0])) {
+      return {
+        status: 'ok',
+        tab: 'services',
+        toolSlug: null,
+        serviceSlug: parts[0],
+        newsSection: null,
+        canonicalPath: `/services/${parts[0]}`,
+      };
+    }
+    return { status: 'error', errorCode: 404, requestedPath: pathname };
+  }
+
   // Soniclet feature blog under /news/soniclet
   if (clean === '/news/soniclet' || clean === '/soniclet') {
     return {
       status: 'ok',
       tab: 'news',
       toolSlug: null,
+      serviceSlug: null,
       newsSection: 'soniclet',
       canonicalPath: '/news/soniclet',
     };
@@ -365,6 +359,7 @@ export function resolveRoute(pathname: string): RouteResolution {
         status: 'ok',
         tab: 'home',
         toolSlug: null,
+        serviceSlug: null,
         newsSection: null,
         canonicalPath: '/',
       };
@@ -375,6 +370,7 @@ export function resolveRoute(pathname: string): RouteResolution {
         status: 'ok',
         tab: 'services',
         toolSlug: null,
+        serviceSlug: null,
         newsSection: null,
         canonicalPath: '/services',
       };
@@ -438,8 +434,15 @@ export function getTabTitleForPath(pathname: string): string {
 export function getRouteSeo(
   tab: ActiveTab,
   toolSlug: string | null,
-  newsSection?: NewsSectionKind | null
+  newsSection?: NewsSectionKind | null,
+  serviceSlug?: string | null
 ): SeoRouteDefinition {
+  if (tab === 'services' && serviceSlug) {
+    const serviceMatch = SEO_ROUTES.find(
+      (r) => r.tab === 'services' && r.serviceSlug === serviceSlug
+    );
+    if (serviceMatch) return serviceMatch;
+  }
   if (tab === 'tools' && toolSlug) {
     const toolMatch = SEO_ROUTES.find((r) => r.tab === 'tools' && r.toolSlug === toolSlug);
     if (toolMatch) return toolMatch;
@@ -452,7 +455,9 @@ export function getRouteSeo(
     const newsHubMatch = SEO_ROUTES.find((r) => r.path === '/news');
     if (newsHubMatch) return newsHubMatch;
   }
-  const tabMatch = SEO_ROUTES.find((r) => r.tab === tab && !r.toolSlug);
+  const tabMatch = SEO_ROUTES.find(
+    (r) => r.tab === tab && !r.toolSlug && !r.serviceSlug
+  );
   return tabMatch || SEO_ROUTES[0];
 }
 
@@ -566,6 +571,48 @@ export function getRouteStructuredData(routePath: string): Record<string, unknow
         ...(breadcrumbNode ? [breadcrumbNode] : []),
       ],
     };
+  }
+
+  if (route.serviceSlug) {
+    const service = getServiceBySlug(route.serviceSlug);
+    if (service) {
+      const tiers = getServiceTiers(service.id);
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Service',
+            '@id': `${canonicalUrl}#service`,
+            name: service.title,
+            serviceType: service.pillarName,
+            description: service.seoDescription,
+            url: canonicalUrl,
+            provider: kexoraPublisher,
+            areaServed: ['India', 'Worldwide'],
+            offers: {
+              '@type': 'AggregateOffer',
+              priceCurrency: 'INR',
+              lowPrice: String(tiers.basic.kexoraPriceInr),
+              highPrice: String(tiers.premium.kexoraPriceInr),
+              offerCount: '3',
+            },
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `${canonicalUrl}#faq`,
+            mainEntity: service.faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+              },
+            })),
+          },
+          ...(breadcrumbNode ? [breadcrumbNode] : []),
+        ],
+      };
+    }
   }
 
   if (breadcrumbNode) {

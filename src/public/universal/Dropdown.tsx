@@ -1,6 +1,22 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronDown, Check, Search } from 'lucide-react';
+import {
+  ChevronDown,
+  Check,
+  Search,
+  ArrowRight,
+  Code2,
+  Smartphone,
+  Megaphone,
+  Palette,
+  X,
+  Layers,
+} from 'lucide-react';
+import {
+  SERVICE_CATALOG,
+  SERVICE_PILLAR_META,
+  type ServicePillarId,
+} from '../../data/servicesCatalog';
 
 export interface DropdownOption {
   value: string;
@@ -362,5 +378,287 @@ export const Dropdown: React.FC<DropdownProps> = ({
         )}
       </AnimatePresence>
     </div>
+  );
+};
+
+/* ============================================================================
+ * ANCHORED SERVICES MEGA-MENU DROPDOWN (Zero Prices · Zero Dark Backdrop)
+ * ========================================================================== */
+
+const MEGA_MENU_PILLAR_ICONS: Record<ServicePillarId, React.ReactNode> = {
+  'web-dev': <Code2 className="w-4 h-4" />,
+  'app-game': <Smartphone className="w-4 h-4" />,
+  'seo-marketing': <Megaphone className="w-4 h-4" />,
+  'creative-business': <Palette className="w-4 h-4" />,
+};
+
+export interface ServicesMegaMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onNavigatePath: (path: string) => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+}
+
+export const ServicesMegaMenu: React.FC<ServicesMegaMenuProps> = ({
+  isOpen,
+  onClose,
+  onNavigatePath,
+  onMouseEnter,
+  onMouseLeave,
+}) => {
+  const [activePillar, setActivePillar] = useState<ServicePillarId>('web-dev');
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSearchQuery('');
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const displayedServices = useMemo(() => {
+    if (normalizedQuery) {
+      return SERVICE_CATALOG.filter(
+        (srv) =>
+          srv.title.toLowerCase().includes(normalizedQuery) ||
+          srv.shortTitle.toLowerCase().includes(normalizedQuery) ||
+          srv.pillarName.toLowerCase().includes(normalizedQuery) ||
+          srv.plainSummary.toLowerCase().includes(normalizedQuery)
+      );
+    }
+    return SERVICE_CATALOG.filter((srv) => srv.pillarId === activePillar);
+  }, [activePillar, normalizedQuery]);
+
+  const activePillarMeta = useMemo(
+    () => SERVICE_PILLAR_META.find((p) => p.id === activePillar),
+    [activePillar]
+  );
+
+  const handleLinkClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    path: string
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onClose();
+    onNavigatePath(path);
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          id="kexora-services-mega-menu"
+          role="region"
+          aria-label="Explore all 24 Kexora services"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
+          data-accent-focus="indigo"
+          className="hidden md:block absolute left-0 right-0 top-full z-50 bg-white/96 backdrop-blur-2xl backdrop-saturate-180 border-b border-slate-200/80 text-slate-900 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.14)]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Top Search Bar */}
+            <div className="py-4 border-b border-slate-200/80 flex items-center justify-between gap-4">
+              <div className="relative flex-1 max-w-md flex items-center">
+                <Search
+                  className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search all 24 services (e.g. WordPress, Mobile App, SEO, Logo)..."
+                  className="w-full pl-11 pr-9 py-2.5 rounded-full bg-slate-100/80 border border-slate-200/80 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear service search"
+                    className="absolute right-3 p-1 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-slate-500 hidden lg:inline">
+                  24 specialized services across 4 engineering pillars
+                </span>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close services menu"
+                  className="p-2 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Two-Column Anchored Explorer Body */}
+            <div className="grid grid-cols-12 gap-8 py-6">
+              {/* Left Pillar Navigation Rail */}
+              <div className="col-span-4 pr-6 border-r border-slate-200/80 space-y-1.5">
+                <div className="px-3.5 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                  Service Pillars
+                </div>
+                {SERVICE_PILLAR_META.map((pillar) => {
+                  const isSelected = !normalizedQuery && activePillar === pillar.id;
+                  return (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      onMouseEnter={() => {
+                        if (!normalizedQuery) setActivePillar(pillar.id);
+                      }}
+                      onClick={() => {
+                        setSearchQuery('');
+                        setActivePillar(pillar.id);
+                      }}
+                      className={`w-full text-left px-4 py-2.5 rounded-full transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
+                        isSelected
+                          ? 'bg-slate-900 text-white font-bold'
+                          : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-semibold'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={
+                            isSelected ? 'text-indigo-300' : 'text-slate-400'
+                          }
+                        >
+                          {MEGA_MENU_PILLAR_ICONS[pillar.id]}
+                        </span>
+                        <span className="text-xs sm:text-sm truncate">
+                          {pillar.name}
+                        </span>
+                      </span>
+                      <span
+                        className={`text-[11px] font-mono tabular-nums shrink-0 ${
+                          isSelected ? 'text-slate-300' : 'text-slate-400'
+                        }`}
+                      >
+                        6
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right 2-Column Clean Hairline Service List (ZERO Pricing) */}
+              <div className="col-span-8 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between pb-3 mb-1 border-b border-slate-200/80">
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-900 font-[Outfit]">
+                        {normalizedQuery
+                          ? `Matching Services (${displayedServices.length})`
+                          : activePillarMeta?.name}
+                      </div>
+                      {!normalizedQuery && activePillarMeta && (
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {activePillarMeta.tagline}
+                        </p>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-semibold text-indigo-700 shrink-0">
+                      Open service guide →
+                    </span>
+                  </div>
+
+                  {displayedServices.length === 0 ? (
+                    <div className="py-12 text-center space-y-2">
+                      <Layers className="w-6 h-6 text-slate-300 mx-auto" />
+                      <p className="text-sm font-bold text-slate-900">
+                        No services matched &ldquo;{searchQuery}&rdquo;
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Try another keyword or switch pillars on the left.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-x-8 max-h-[340px] overflow-y-auto pr-1">
+                      {displayedServices.map((service) => (
+                        <a
+                          key={service.id}
+                          href={service.path}
+                          onClick={(e) => handleLinkClick(e, service.path)}
+                          className="group py-3.5 border-b border-slate-200/75 hover:border-slate-900/40 transition-colors flex items-start justify-between gap-3"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+                                {service.index}
+                              </span>
+                              <span className="text-xs sm:text-[13px] font-bold text-slate-900 group-hover:text-indigo-700 transition-colors leading-snug truncate">
+                                {service.title}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 leading-relaxed line-clamp-1">
+                              {service.plainSummary}
+                            </p>
+                          </div>
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-700 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Hairline Footer Strip */}
+            <div className="py-3.5 border-t border-slate-200/80 flex items-center justify-between gap-4">
+              <a
+                href="/services"
+                onClick={(e) => handleLinkClick(e, '/services')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors"
+              >
+                <span>Explore All Services</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+
+              <a
+                href="/pricing"
+                onClick={(e) => handleLinkClick(e, '/pricing')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-900 text-xs font-bold transition-colors"
+              >
+                <span>Compare Full Pricing</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

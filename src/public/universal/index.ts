@@ -18,3 +18,12 @@ export {
   clearContextualTabLayer,
   useContextualTabTitle,
 } from './tabTitle';
+export {
+  CurrencyProvider,
+  useCurrency,
+  convertInrToUsd,
+  detectVisitorCurrency,
+  formatCurrencyNumber,
+  DEFAULT_USD_TO_INR_RATE,
+  type CurrencyContextValue,
+} from './currencyContext';

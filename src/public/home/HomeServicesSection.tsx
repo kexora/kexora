@@ -1,95 +1,108 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ActiveTab } from '../../types';
-import { KEXORA_THEME, BlurKex } from '../universal';
-import { SERVICES_DATA, KEXORA_SERVICE_PILLARS } from '../../data/agencyData';
+import { KEXORA_THEME, BlurKex, useCurrency } from '../universal';
 import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Code2,
-  Zap,
-  Search,
-  Palette,
-  ShieldCheck,
-  ShoppingBag,
-} from 'lucide-react';
+  KEXORA_SERVICE_PILLARS,
+  INDIVIDUAL_SERVICE_PRICING,
+} from '../../data/agencyData';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 interface HomeServicesSectionProps {
   openContactModal: (serviceName?: string, details?: string) => void;
   onNavigatePage: (page: ActiveTab) => void;
 }
 
-const renderServiceIcon = (iconName: string) => {
-  switch (iconName) {
-    case 'Zap':
-      return <Zap className="w-5 h-5" />;
-    case 'Code2':
-      return <Code2 className="w-5 h-5" />;
-    case 'Search':
-      return <Search className="w-5 h-5" />;
-    case 'Palette':
-      return <Palette className="w-5 h-5" />;
-    case 'ShoppingBag':
-      return <ShoppingBag className="w-5 h-5" />;
-    case 'ShieldCheck':
-      return <ShieldCheck className="w-5 h-5" />;
-    default:
-      return <Code2 className="w-5 h-5" />;
-  }
-};
+const PILLAR_IDS = [
+  'web-dev',
+  'app-game',
+  'seo-marketing',
+  'creative-business',
+] as const;
+
+const ENGINEERING_METRICS = [
+  {
+    value: '0.3s',
+    label: 'Load-Time Standard',
+    detail: 'Hand-coded React, Vite & edge caching',
+  },
+  {
+    value: '60fps',
+    label: 'Native Apps & Games',
+    detail: 'Android, iOS, Flutter & 2D/3D engines',
+  },
+  {
+    value: 'Top 1%',
+    label: 'AI-SEO & Sitelinks',
+    detail: 'Schema.org JSON-LD & Google rich snippets',
+  },
+  {
+    value: 'Turnkey',
+    label: 'Brand, GST & ISO',
+    detail: 'Logo, video, trademark & company filing',
+  },
+] as const;
 
 export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
   openContactModal,
   onNavigatePage,
 }) => {
+  const { symbol, formatFromInr } = useCurrency();
   const [activePillarIdx, setActivePillarIdx] = useState<number>(0);
   const activePillar = KEXORA_SERVICE_PILLARS[activePillarIdx];
+  const activePillarId = PILLAR_IDS[activePillarIdx];
+
+  const pillarServices = INDIVIDUAL_SERVICE_PRICING.filter(
+    (srv) => srv.pillarId === activePillarId
+  );
 
   return (
     <section
       id="home-services-showcase"
       aria-labelledby="home-services-heading"
+      data-accent-focus="indigo"
       itemScope
       itemType="https://schema.org/OfferCatalog"
-      className="py-20 sm:py-28 bg-white border-b border-zinc-200/80"
+      className="py-20 sm:py-28 bg-white border-b border-slate-200/80"
     >
       <meta itemProp="url" content="https://kexora.in/services" />
       <div className={KEXORA_THEME.classes.container}>
-        {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-12 sm:mb-14">
-          <BlurKex direction="up" blurPx={10} className="max-w-2xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-zinc-100 border border-zinc-200/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">
-              <span>01</span>
-              <span aria-hidden="true" className="text-zinc-400">·</span>
-              <span>Full-Lifecycle Digital Engineering Studio</span>
+        {/* Clean Executive Section Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-10 sm:mb-12">
+          <BlurKex direction="up" blurPx={10} className="max-w-2xl space-y-3.5">
+            <div className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+              <span className="text-indigo-700 font-mono">01</span>
+              <span aria-hidden="true" className="mx-2 text-slate-300">
+                /
+              </span>
+              <span>Full-Lifecycle Engineering Studio</span>
             </div>
             <h2
               id="home-services-heading"
               itemProp="name"
-              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-zinc-950 font-[Outfit] leading-[1.08]"
+              className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.08]"
               style={{ textWrap: 'balance' }}
             >
               Four Specialized Studios Under One Roof
             </h2>
             <p
               itemProp="description"
-              className="text-sm sm:text-base text-zinc-600 leading-relaxed"
+              className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl"
             >
-              Unlike generic template agencies, Kexora pairs custom 0.3s web architecture with native mobile apps, 2D/3D game engines, AI-SEO search dominance, and legal company compliance.
+              Custom 0.3s web architecture, native mobile apps, 2D/3D games, AI-SEO search dominance, and turnkey company compliance—engineered by one senior team.
             </p>
           </BlurKex>
 
           <BlurKex direction="left" delay={0.06} blurPx={10} className="shrink-0">
             <motion.a
-              whileHover={{ y: -2 }}
+              whileHover={{ y: -1.5 }}
               whileTap={{ scale: 0.98 }}
               href="/services"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigatePage('services');
               }}
-              className="px-6 sm:px-7 py-3.5 text-sm sm:text-base font-extrabold text-zinc-950 bg-zinc-100 hover:bg-zinc-950 hover:text-white border border-zinc-300/90 hover:border-zinc-950 rounded-full transition-colors duration-200 inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-6 py-3 text-sm font-bold text-slate-900 bg-white hover:bg-slate-900 hover:text-white border border-slate-200 hover:border-slate-900 rounded-full transition-colors duration-200 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Explore Full Service Catalog</span>
               <ArrowRight className="w-4 h-4" />
@@ -97,73 +110,150 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
           </BlurKex>
         </div>
 
-        {/* Interactive Floating Pill Tabs + Animated Capsule Showcase */}
-        <BlurKex direction="up" blurPx={10} className="mb-12 sm:mb-14 space-y-5">
-          {/* 4 Separate Floating Pill Tabs */}
-          <div
-            role="tablist"
-            aria-label="Kexora service studio pillars"
-            className="flex flex-wrap items-center justify-center lg:justify-between gap-3 sm:gap-3.5"
-          >
-            {KEXORA_SERVICE_PILLARS.map((pillar, idx) => {
-              const isSelected = activePillarIdx === idx;
-              return (
-                <motion.button
-                  key={pillar.category}
-                  type="button"
-                  role="tab"
-                  id={`pillar-tab-${idx}`}
-                  aria-selected={isSelected}
-                  aria-controls={`pillar-panel-${idx}`}
-                  onClick={() => setActivePillarIdx(idx)}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  className={`flex-1 min-w-[210px] sm:min-w-fit px-5 sm:px-6 py-3.5 rounded-full border text-sm font-extrabold font-[Outfit] transition-all duration-200 inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap ${
-                    isSelected
-                      ? 'bg-zinc-950 text-white border-zinc-950 shadow-[0_14px_30px_-10px_rgba(9,9,11,0.45)]'
-                      : 'bg-white text-zinc-800 border-zinc-200/90 shadow-[0_8px_24px_-12px_rgba(9,9,11,0.14)] hover:border-zinc-950 hover:text-zinc-950'
-                  }`}
-                >
-                  <span
-                    className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-mono font-extrabold tabular-nums transition-colors ${
+        {/* Unified Segmented Pill Switcher */}
+        <BlurKex direction="up" blurPx={10} className="mb-8 sm:mb-10">
+          <div className="overflow-x-auto pb-1 -mx-1 px-1">
+            <div
+              role="tablist"
+              aria-label="Kexora service studio pillars"
+              className="inline-flex lg:flex w-max lg:w-full items-center gap-1 p-1.5 rounded-full bg-slate-100/90 border border-slate-200/70"
+            >
+              {KEXORA_SERVICE_PILLARS.map((pillar, idx) => {
+                const isSelected = activePillarIdx === idx;
+                return (
+                  <button
+                    key={pillar.category}
+                    type="button"
+                    role="tab"
+                    id={`pillar-tab-${idx}`}
+                    aria-selected={isSelected}
+                    aria-controls={`pillar-panel-${idx}`}
+                    onClick={() => setActivePillarIdx(idx)}
+                    className={`relative lg:flex-1 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold font-[Outfit] transition-colors duration-200 whitespace-nowrap cursor-pointer ${
                       isSelected
-                        ? 'bg-white text-zinc-950'
-                        : 'bg-zinc-100 text-zinc-700 border border-zinc-200/80'
+                        ? 'text-white'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    0{idx + 1}
-                  </span>
-                  <span>{pillar.category}</span>
-                </motion.button>
-              );
-            })}
-          </div>
-
-          {/* Active Pillar Sub-Services Band — Open Hairline-Divided Editorial Layout */}
-          <div
-            id={`pillar-panel-${activePillarIdx}`}
-            role="tabpanel"
-            aria-labelledby={`pillar-tab-${activePillarIdx}`}
-            className="border-y border-zinc-200/90 py-7 sm:py-9"
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activePillar.category}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-200/80">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center rounded-full bg-zinc-100 border border-zinc-200/90 px-3.5 py-1 text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 tabular-nums">
-                      Pillar 0{activePillarIdx + 1} · {activePillar.items.length} Services
+                    {isSelected && (
+                      <motion.span
+                        layoutId="home-services-active-tab"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        className="absolute inset-0 rounded-full bg-slate-900 shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center justify-center gap-2">
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${
+                          isSelected ? 'text-slate-400' : 'text-slate-400'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span>{pillar.category}</span>
                     </span>
-                    <h3 className="text-lg sm:text-xl font-extrabold font-[Outfit] text-zinc-950">
-                      {activePillar.category}
-                    </h3>
-                  </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </BlurKex>
 
+        {/* Refined Editorial 2-Column Service List (Zero Boxes, Pure 1px Hairlines) */}
+        <div
+          id={`pillar-panel-${activePillarIdx}`}
+          role="tabpanel"
+          aria-labelledby={`pillar-tab-${activePillarIdx}`}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePillar.category}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-12 border-t border-slate-200/80">
+                {pillarServices.map((srv, srvIdx) => (
+                  <li
+                    key={srv.id}
+                    itemProp="itemListElement"
+                    itemScope
+                    itemType="https://schema.org/Service"
+                    className="group py-6 border-b border-slate-200/80 hover:border-slate-400/80 flex items-start justify-between gap-5 transition-colors duration-200"
+                  >
+                    <meta itemProp="url" content={`https://kexora.in/services#${srv.id}`} />
+                    <meta itemProp="serviceType" content={srv.pillarName} />
+                    <div
+                      itemProp="provider"
+                      itemScope
+                      itemType="https://schema.org/Organization"
+                      className="sr-only"
+                    >
+                      <meta itemProp="name" content="Kexora" />
+                      <meta itemProp="url" content="https://kexora.in/" />
+                    </div>
+
+                    <div className="flex items-start gap-4 min-w-0">
+                      <span
+                        className="text-xs font-mono font-medium text-slate-400 tabular-nums pt-1 shrink-0"
+                        aria-hidden="true"
+                      >
+                        0{srvIdx + 1}
+                      </span>
+                      <div className="min-w-0 space-y-1.5">
+                        <h3
+                          itemProp="name"
+                          className="text-base sm:text-[17px] font-bold text-slate-900 group-hover:text-indigo-700 font-[Outfit] leading-snug transition-colors"
+                        >
+                          {srv.title}
+                        </h3>
+                        <p
+                          itemProp="description"
+                          className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2"
+                        >
+                          {srv.shortDesc}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs tabular-nums">
+                          <span className="font-bold text-slate-900 price-num">
+                            From <span className="currency-symbol">{symbol}</span>
+                            {formatFromInr(srv.kexoraPriceInr)}
+                            {srv.billingCycle === 'monthly' ? '/mo' : ''}
+                          </span>
+                          <span aria-hidden="true" className="text-slate-300">
+                            ·
+                          </span>
+                          <span className="font-medium text-slate-500">
+                            {srv.turnaround}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <a
+                      href="/contact"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openContactModal(srv.title);
+                      }}
+                      className="px-3.5 py-1.5 rounded-full border border-slate-200 text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 mt-0.5 transition-colors cursor-pointer"
+                    >
+                      <span>Quote</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Single Calm Action Strip Below Services */}
+              <div className="py-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Direct architecture &amp; scoping with{' '}
+                  <strong className="font-semibold text-slate-900">Rajan Singh</strong> &amp;{' '}
+                  <strong className="font-semibold text-slate-900">Aditya Singh</strong> — 24 specialized services ready to launch.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   <motion.a
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.98 }}
@@ -172,173 +262,50 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({
                       e.preventDefault();
                       openContactModal(activePillar.category);
                     }}
-                    className="px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
                   >
                     <span>Request Custom Scope</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </motion.a>
-                </div>
 
-                {/* Clickable Pill-Shaped Sub-Services */}
-                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 py-6">
-                  {activePillar.items.map((srv, srvIdx) => (
-                    <motion.li
-                      key={srv}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.22,
-                        delay: srvIdx * 0.03,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                    >
-                      <a
-                        href="/contact"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          openContactModal(srv);
-                        }}
-                        className="group w-full px-4 py-3 rounded-full bg-zinc-50 hover:bg-zinc-950 border border-zinc-200/90 hover:border-zinc-950 text-zinc-900 hover:text-white transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-6 h-6 rounded-full bg-zinc-950 group-hover:bg-white text-white group-hover:text-zinc-950 flex items-center justify-center shrink-0 transition-colors">
-                            <Check className="w-3.5 h-3.5" />
-                          </span>
-                          <span className="text-sm font-semibold leading-snug truncate">
-                            {srv}
-                          </span>
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-500 group-hover:text-zinc-200 shrink-0 transition-colors">
-                          <span>Quote</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </span>
-                      </a>
-                    </motion.li>
-                  ))}
-                </ul>
-
-                <div className="pt-5 border-t border-zinc-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <p className="text-xs sm:text-sm text-zinc-600">
-                    Direct architecture &amp; strategy consultation with{' '}
-                    <strong className="text-zinc-950">Rajan Singh</strong> &amp;{' '}
-                    <strong className="text-zinc-950">Aditya Singh</strong> — 24 specialized services ready to launch.
-                  </p>
                   <a
                     href="/pricing"
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigatePage('pricing');
                     }}
-                    className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 hover:text-white border border-zinc-200/90 hover:border-zinc-950 text-xs sm:text-sm font-bold text-zinc-900 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors self-start sm:self-auto"
+                    className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                   >
                     <span>Compare Studio Pricing</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Unified Monochrome Editorial 4-Column Metrics Bar */}
+        <BlurKex direction="up" delay={0.04} blurPx={10} className="mt-10 sm:mt-12">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-7 gap-x-6 lg:gap-x-0 lg:divide-x lg:divide-slate-200">
+            {ENGINEERING_METRICS.map((stat, idx) => (
+              <div
+                key={stat.label}
+                className={`${idx === 0 ? 'lg:pr-7' : 'lg:px-7'} space-y-1`}
+              >
+                <div className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums tracking-tight text-slate-900">
+                  {stat.value}
+                </div>
+                <div className="text-xs sm:text-sm font-bold text-slate-900 font-[Outfit]">
+                  {stat.label}
+                </div>
+                <div className="text-xs text-slate-500 leading-snug">
+                  {stat.detail}
+                </div>
+              </div>
+            ))}
           </div>
         </BlurKex>
-
-        {/* Balanced 3-Column Core Capabilities — Box-Free Hairline-Divided Editorial Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
-          {SERVICES_DATA.map((service, idx) => {
-            const capabilityTags = service.category
-              .split('·')
-              .map((tag) => tag.trim())
-              .filter(Boolean);
-            const primaryMetric = service.metrics.split('·')[0].trim();
-
-            return (
-              <BlurKex
-                key={service.id}
-                direction="up"
-                staggerIndex={idx}
-                blurPx={10}
-                className="h-full"
-              >
-                <article
-                  itemProp="itemListElement"
-                  itemScope
-                  itemType="https://schema.org/Service"
-                  className="group h-full pt-7 border-t border-zinc-200 hover:border-zinc-950 flex flex-col justify-between transition-colors duration-200"
-                >
-                  <meta itemProp="url" content={`https://kexora.in/services#${service.id}`} />
-                  <meta itemProp="serviceType" content={service.category} />
-                  <div itemProp="provider" itemScope itemType="https://schema.org/Organization" className="sr-only">
-                    <meta itemProp="name" content="Kexora" />
-                    <meta itemProp="url" content="https://kexora.in/" />
-                  </div>
-
-                  <div>
-                    {/* Top Row: Circular Pill Icon Medallion + Pill Metric Badge */}
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="w-11 h-11 rounded-full bg-zinc-950 text-white flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-                        {renderServiceIcon(service.iconName)}
-                      </div>
-                      <span className="inline-flex items-center rounded-full bg-zinc-100 border border-zinc-200/90 px-3.5 py-1.5 text-xs font-bold text-zinc-700 tabular-nums whitespace-nowrap">
-                        {service.index} · {primaryMetric}
-                      </span>
-                    </div>
-
-                    <h3
-                      itemProp="name"
-                      className="text-xl font-extrabold text-zinc-950 font-[Outfit] leading-snug mb-2.5"
-                    >
-                      {service.title}
-                    </h3>
-
-                    <p
-                      itemProp="description"
-                      className="text-sm text-zinc-600 leading-relaxed mb-5"
-                    >
-                      {service.shortDesc}
-                    </p>
-
-                    {/* Untruncated Pill-Shaped Capability Tags */}
-                    <div className="flex flex-wrap gap-2 mb-6" aria-label={`${service.title} specialties`}>
-                      {capabilityTags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center rounded-full bg-zinc-50 border border-zinc-200/90 px-3 py-1 text-xs font-semibold text-zinc-700"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Clean Pill-Shaped Action Bar */}
-                  <div className="pt-4 border-t border-zinc-200/75 flex items-center justify-between gap-3">
-                    <a
-                      href="/services"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigatePage('services');
-                      }}
-                      className="px-3.5 py-2 rounded-full text-xs font-bold text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 transition-colors inline-flex items-center gap-1 whitespace-nowrap"
-                    >
-                      <span>Details</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
-
-                    <a
-                      href="/contact"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openContactModal(service.title);
-                      }}
-                      className="px-5 py-2.5 text-xs sm:text-sm font-extrabold text-zinc-950 bg-zinc-100 group-hover:bg-zinc-950 group-hover:text-white border border-zinc-200/90 group-hover:border-zinc-950 rounded-full inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <span>Book Service</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </article>
-              </BlurKex>
-            );
-          })}
-        </div>
       </div>
     </section>
   );

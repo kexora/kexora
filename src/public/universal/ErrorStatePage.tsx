@@ -96,9 +96,19 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
   const suggestedRoutes =
     kind === 404 && requestedPath ? getSuggestedRoutes(requestedPath, 3) : [];
   const coreRoutes = SEO_ROUTES.filter(
-    (r) => !r.toolSlug && r.newsSection !== 'soniclet'
+    (r) => !r.toolSlug && !r.serviceSlug && r.newsSection !== 'soniclet'
   );
   const toolRoutes = SEO_ROUTES.filter((r) => Boolean(r.toolSlug));
+  const featuredSecondaryRoutes =
+    toolRoutes.length > 0
+      ? toolRoutes
+      : SEO_ROUTES.filter(
+          (r) =>
+            r.path === '/news/soniclet' ||
+            r.path === '/services/ecommerce-custom-web-design' ||
+            r.path === '/services/android-ios-mobile-apps' ||
+            r.path === '/services/seo-optimization'
+        );
 
   const goHome = () => {
     if (onNavigatePage) {
@@ -361,20 +371,24 @@ export const ErrorStatePage: React.FC<ErrorStatePageProps> = ({
 
           <div className="md:col-span-5 space-y-3">
             <div className="text-xs font-semibold text-zinc-500">
-              Free Browser Tools
+              {toolRoutes.length > 0 ? 'Free Browser Tools' : 'Popular Destinations'}
             </div>
             <div className="flex flex-wrap gap-2">
-              {toolRoutes.map((route) => (
+              {featuredSecondaryRoutes.map((route) => (
                 <a
                   key={route.path}
                   href={route.path}
                   onClick={(e) => {
                     e.preventDefault();
-                    goRoute(route.tab, route.toolSlug);
+                    goRoute(route.tab, route.toolSlug, route.path);
                   }}
                   className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-xs font-semibold text-zinc-950 hover:text-white transition-colors inline-flex items-center gap-1.5"
                 >
-                  <span>{route.label}</span>
+                  <span>
+                    {route.path === '/news/soniclet'
+                      ? 'Soniclet Music Player'
+                      : route.label}
+                  </span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               ))}

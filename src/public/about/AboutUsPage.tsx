@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { ActiveTab } from '../../types';
 import { KEXORA_COMPANY_INFO } from '../../data/agencyData';
 import {
@@ -8,749 +9,727 @@ import {
   useContextualTabTitle,
 } from '../universal';
 import {
-  ArrowUpRight,
-  MapPin,
-  Mail,
-  Check,
   ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Globe,
+  Mail,
+  MapPin,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface AboutUsPageProps {
   openContactModal: (serviceName?: string, details?: string) => void;
   onNavigatePage: (page: ActiveTab) => void;
+  onNavigatePath?: (path: string) => void;
 }
 
-type SectionId =
-  | 'who-we-are'
-  | 'our-approach'
-  | 'what-sets-us-apart'
-  | 'our-commitment'
-  | 'how-we-work'
-  | 'tech-capabilities'
-  | 'meet-our-designers'
-  | 'our-journey';
+const SECTION_LINKS = [
+  { id: 'who-we-are', label: 'Who We Are' },
+  { id: 'what-sets-us-apart', label: 'What Sets Us Apart' },
+  { id: 'how-we-work', label: 'How We Work' },
+  { id: 'technologies', label: 'Technologies' },
+  { id: 'leadership', label: 'Leadership' },
+  { id: 'journey', label: 'Our Journey' },
+];
+
+const DIFFERENTIATORS = [
+  {
+    title: 'Zero Bloat, Clean Custom Code',
+    desc: 'We build lightweight websites, apps, and web portals from scratch instead of stacking heavy templates and fragile plugins.',
+  },
+  {
+    title: 'Direct Founder & Engineer Access',
+    desc: 'You communicate straight with the strategists and senior developers shipping your product — never through slow middlemen.',
+  },
+  {
+    title: 'Sub-Second Speed & AI-SEO Built In',
+    desc: 'Every site is engineered for 99+ Google PageSpeed, clean semantic HTML, structured Schema.org data, and instant indexing.',
+  },
+  {
+    title: 'Transparent, Fair Pricing',
+    desc: 'Clear 3-tier packages (Basic, Standard, Premium) with upfront scope and timelines — typically 30% below traditional agency rates.',
+  },
+  {
+    title: '100% Client Ownership',
+    desc: 'You own every line of source code, design file, domain, and cloud account from day one with zero vendor lock-in.',
+  },
+  {
+    title: 'Dependable Post-Launch Support',
+    desc: 'From Search Console setup to real-time updates and scaling, our team stays accountable long after launch day.',
+  },
+];
+
+const PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'Discovery & Scope',
+    desc: 'We align on your business model, audience, and measurable goals to define an honest timeline and fixed deliverables.',
+  },
+  {
+    step: '02',
+    title: 'UI/UX & Architecture',
+    desc: 'We design clean, mobile-first interfaces and map fast technical architecture before a single line of production code ships.',
+  },
+  {
+    step: '03',
+    title: 'Precision Engineering',
+    desc: 'Our engineers write modular, maintainable TypeScript, React, mobile, or backend code tested across real devices.',
+  },
+  {
+    step: '04',
+    title: 'Launch & Growth',
+    desc: 'We deploy to high-speed edge infrastructure, configure Google SEO & analytics, and support your ongoing growth.',
+  },
+];
+
+const TECH_CAPABILITIES = [
+  {
+    domain: 'Web & E-Commerce',
+    summary: 'High-speed marketing sites, multi-vendor stores, and custom web portals.',
+    stack: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'Node.js', 'PHP & WordPress'],
+  },
+  {
+    domain: 'Mobile Apps & Games',
+    summary: 'Native Android/iOS builds, cross-platform apps, PWAs, and 2D/3D games.',
+    stack: ['Flutter', 'React Native', 'Kotlin / Material 3', 'Unity 2D/3D', 'WebGL / HTML5'],
+  },
+  {
+    domain: 'SEO & Digital Growth',
+    summary: 'Technical SEO, structured Schema.org graphs, local GMB, and conversion campaigns.',
+    stack: ['Technical SEO', 'Schema.org JSON-LD', 'Core Web Vitals', 'Local SEO', 'Meta Ads'],
+  },
+  {
+    domain: 'Cloud, Branding & Legal',
+    summary: 'Edge deployments, Figma identity systems, explainer motion, and GST/ISO filings.',
+    stack: ['Cloudflare Edge', 'PostgreSQL', 'Figma UI/UX', 'Brand Identity', 'GST / ISO / Trademark'],
+  },
+];
+
+const MILESTONES = [
+  {
+    step: '01',
+    period: 'Foundation · Siwan, Bihar',
+    title: 'Starting With Custom Web Engineering',
+    desc: 'Kexora began with a clear conviction: local and global businesses deserve fast, custom-built websites without inflated agency retainers or bloated WordPress templates.',
+    highlight: '0.3s speed-first engineering culture established',
+  },
+  {
+    step: '02',
+    period: 'Expansion · Full-Stack Studio',
+    title: 'Scaling Across 24 Digital & Legal Services',
+    desc: 'We expanded into four cohesive pillars — Web & E-Commerce, Android/iOS Apps & Games, Technical SEO & Marketing, and Brand Identity with GST/ISO/Trademark registrations.',
+    highlight: 'One accountable studio from brand idea to launch',
+  },
+  {
+    step: '03',
+    period: 'Products · Engineering Craft',
+    title: 'Shipping Real Products Like Soniclet',
+    desc: 'To prove our engineering beyond client decks, we launched Soniclet Music Player on Google Play — a 100% offline, zero-ad Material 3 Android app — alongside our privacy-first Tools Lab.',
+    highlight: 'Real shipped software with zero ads or tracking',
+  },
+  {
+    step: '04',
+    period: 'Today · Global Delivery',
+    title: 'Partnering With Ambitious Teams Worldwide',
+    desc: 'Operating from Siwan, Bihar (841226) for clients across India and international markets, we deliver transparent INR/USD packages backed by direct leadership accountability.',
+    highlight: '99+ Core Web Vitals & 100% client ownership',
+  },
+];
+
+const LEADERS = [
+  {
+    name: KEXORA_COMPANY_INFO.founder.name,
+    role: KEXORA_COMPANY_INFO.founder.role,
+    email: KEXORA_COMPANY_INFO.founder.email,
+    image: KEXORA_MEDIA_VAULT.RAJAN_KX,
+    bio: KEXORA_COMPANY_INFO.founder.bio,
+    focus: ['Digital Strategy', 'AI-SEO & Growth', 'Client Delivery'],
+  },
+  {
+    name: KEXORA_COMPANY_INFO.cto.name,
+    role: KEXORA_COMPANY_INFO.cto.role,
+    email: KEXORA_COMPANY_INFO.cto.email,
+    image: KEXORA_MEDIA_VAULT.ADITYA_CTO,
+    bio: KEXORA_COMPANY_INFO.cto.bio,
+    focus: ['Full-Stack Architecture', 'Mobile & Android', 'Performance Engineering'],
+  },
+];
 
 export const AboutUsPage: React.FC<AboutUsPageProps> = ({
   openContactModal,
   onNavigatePage,
+  onNavigatePath,
 }) => {
-  const [activeSection, setActiveSection] = useState<SectionId>('who-we-are');
-  const [activeMilestone, setActiveMilestone] = useState<number>(0);
+  const [activeMilestone, setActiveMilestone] = useState(0);
+  const currentMilestone = MILESTONES[activeMilestone];
 
-  const sidebarLinks: { id: SectionId; label: string }[] = [
-    { id: 'who-we-are', label: 'Who We Are' },
-    { id: 'our-approach', label: 'Our Approach' },
-    { id: 'what-sets-us-apart', label: 'What Sets Us Apart' },
-    { id: 'our-commitment', label: 'Our Commitment' },
-    { id: 'how-we-work', label: 'How We Work' },
-    { id: 'tech-capabilities', label: 'Technologies & Stack' },
-    { id: 'meet-our-designers', label: 'Meet Our Designers' },
-    { id: 'our-journey', label: 'Our Journey' },
-  ];
+  useContextualTabTitle(
+    activeMilestone > 0 ? `About: ${currentMilestone.title}` : null,
+    10
+  );
 
-  const activeSectionLabel =
-    activeSection === 'who-we-are'
-      ? null
-      : sidebarLinks.find((item) => item.id === activeSection)?.label || null;
-
-  useContextualTabTitle(activeSectionLabel, 10);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const offsets: { id: SectionId; top: number }[] = sidebarLinks.map(
-        (item) => {
-          const el = document.getElementById(item.id);
-          return {
-            id: item.id,
-            top: el ? Math.abs(el.getBoundingClientRect().top - 150) : Infinity,
-          };
-        }
-      );
-      offsets.sort((a, b) => a.top - b.top);
-      if (offsets[0]) {
-        setActiveSection(offsets[0].id);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToSection = (id: SectionId) => {
-    setActiveSection(id);
-    const element = document.getElementById(id);
-    if (element) {
-      const y = element.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
-  const agencyStats = [
-    { value: '0.3s', label: 'Target Load Time' },
-    { value: '99+', label: 'Google PageSpeed' },
-    { value: '841226', label: 'Siwan, Bihar HQ' },
-    { value: '24/7', label: 'Direct Team Support' },
-  ];
-
-  const processSteps = [
-    {
-      step: '01',
-      title: 'Workflow Discovery & Strategy',
-      desc: 'We understand your business story, target customers, and operational workflow before writing a single line of code.',
-    },
-    {
-      step: '02',
-      title: 'Human-Centric UI/UX Design',
-      desc: 'We craft clean, natural interfaces and user journeys designed to keep visitors engaged and turn clicks into enquiries.',
-    },
-    {
-      step: '03',
-      title: 'Clean Code, App & E-Commerce Engineering',
-      desc: 'Our developers build your custom web platform, e-commerce store, mobile app, or game with fast, SEO-ready architecture.',
-    },
-    {
-      step: '04',
-      title: 'Speed Audit, Launch & Care',
-      desc: 'Every image and script is tuned for instant loading, backed by ongoing security patches and framework upgrades.',
-    },
-  ];
-
-  const techCapabilities = [
-    {
-      domain: 'Custom Web Engineering',
-      items:
-        'React 19 · Next.js · TypeScript · Tailwind CSS · HTML5/CSS3 · PHP · WordPress CMS · Multi-Vendor Portals',
-    },
-    {
-      domain: 'E-Commerce & Business Portals',
-      items:
-        'Single & Multi-Vendor Online Stores · Custom Admin Dashboards · REST API Sync · Razorpay / Stripe / UPI Gateways',
-    },
-    {
-      domain: 'App & Game Development',
-      items:
-        'Android & iOS Mobile Apps · Flutter & React Native · 2D & 3D Mobile/Web Games · Progressive Web Apps (Digi Sagun)',
-    },
-    {
-      domain: 'AI-SEO, Branding & Legal Setup',
-      items:
-        'Technical Google SEO · AI-SEO & Schema.org Sitelinks · GMB Local SEO · Logo & Video Design · GST, Trademark & ISO',
-    },
-  ];
-
-  const milestones = [
-    {
-      index: '01',
-      phase: 'Foundation',
-      tag: 'Siwan, Bihar (841226)',
-      metric: '100% Outcome-Driven Focus',
-      title: 'Born in Siwan, Bihar With a Clear Mission',
-      desc: 'Founded by Rajan Singh to bridge the gap between websites that merely look good and high-speed digital platforms that genuinely grow businesses.',
-      highlights: 'Local Dedication · Global Standards · Direct Founder Oversight',
-    },
-    {
-      index: '02',
-      phase: 'Engineering Standard',
-      tag: '0.3s Speed Benchmark',
-      metric: '99+ Google PageSpeed',
-      title: 'Custom Code & High-Speed Web Architecture',
-      desc: 'Led technically by CTO Aditya Singh, Kexora established its 0.3s load-time benchmark—helping companies upgrade from sluggish templates to modern full-stack platforms.',
-      highlights: 'React & TypeScript · Custom E-Commerce · Zero Code Bloat',
-    },
-    {
-      index: '03',
-      phase: 'In-House Products',
-      tag: 'Kexora Product Lab',
-      metric: '50,000+ Records Processed',
-      title: 'Launching Digi Sagun & Kexora Browser Utilities',
-      desc: 'Expanded into building flagship digital products like Digi Sagun and the client-side WhatsApp Message Reader used by thousands of users.',
-      highlights: 'Digi Sagun PWA · Client-Side WhatsApp Reader · Instant Search',
-    },
-    {
-      index: '04',
-      phase: 'Full-Service Ecosystem',
-      tag: 'Global Turnkey Partner',
-      metric: '4 Core Digital Pillars',
-      title: 'Global Delivery Across Web, Apps, Games, SEO & Compliance',
-      desc: 'Today, Kexora acts as a complete outsourced tech department—handling custom web design, mobile apps, games, AI-SEO, and GST/Trademark/ISO registrations under one roof.',
-      highlights: 'Custom Web & E-Commerce · Android/iOS & Games · AI-SEO & Legal Setup',
-    },
-  ];
-
   return (
-    <div className="bg-white text-zinc-950 min-h-screen">
-      {/* Dark Blurred Header Banner with Open Stats (No Boxes) */}
-      <section className="relative pt-28 pb-14 sm:pt-32 sm:pb-16 overflow-hidden bg-zinc-950 text-white">
-        <div className="absolute inset-0 z-0">
-          <ProtectedImage
-            src={KEXORA_MEDIA_VAULT.HERO_BG}
-            alt="About Kexora Studio Background"
-            className="w-full h-full object-cover scale-105 blur-md opacity-45"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-900/75 to-zinc-900/60" />
-        </div>
+    <div className="bg-white text-slate-900" data-accent-focus="indigo">
+      {/* 1. Executive Light Editorial Hero */}
+      <section className="pt-28 sm:pt-36 pb-16 sm:pb-20 bg-white border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <BlurKex direction="up" blurPx={10}>
+            {/* Breadcrumb */}
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6"
+            >
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('home');
+                }}
+                className="hover:text-slate-900 rounded-full transition-colors"
+              >
+                Home
+              </a>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
+              <span className="text-slate-900">About Us</span>
+            </nav>
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <BlurKex trigger="mount" direction="up" delay={0.08} blurPx={16} className="space-y-3 max-w-3xl">
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white font-[Outfit]">
-              About Kexora
-            </h1>
-            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
-              We build the digital backbone of your business—combining local dedication from{' '}
-              <span className="text-white font-semibold">
-                Siwan, Bihar (841226)
-              </span>{' '}
-              with global engineering standards.
-            </p>
-          </BlurKex>
-
-          {/* Open Stats Row (No Borders / No Boxes) */}
-          <BlurKex
-            trigger="mount"
-            direction="up"
-            delay={0.2}
-            blurPx={14}
-            className="flex flex-wrap items-center gap-x-12 gap-y-4 pt-2"
-          >
-            {agencyStats.map((stat) => (
-              <div key={stat.label}>
-                <div className="text-2xl sm:text-3xl font-extrabold text-white font-[Outfit] tabular-nums">
-                  {stat.value}
-                </div>
-                <div className="text-xs text-zinc-400 mt-0.5">{stat.label}</div>
-              </div>
-            ))}
-          </BlurKex>
-        </div>
-      </section>
-
-      {/* Main Open Editorial Flow with Sticky Left Sidebar (All Details, Zero Boxes) */}
-      <section className="py-14 sm:py-20 bg-white text-zinc-950">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 items-start">
-            {/* Left Sticky Sidebar Navigation */}
-            <BlurKex direction="right" blurPx={12} className="md:col-span-3 md:sticky md:top-28 space-y-8">
-              <nav aria-label="About Kexora Sections" className="space-y-1.5">
-                {sidebarLinks.map((link) => {
-                  const isActive = activeSection === link.id;
-                  return (
-                    <button
-                      key={link.id}
-                      type="button"
-                      onClick={() => scrollToSection(link.id)}
-                      className={`block w-full text-left text-xs sm:text-sm px-4 py-2 rounded-full transition-all duration-200 cursor-pointer ${
-                        isActive
-                          ? 'bg-zinc-950 text-white font-bold'
-                          : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 font-medium'
-                      }`}
-                    >
-                      {link.label}
-                    </button>
-                  );
-                })}
-              </nav>
-
-              {/* Direct Studio Info (Open, No Box) */}
-              <div className="hidden md:block space-y-2.5 pt-4">
-                <div className="text-xs font-semibold text-zinc-950 flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  <span>Siwan, Bihar (841226)</span>
-                </div>
-                <div className="text-xs text-zinc-600 space-y-1.5">
-                  {KEXORA_COMPANY_INFO.contact.emails.map((item) => (
-                    <div key={item.address} className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 shrink-0 text-zinc-950" />
-                      <a
-                        href={`mailto:${item.address}`}
-                        className="hover:text-zinc-950 font-mono underline underline-offset-4"
-                      >
-                        {item.address}
-                      </a>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openContactModal('About Us Page Inquiry')}
-                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold mt-2 transition-colors cursor-pointer"
-                >
-                  <span>Start a Conversation</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </BlurKex>
-
-            {/* Right Open Editorial Column — All Details Preserved, No Boxy Wrappers */}
-            <BlurKex direction="up" delay={0.1} blurPx={14} className="md:col-span-9 space-y-14 text-zinc-800">
-              {/* 1. Who We Are */}
-              <div id="who-we-are" className="space-y-4 scroll-mt-28">
-                <h2 className="text-2xl sm:text-[2.1rem] font-bold tracking-tight text-zinc-950 font-[Outfit]">
-                  Who We Are
-                </h2>
-                <p className="text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                  At <strong className="font-bold text-zinc-950">Kexora</strong>, we don&apos;t just build websites; we build the digital backbone of your business. In an era where everyone is online, we noticed a gap: many websites look good but don&apos;t actually work for the business owner. We started{' '}
-                  <strong className="font-bold text-zinc-950">Kexora</strong> to change that. We are a team of dedicated developers and designers obsessed with clean code, fast loading speeds, and designs that actually convert visitors into customers.
-                </p>
-                <p className="text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                  While we serve clients globally, our operations are proudly rooted in{' '}
-                  <strong className="font-bold text-zinc-950">
-                    Siwan, Bihar (841226)
-                  </strong>
-                  , where we combine local dedication with global tech standards.
-                </p>
-                <p className="text-base sm:text-lg font-semibold text-zinc-950 font-[Outfit] italic pt-1">
-                  &ldquo;{KEXORA_COMPANY_INFO.motto}&rdquo;
-                </p>
+            <div className="max-w-4xl space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-700">
+                <span>About Kexora · Digital Engineering Studio</span>
               </div>
 
-              {/* 2. Our Approach */}
-              <div id="our-approach" className="space-y-4 scroll-mt-28">
-                <h2 className="text-2xl sm:text-[2.1rem] font-bold tracking-tight text-zinc-950 font-[Outfit]">
-                  Our Approach
-                </h2>
-                <p className="text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                  We don’t believe in &ldquo;one size fits all.&rdquo; Every business has a unique story, and your website should reflect that. Whether you are a local service provider or a growing startup, we take the time to understand your workflow before we write a single line of code. We specialize in creating high-performance web solutions—from custom-coded platforms and e-commerce stores to mobile apps and games—ensuring your tech stack is as modern as your vision.
-                </p>
-                <div className="pt-1 flex flex-wrap items-center gap-x-7 gap-y-2 text-xs sm:text-sm font-semibold text-zinc-900">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-zinc-950" />
-                    Workflow-First Architecture
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-zinc-950" />
-                    100% Custom-Coded Platforms
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-zinc-950" />
-                    Mobile Apps, Games &amp; E-Commerce
-                  </span>
-                </div>
-              </div>
-
-              {/* 3. What Sets Us Apart */}
-              <div id="what-sets-us-apart" className="space-y-4 scroll-mt-28">
-                <h2 className="text-2xl sm:text-[2.1rem] font-bold tracking-tight text-zinc-950 font-[Outfit]">
-                  What Sets Us Apart
-                </h2>
-                <ul className="list-disc pl-6 space-y-3 text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                  <li>
-                    <strong className="font-bold text-zinc-950">
-                      Performance Over Everything:
-                    </strong>{' '}
-                    A beautiful site is useless if it’s slow. We optimize every image and script so your users never have to wait.
-                  </li>
-                  <li>
-                    <strong className="font-bold text-zinc-950">
-                      SEO-Driven Logic:
-                    </strong>{' '}
-                    We build with Google in mind. Our structure is clean, making it easy for search engines to find you and rank you higher.
-                  </li>
-                  <li>
-                    <strong className="font-bold text-zinc-950">
-                      Human-Centric Design:
-                    </strong>{' '}
-                    We focus on UI/UX that feels natural. If your customers find the site easy to use, they stay longer.
-                  </li>
-                  <li>
-                    <strong className="font-bold text-zinc-950">
-                      The Partnership Mentality:
-                    </strong>{' '}
-                    We aren’t just a vendor you hire; we act as your outsourced tech department. Your growth is the only metric that matters to us.
-                  </li>
-                </ul>
-              </div>
-
-              {/* 4. Our Commitment */}
-              <div id="our-commitment" className="space-y-4 scroll-mt-28">
-                <h2 className="text-2xl sm:text-[2.1rem] font-bold tracking-tight text-zinc-950 font-[Outfit]">
-                  Our Commitment
-                </h2>
-                <p className="text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                  The digital world moves fast, and{' '}
-                  <strong className="font-bold text-zinc-950">Kexora</strong> is here to make sure you don’t get left behind. We stay on top of the latest frameworks and security patches so you can focus on running your business while we handle the pixels and the programming.
-                </p>
-              </div>
-
-              {/* 5. How We Work With You (Open Editorial Flow — No Boxes) */}
-              <div id="how-we-work" className="space-y-5 scroll-mt-28">
-                <div className="space-y-1.5">
-                  <h2 className="text-2xl sm:text-[2.1rem] font-bold tracking-tight text-zinc-950 font-[Outfit]">
-                    How We Work With You
-                  </h2>
-                  <p className="text-sm sm:text-[15.5px] text-zinc-600">
-                    A transparent 4-step workflow from initial conversation to high-speed launch:
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6 pt-1">
-                  {processSteps.map((step) => (
-                    <div key={step.step} className="space-y-1.5">
-                      <h3 className="text-base sm:text-lg font-bold text-zinc-950 font-[Outfit]">
-                        {step.step}. {step.title}
-                      </h3>
-                      <p className="text-sm text-zinc-700 leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* 6. Technologies & Capabilities (Open Editorial List — No Boxes) */}
-              <div id="tech-capabilities" className="space-y-5 scroll-mt-28">
-                <div className="space-y-1.5">
-                  <h2 className="text-2xl sm:text-[2.1rem] font-bold tracking-tight text-zinc-950 font-[Outfit]">
-                    Technologies &amp; Capabilities
-                  </h2>
-                  <p className="text-sm sm:text-[15.5px] text-zinc-600">
-                    Modern tools we use to build fast websites, mobile apps, games, and business systems:
-                  </p>
-                </div>
-
-                <ul className="list-disc pl-6 space-y-3 text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                  {techCapabilities.map((cap) => (
-                    <li key={cap.domain}>
-                      <strong className="font-bold text-zinc-950">
-                        {cap.domain}:
-                      </strong>{' '}
-                      {cap.items}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </BlurKex>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Meet Our Designers — Clean Open Layout with Official WebP Images */}
-      <section
-        id="meet-our-designers"
-        className="py-12 sm:py-20 bg-white text-zinc-950 scroll-mt-20"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {/* Section Title */}
-          <div className="space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-950 font-[Outfit]">
-              Meet Our Designers
-            </h2>
-            <p className="text-base sm:text-lg text-zinc-600">
-              Passionate creatives driving our vision
-            </p>
-          </div>
-
-          {/* Profile 1: Rajan Singh */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-14 items-center">
-            <div className="md:col-span-4 flex items-center justify-center">
-              <ProtectedImage
-                src={KEXORA_MEDIA_VAULT.RAJAN_KX}
-                alt="Rajan Singh — CEO & Strategy Head at Kexora"
-                className="w-48 sm:w-56 h-auto object-contain select-none"
-              />
-            </div>
-
-            <div className="md:col-span-8 space-y-4">
-              <div className="space-y-1">
-                <h3 className="text-xl sm:text-2xl font-semibold text-zinc-950 font-[Outfit]">
-                  Rajan Singh
-                </h3>
-                <div className="text-sm text-zinc-500">
-                  CEO &amp; Strategy Head
-                </div>
-              </div>
-
-              <div className="space-y-4 text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                <p>
-                  Rajan Singh is the visionary force behind{' '}
-                  <strong className="font-bold text-zinc-950">Kexora</strong>. With a deep-seated passion for technology and digital transformation, he founded the company to bridge the gap between complex engineering and user-centric design. As the{' '}
-                  <strong className="font-bold text-zinc-950">CEO</strong>, Rajan leads the strategic direction of the firm, ensuring that every project delivered by Kexora meets global standards of performance and innovation.
-                </p>
-                <p>
-                  Under his leadership, Kexora has grown from a specialized startup into a full-service digital agency. Rajan’s expertise lies in{' '}
-                  <strong className="font-bold text-zinc-950">
-                    scalable web architecture, strategic SEO, and digital business growth
-                  </strong>
-                  . He believes that a website isn&apos;t just a digital placeholder—it’s a powerful tool for winning customers and scaling operations.
-                </p>
-                <p>
-                  Beyond his technical acumen, Rajan is committed to empowering the local tech ecosystem in{' '}
-                  <strong className="font-bold text-zinc-950">
-                    Siwan, Bihar,
-                  </strong>{' '}
-                  proving that world-class digital solutions can be engineered right from the heart of India. His motto is simple:{' '}
-                  <strong className="font-bold text-zinc-950">
-                    &ldquo;Excellence in every pixel, growth in every click.&rdquo;
-                  </strong>
-                </p>
-              </div>
-
-              <div className="pt-1 flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs text-zinc-500">
-                  Scalable Web Architecture · Strategic AI-SEO ·{' '}
-                  <a
-                    href="mailto:admin@kexora.in"
-                    className="font-mono font-semibold text-zinc-900 underline underline-offset-2"
-                  >
-                    admin@kexora.in
-                  </a>
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openContactModal('Strategy Consultation with Rajan Singh (CEO)')
-                  }
-                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
-                >
-                  <span>Connect with Rajan</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Profile 2: Aditya Singh */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-14 items-center pt-4">
-            <div className="md:col-span-4 flex items-center justify-center">
-              <ProtectedImage
-                src={KEXORA_MEDIA_VAULT.ADITYA_CTO}
-                alt="Aditya Singh — CTO & Lead Developer at Kexora"
-                className="w-48 sm:w-56 h-auto rounded-full object-cover select-none"
-              />
-            </div>
-
-            <div className="md:col-span-8 space-y-4">
-              <div className="space-y-1">
-                <h3 className="text-xl sm:text-2xl font-semibold text-zinc-950 font-[Outfit]">
-                  Aditya Singh
-                </h3>
-                <div className="text-sm text-zinc-500">
-                  CTO &amp; Lead Developer
-                </div>
-              </div>
-
-              <div className="space-y-4 text-sm sm:text-[16px] leading-relaxed text-zinc-700">
-                <p>
-                  Aditya Singh is the technical architect and the driving force behind the development standards at{' '}
-                  <strong className="font-bold text-zinc-950">Kexora</strong>. With a deep-rooted passion for clean code and high-performance architecture, Aditya leads the technology department with a focus on building scalable, future-ready digital solutions.
-                </p>
-                <p>
-                  His expertise spans across{' '}
-                  <strong className="font-bold text-zinc-950">
-                    Full-Stack Web Engineering, Mobile App &amp; Game Development, and UI/UX Strategy
-                  </strong>
-                  . Aditya believes that a website should be more than just a digital brochure; it should be a seamless, fast, and secure tool that actively grows a business. From optimizing server-side logic to ensuring pixel-perfect front-end responsiveness, he oversees every technical detail to maintain Kexora’s signature quality.
-                </p>
-                <p>
-                  A constant learner of emerging tech stacks, Aditya is dedicated to bringing global web standards to the local ecosystem in{' '}
-                  <strong className="font-bold text-zinc-950">
-                    Siwan, Bihar
-                  </strong>
-                  . Under his technical leadership, Kexora continues to push the boundaries of what’s possible in web engineering.
-                </p>
-              </div>
-
-              <div className="pt-1 flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs text-zinc-500">
-                  Full-Stack Engineering · Mobile Apps &amp; Games ·{' '}
-                  <a
-                    href="mailto:aditya@kexora.in"
-                    className="font-mono font-semibold text-zinc-900 underline underline-offset-2"
-                  >
-                    aditya@kexora.in
-                  </a>
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openContactModal('Technical Consultation with Aditya Singh (CTO)')
-                  }
-                  className="px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-950 text-zinc-950 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
-                >
-                  <span>Connect with Aditya</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Our Journey & Evolution + Clean Open Call-to-Action (Modern Timeline, Zero Box Clutter) */}
-      <section
-        id="our-journey"
-        className="py-16 sm:py-24 bg-[#FAFAFB] border-t border-zinc-200/70 text-zinc-950 scroll-mt-20"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {/* Header Row with Interactive Phase Selector */}
-          <BlurKex
-            direction="up"
-            blurPx={14}
-            className="flex flex-col lg:flex-row lg:items-end justify-between gap-6"
-          >
-            <div className="max-w-2xl space-y-3">
-              <div className="text-xs font-semibold tracking-wider uppercase text-zinc-500">
-                Our Evolution · Siwan, Bihar (841226) to Global Delivery
-              </div>
-              <h2
-                className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 font-[Outfit] leading-[1.15]"
+              <h1
+                className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.08]"
                 style={{ textWrap: 'balance' }}
               >
-                Our Journey — From Siwan, Bihar to Global Delivery
-              </h2>
-              <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-                How Kexora evolved into a full-service web, mobile app, game, and SEO engineering partner.
+                Building Fast, Reliable Software Without Agency Bloat
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                Kexora is an independent web, mobile app, game, and SEO
+                engineering studio headquartered in Siwan, Bihar — helping
+                founders and growing businesses worldwide launch clean,
+                high-converting digital products with 100% code ownership.
               </p>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openContactModal(
+                      'Project Consultation — Kexora Studio',
+                      'I would like to discuss a website, mobile app, or growth project with Kexora.'
+                    )
+                  }
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors cursor-pointer"
+                >
+                  <span>Start a Conversation</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+
+                <a
+                  href="/services"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigatePage('services');
+                  }}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-slate-900 border border-slate-200 hover:border-slate-900 text-sm font-bold transition-colors"
+                >
+                  <span>Explore All 24 Services</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
             </div>
 
-            {/* Clean Segmented Phase Stepper */}
-            <div
-              role="tablist"
-              aria-label="Kexora Journey Phases"
-              className="inline-flex items-center gap-1 p-1 bg-zinc-200/70 rounded-full self-start lg:self-auto"
+            {/* Clean 4-Column Hairline Key Facts Bar */}
+            <div className="mt-14 pt-8 border-t border-slate-200/80 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+              {[
+                { label: 'Studio Base', value: 'Siwan, Bihar · Global' },
+                { label: 'Speed Benchmark', value: '0.3s Target Load' },
+                { label: 'Core Web Vitals', value: '99+ Google PageSpeed' },
+                { label: 'Client Rights', value: '100% Source Ownership' },
+              ].map((stat) => (
+                <div key={stat.label} className="space-y-1">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    {stat.label}
+                  </div>
+                  <div className="text-sm sm:text-base font-extrabold text-slate-900 font-[Outfit] tabular-nums">
+                    {stat.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </BlurKex>
+        </div>
+      </section>
+
+      {/* 2. Main Editorial Narrative With Sticky Pill Rail */}
+      <section className="py-16 sm:py-24 bg-[#F8FAFC] border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+            {/* Sticky Left Rail */}
+            <aside className="lg:col-span-3 lg:sticky lg:top-28 space-y-8">
+              <div className="space-y-3">
+                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                  On This Page
+                </div>
+                <nav
+                  aria-label="About Us sections"
+                  className="flex flex-wrap lg:flex-col gap-2"
+                >
+                  {SECTION_LINKS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => scrollToSection(item.id)}
+                      className="text-left px-3.5 py-2 rounded-full bg-white lg:bg-transparent hover:bg-white border border-slate-200/80 lg:border-transparent hover:border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+
+              <div className="hidden lg:block pt-6 border-t border-slate-200/80 space-y-4">
+                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                  Direct Studio Desk
+                </div>
+                <div className="space-y-2.5 text-xs text-slate-600">
+                  <div className="flex items-start gap-2.5">
+                    <MapPin className="w-3.5 h-3.5 text-indigo-700 shrink-0 mt-0.5" />
+                    <span>Siwan, Bihar 841226, India</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <Globe className="w-3.5 h-3.5 text-indigo-700 shrink-0 mt-0.5" />
+                    <span>Serving India &amp; Global Clients</span>
+                  </div>
+                  <a
+                    href={`mailto:${KEXORA_COMPANY_INFO.contact.email}`}
+                    className="flex items-center gap-2.5 font-semibold text-slate-900 hover:text-indigo-700 transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                    <span>{KEXORA_COMPANY_INFO.contact.email}</span>
+                  </a>
+                </div>
+              </div>
+            </aside>
+
+            {/* Right Open Editorial Content */}
+            <div className="lg:col-span-9 space-y-16 sm:space-y-20">
+              {/* 01 · Who We Are */}
+              <article id="who-we-are" className="scroll-mt-28 space-y-6">
+                <div className="space-y-2">
+                  <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
+                    01 · Who We Are
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Engineering Discipline Meets Honest Business Outcomes
+                  </h2>
+                </div>
+
+                <div className="space-y-4 text-base text-slate-600 leading-relaxed max-w-3xl">
+                  <p>
+                    Most businesses get stuck choosing between cheap, slow
+                    templates that break on mobile and overpriced agencies that
+                    charge extra for every basic edit. Kexora was built to close
+                    that gap.
+                  </p>
+                  <p>
+                    From custom e-commerce storefronts and cross-platform mobile
+                    apps to technical SEO, brand identity, and GST/ISO
+                    registrations, our team handles the entire digital stack
+                    under one roof — with direct accountability from first brief
+                    to post-launch support.
+                  </p>
+                </div>
+
+                <blockquote className="pt-6 border-t border-slate-300/90 max-w-2xl">
+                  <p className="text-lg sm:text-xl font-bold text-slate-900 font-[Outfit] leading-snug">
+                    &ldquo;{KEXORA_COMPANY_INFO.motto}&rdquo;
+                  </p>
+                  <footer className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                    Kexora Engineering Standard
+                  </footer>
+                </blockquote>
+              </article>
+
+              {/* 02 · What Sets Us Apart */}
+              <article
+                id="what-sets-us-apart"
+                className="scroll-mt-28 pt-12 border-t border-slate-200/80 space-y-8"
+              >
+                <div className="space-y-2 max-w-2xl">
+                  <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
+                    02 · What Sets Us Apart
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Why Founders &amp; Teams Choose Kexora
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+                  {DIFFERENTIATORS.map((item, idx) => (
+                    <BlurKex
+                      key={item.title}
+                      direction="up"
+                      staggerIndex={idx}
+                      blurPx={8}
+                      className="pt-5 border-t border-slate-300/90 space-y-2"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-1 stroke-[2.5]" />
+                        <h3 className="text-base sm:text-lg font-extrabold text-slate-900 font-[Outfit]">
+                          {item.title}
+                        </h3>
+                      </div>
+                      <p className="text-sm text-slate-600 leading-relaxed pl-6">
+                        {item.desc}
+                      </p>
+                    </BlurKex>
+                  ))}
+                </div>
+              </article>
+
+              {/* 03 · How We Work */}
+              <article
+                id="how-we-work"
+                className="scroll-mt-28 pt-12 border-t border-slate-200/80 space-y-8"
+              >
+                <div className="space-y-2 max-w-2xl">
+                  <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
+                    03 · How We Work
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    A Clear 4-Step Delivery Rhythm
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8">
+                  {PROCESS_STEPS.map((item, idx) => (
+                    <BlurKex
+                      key={item.step}
+                      direction="up"
+                      staggerIndex={idx}
+                      blurPx={8}
+                      className="pt-5 border-t border-slate-300/90 hover:border-slate-900 transition-colors space-y-2"
+                    >
+                      <div className="font-mono text-xs font-bold tracking-[0.16em] text-indigo-700 tabular-nums">
+                        {item.step}
+                      </div>
+                      <h3 className="text-lg font-extrabold text-slate-900 font-[Outfit]">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </BlurKex>
+                  ))}
+                </div>
+              </article>
+
+              {/* 04 · Technologies & Craft */}
+              <article
+                id="technologies"
+                className="scroll-mt-28 pt-12 border-t border-slate-200/80 space-y-8"
+              >
+                <div className="space-y-2 max-w-2xl">
+                  <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
+                    04 · Technologies &amp; Craft
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Modern Tools Selected for Speed &amp; Longevity
+                  </h2>
+                </div>
+
+                <div className="divide-y divide-slate-200/80 border-y border-slate-200/80">
+                  {TECH_CAPABILITIES.map((row) => (
+                    <div
+                      key={row.domain}
+                      className="py-6 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start"
+                    >
+                      <div className="md:col-span-5 space-y-1">
+                        <h3 className="text-base font-extrabold text-slate-900 font-[Outfit]">
+                          {row.domain}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {row.summary}
+                        </p>
+                      </div>
+                      <div className="md:col-span-7 flex flex-wrap gap-2">
+                        {row.stack.map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-800"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Leadership Showcase */}
+      <section
+        id="leadership"
+        className="scroll-mt-24 py-16 sm:py-24 bg-white border-b border-slate-200/80"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <BlurKex direction="up" blurPx={10} className="max-w-2xl space-y-3">
+            <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
+              05 · Studio Leadership
+            </div>
+            <h2
+              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.1]"
+              style={{ textWrap: 'balance' }}
             >
-              {milestones.map((m, idx) => {
-                const isSelected = activeMilestone === idx;
+              Meet the Founders Leading Every Project
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Every engagement is guided directly by our leadership team — no
+              hand-offs to junior subcontractors once you sign.
+            </p>
+          </BlurKex>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
+            {LEADERS.map((leader, idx) => (
+              <BlurKex
+                key={leader.name}
+                direction="up"
+                staggerIndex={idx}
+                blurPx={10}
+                className="pt-8 border-t border-slate-300/90 hover:border-slate-900 transition-colors flex flex-col justify-between gap-6"
+              >
+                <div className="space-y-6">
+                  <div className="flex items-center gap-5">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+                      <ProtectedImage
+                        src={leader.image}
+                        alt={`${leader.name} — ${leader.role} at Kexora`}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-700">
+                        {leader.role}
+                      </div>
+                      <h3 className="text-2xl font-extrabold text-slate-900 font-[Outfit] tracking-tight">
+                        {leader.name}
+                      </h3>
+                      <a
+                        href={`mailto:${leader.email}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{leader.email}</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    {leader.bio}
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    {leader.focus.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-3.5 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-700"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-5 border-t border-slate-200/80 flex items-center justify-between gap-4">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <span>Direct Leadership Consultation</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openContactModal(
+                        `Consultation with ${leader.name}`,
+                        `I would like to connect directly with ${leader.name} (${leader.role}) regarding a project.`
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                  >
+                    <span>Message {leader.name.split(' ')[0]}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </BlurKex>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Interactive Studio Journey */}
+      <section
+        id="journey"
+        className="scroll-mt-24 py-16 sm:py-24 bg-[#F8FAFC] border-b border-slate-200/80"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <BlurKex direction="up" blurPx={10} className="max-w-2xl space-y-3">
+              <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">
+                06 · Our Journey
+              </div>
+              <h2
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.1]"
+                style={{ textWrap: 'balance' }}
+              >
+                How Kexora Grew From Idea to Full-Stack Studio
+              </h2>
+            </BlurKex>
+
+            {/* Pill Step Switcher */}
+            <div className="flex flex-wrap gap-2">
+              {MILESTONES.map((milestone, index) => {
+                const isActive = activeMilestone === index;
                 return (
                   <button
-                    key={m.index}
+                    key={milestone.step}
                     type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveMilestone(idx)}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 whitespace-nowrap shrink-0 ${
-                      isSelected
-                        ? 'bg-zinc-950 text-white shadow-xs'
-                        : 'text-zinc-600 hover:text-zinc-950'
+                    onClick={() => setActiveMilestone(index)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer tabular-nums ${
+                      isActive
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-900 hover:text-slate-900'
                     }`}
                   >
-                    {m.index} · {m.phase}
+                    Phase {milestone.step}
                   </button>
                 );
               })}
             </div>
-          </BlurKex>
-
-          {/* Continuous Horizontal Timeline Track + Open 4-Column Architectural Flow */}
-          <div className="relative">
-            {/* Desktop Continuous Hairline Track */}
-            <div
-              aria-hidden="true"
-              className="hidden lg:block absolute top-[18px] left-0 right-0 h-px bg-zinc-200"
-            />
-            <div
-              aria-hidden="true"
-              className="hidden lg:block absolute top-[18px] left-0 h-0.5 bg-zinc-950 transition-all duration-300 ease-out"
-              style={{
-                width: `${((activeMilestone + 1) / milestones.length) * 100}%`,
-              }}
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12">
-              {milestones.map((m, idx) => {
-                const isActive = activeMilestone === idx;
-                const isPastOrCurrent = idx <= activeMilestone;
-                return (
-                  <div
-                    key={m.index}
-                    onMouseEnter={() => setActiveMilestone(idx)}
-                    onClick={() => setActiveMilestone(idx)}
-                    className={`group cursor-pointer transition-opacity duration-300 ${
-                      isActive ? 'opacity-100' : 'opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    {/* Timeline Node + Phase Label */}
-                    <div className="flex items-center gap-3 mb-5">
-                      <span
-                        className={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono font-bold tabular-nums transition-all duration-300 ${
-                          isActive
-                            ? 'bg-zinc-950 text-white scale-105 shadow-sm'
-                            : isPastOrCurrent
-                            ? 'bg-zinc-900 text-white'
-                            : 'bg-white text-zinc-500 border border-zinc-300 group-hover:border-zinc-950 group-hover:text-zinc-950'
-                        }`}
-                      >
-                        {m.index}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-zinc-950 tracking-tight">
-                          {m.phase}
-                        </div>
-                        <div className="text-[11px] text-zinc-500 truncate">
-                          {m.tag}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Milestone Content (Open & Unboxed) */}
-                    <div className="space-y-3">
-                      <h3
-                        className={`text-base sm:text-[17px] font-bold font-[Outfit] leading-snug transition-colors duration-200 ${
-                          isActive
-                            ? 'text-zinc-950'
-                            : 'text-zinc-800 group-hover:text-zinc-950'
-                        }`}
-                      >
-                        {m.title}
-                      </h3>
-
-                      <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                        {m.desc}
-                      </p>
-
-                      {/* Quiet Unboxed Proof & Capabilities Metadata */}
-                      <div className="pt-2 border-t border-zinc-200/80 space-y-1">
-                        <div className="text-xs font-bold text-zinc-950 font-mono tabular-nums">
-                          {m.metric}
-                        </div>
-                        <div className="text-[11px] text-zinc-500 leading-relaxed">
-                          {m.highlights}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
 
-          {/* Open Editorial Call-to-Action Strip */}
-          <div className="pt-12 border-t border-zinc-200/90 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8">
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                Ready to Build Your Digital Backbone?
+          <motion.div
+            key={currentMilestone.step}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="pt-8 border-t border-slate-300/90 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+          >
+            <div className="lg:col-span-4 space-y-2">
+              <div className="font-mono text-5xl sm:text-6xl font-extrabold tracking-tighter text-slate-900 tabular-nums leading-none">
+                {currentMilestone.step}
               </div>
-              <h3
-                className="text-2xl sm:text-3xl lg:text-[2.15rem] font-bold text-zinc-950 font-[Outfit] tracking-tight leading-[1.18]"
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-700 pt-1">
+                {currentMilestone.period}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-4">
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-[Outfit] tracking-tight">
+                {currentMilestone.title}
+              </h3>
+              <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
+                {currentMilestone.desc}
+              </p>
+              <div className="pt-2 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-800">
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{currentMilestone.highlight}</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 5. Executive Bottom Conversion Strip */}
+      <section className="py-16 sm:py-24 pb-24 sm:pb-28 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <BlurKex
+            direction="up"
+            blurPx={10}
+            className="pt-10 border-t border-slate-300/90 flex flex-col lg:flex-row lg:items-end justify-between gap-8"
+          >
+            <div className="space-y-3 max-w-2xl">
+              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700">
+                Work With Kexora
+              </div>
+              <h2
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-[1.12]"
                 style={{ textWrap: 'balance' }}
               >
-                Let’s build a fast, modern website or app that grows your business.
-              </h3>
-              <p className="text-sm text-zinc-600">
-                Direct collaboration with Rajan Singh &amp; Aditya Singh · 0.3s Load Time Target · Complete Web, App &amp; SEO Support
+                Ready to Build Something Fast, Clean &amp; Built to Last?
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Share your requirements for a website, mobile app, game, or SEO
+                growth plan — and get a clear scope and transparent estimate
+                directly from our team.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() =>
-                  openContactModal('Project Consultation with Rajan & Aditya')
-                }
-                className="group px-6 py-3.5 text-xs sm:text-sm font-bold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full transition-all duration-200 inline-flex items-center gap-2 whitespace-nowrap shrink-0 shadow-xs"
+                onClick={() => openContactModal('Web Design & Custom Development')}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors cursor-pointer"
               >
-                <span>Talk to Our Team</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span>Start Your Project</span>
+                <ArrowUpRight className="w-4 h-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigatePage('services')}
-                className="group px-5 py-3.5 text-xs sm:text-sm font-bold text-zinc-950 hover:bg-zinc-200/70 rounded-full transition-all duration-200 inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+
+              <a
+                href="/pricing"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePage('pricing');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-slate-900 border border-slate-200 hover:border-slate-900 text-sm font-bold transition-colors"
               >
-                <span>View Our Services</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </button>
+                <span>View Pricing Plans</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              <a
+                href="/news/soniclet"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onNavigatePath) {
+                    onNavigatePath('/news/soniclet');
+                  } else {
+                    onNavigatePage('news');
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 text-sm font-bold transition-colors"
+              >
+                <span>Explore Soniclet</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
             </div>
-          </div>
+          </BlurKex>
         </div>
       </section>
     </div>

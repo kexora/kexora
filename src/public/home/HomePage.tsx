@@ -43,7 +43,9 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       <HomeToolsDockSection
         onNavigatePage={onNavigatePage}
+        onNavigatePath={onNavigatePath}
         openToolsWithTab={openToolsWithTab}
+        openContactModal={openContactModal}
       />
 
       <HomeLeadershipJournalSection

@@ -1,48 +1,60 @@
 import React, { useState } from 'react';
-import { CLIENT_TESTIMONIALS, FREQUENTLY_ASKED_QUESTIONS } from '../../data/agencyData';
-import { KEXORA_THEME, BlurKex } from '../universal';
-import { Plus, Minus } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  CLIENT_TESTIMONIALS,
+  FREQUENTLY_ASKED_QUESTIONS,
+} from '../../data/agencyData';
+import { BlurKex } from '../universal';
+import { ChevronDown } from 'lucide-react';
 
 export const TestimonialsFaq: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <section className={KEXORA_THEME.classes.sectionMuted}>
-      <div className={`${KEXORA_THEME.classes.container} space-y-20`}>
+    <section
+      className="py-16 sm:py-24 pb-24 sm:pb-28 bg-white text-slate-900"
+      data-accent-focus="indigo"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+        {/* Client Outcomes & Testimonials */}
         <div>
-          <BlurKex direction="up" blurPx={14} className="mb-12">
-            <div className={KEXORA_THEME.classes.kicker}>
-              Client Reviews & Results
+          <BlurKex
+            direction="up"
+            blurPx={12}
+            className="pb-8 mb-10 border-b border-slate-200/80 max-w-2xl"
+          >
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700 mb-2.5">
+              Client Results &amp; Verification
             </div>
             <h2
-              className={KEXORA_THEME.classes.heading2}
+              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit]"
               style={{ textWrap: 'balance' }}
             >
-              What Our Clients Say About Kexora
+              What Founders Say After Launching With Kexora
             </h2>
           </BlurKex>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-10">
             {CLIENT_TESTIMONIALS.map((t, idx) => (
               <BlurKex
                 key={idx}
                 direction="up"
                 staggerIndex={idx}
-                blurPx={14}
-                className="pt-6 border-t border-zinc-300 hover:border-zinc-950 transition-colors flex flex-col justify-between space-y-6"
+                blurPx={12}
+                className="pt-6 border-t border-slate-300/90 hover:border-slate-900 transition-colors flex flex-col justify-between gap-6"
               >
                 <div className="space-y-4">
-                  <span className="inline-flex items-center rounded-full bg-white border border-zinc-200 px-3 py-1 text-xs font-mono font-bold text-zinc-950 tabular-nums">
+                  <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs font-bold text-emerald-700 tabular-nums">
                     {t.outcome}
-                  </span>
-                  <p className="text-xs sm:text-sm text-zinc-700 leading-relaxed">
+                  </div>
+                  <p className="text-sm text-slate-700 leading-relaxed">
                     &ldquo;{t.quote}&rdquo;
                   </p>
                 </div>
 
-                <footer className="pt-4 border-t border-zinc-200/80 text-xs">
-                  <div className="font-bold text-zinc-950">{t.author}</div>
-                  <div className="text-zinc-500 mt-0.5">
+                <footer className="pt-4 border-t border-slate-200/80 text-xs">
+                  <div className="font-bold text-slate-900">{t.author}</div>
+                  <div className="text-slate-500 mt-0.5">
                     {t.role} · {t.company}
                   </div>
                 </footer>
@@ -51,55 +63,57 @@ export const TestimonialsFaq: React.FC = () => {
           </div>
         </div>
 
-        <div className="max-w-4xl mx-auto pt-12 border-t border-zinc-200">
-          <BlurKex direction="up" blurPx={14} className="mb-10">
-            <div className={KEXORA_THEME.classes.kicker}>
-              Common Questions
+        {/* Pricing & Engagement FAQ Accordion */}
+        <div className="max-w-4xl mx-auto pt-14 border-t border-slate-200/80">
+          <BlurKex direction="up" blurPx={12} className="pb-8 border-b border-slate-200/80">
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700 mb-2.5">
+              Billing &amp; Scope Clarity
             </div>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 font-[Outfit]">
+            <h3
+              className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-[Outfit]"
+              style={{ textWrap: 'balance' }}
+            >
               Frequently Asked Questions
             </h3>
           </BlurKex>
 
-          <div className="border-y border-zinc-200 divide-y divide-zinc-200">
+          <div className="divide-y divide-slate-200/80 border-b border-slate-200/80">
             {FREQUENTLY_ASKED_QUESTIONS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <BlurKex
-                  key={idx}
-                  direction="up"
-                  staggerIndex={idx}
-                  blurPx={10}
-                  className="py-1"
-                >
+                <div key={idx} className="py-5">
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full py-4 px-2 rounded-full text-left text-sm font-bold text-zinc-950 flex items-center justify-between gap-4 hover:bg-black/[0.025] transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between gap-4 text-left py-1 rounded-full cursor-pointer group"
                   >
-                    <span>{faq.question}</span>
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        isOpen
-                          ? 'bg-zinc-950 text-white'
-                          : 'bg-white text-zinc-700 border border-zinc-200'
-                      }`}
-                    >
-                      {isOpen ? (
-                        <Minus className="w-3.5 h-3.5" />
-                      ) : (
-                        <Plus className="w-3.5 h-3.5" />
-                      )}
+                    <span className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-indigo-700 transition-colors font-[Outfit]">
+                      {faq.question}
                     </span>
+                    <ChevronDown
+                      className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-slate-900' : ''
+                      }`}
+                    />
                   </button>
 
-                  {isOpen && (
-                    <div className="px-2 pb-5 pt-1 text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                      {faq.answer}
-                    </div>
-                  )}
-                </BlurKex>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pt-3 pr-8 text-sm sm:text-base text-slate-600 leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })}
           </div>

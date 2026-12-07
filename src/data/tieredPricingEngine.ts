@@ -983,9 +983,20 @@ export function buildQuotationForServiceTier(
   serviceIdOrTitle: string,
   tierOrPlanValue: string,
   currency: CurrencyCode = 'INR',
-  quickTags: string[] = []
+  quickTags: string[] = [],
+  usdToInrRate?: number
 ): StudioQuotation {
   const symbol = currency === 'INR' ? '₹' : '$';
+  const resolveAmount = (inr: number, staticUsd: number) => {
+    if (currency === 'INR') return inr;
+    if (typeof usdToInrRate === 'number' && usdToInrRate > 0) {
+      return Math.max(1, Math.round(inr / usdToInrRate));
+    }
+    return staticUsd;
+  };
+  const formatNum = (n: number) =>
+    currency === 'INR' ? n.toLocaleString('en-IN') : n.toLocaleString('en-US');
+
   const serviceItem = findServicePricingItem(serviceIdOrTitle);
   const tiers = buildTiersForServiceItem(serviceItem);
   const lowerPlan = (tierOrPlanValue || '').toLowerCase();
@@ -999,23 +1010,23 @@ export function buildQuotationForServiceTier(
     quickTags.length > 0 ? `\n• Preferences: ${quickTags.join(', ')}` : '';
 
   if (matchedMonthlyPlan) {
-    const monthly =
-      currency === 'INR'
-        ? matchedMonthlyPlan.monthlyPriceInr
-        : matchedMonthlyPlan.monthlyPriceUsd;
-    const marketMonthly =
-      currency === 'INR'
-        ? matchedMonthlyPlan.marketMonthlyPriceInr
-        : matchedMonthlyPlan.marketMonthlyPriceUsd;
-    const setup =
-      currency === 'INR'
-        ? matchedMonthlyPlan.setupFeeInr
-        : matchedMonthlyPlan.setupFeeUsd;
-    const marketSetup =
-      currency === 'INR'
-        ? matchedMonthlyPlan.marketSetupFeeInr
-        : matchedMonthlyPlan.marketSetupFeeUsd;
-    const savedSetup = marketSetup - setup;
+    const monthly = resolveAmount(
+      matchedMonthlyPlan.monthlyPriceInr,
+      matchedMonthlyPlan.monthlyPriceUsd
+    );
+    const marketMonthly = resolveAmount(
+      matchedMonthlyPlan.marketMonthlyPriceInr,
+      matchedMonthlyPlan.marketMonthlyPriceUsd
+    );
+    const setup = resolveAmount(
+      matchedMonthlyPlan.setupFeeInr,
+      matchedMonthlyPlan.setupFeeUsd
+    );
+    const marketSetup = resolveAmount(
+      matchedMonthlyPlan.marketSetupFeeInr,
+      matchedMonthlyPlan.marketSetupFeeUsd
+    );
+    const savedSetup = Math.max(0, marketSetup - setup);
     const savingsPercent = Math.round(
       ((marketMonthly - monthly) / marketMonthly) * 100
     );
@@ -1028,7 +1039,7 @@ export function buildQuotationForServiceTier(
       `Please share the formal project kickoff for the following Studio Quotation:`,
       `• Quotation Ref: ${quoteCode}`,
       `• Selected Service: ${serviceItem.title}`,
-      `• Selected Retainer Plan: ${matchedMonthlyPlan.name} (${symbol}${monthly.toLocaleString()}/mo + ${symbol}${setup.toLocaleString()} one-time setup — Save ${symbol}${savedSetup.toLocaleString()} on setup)`,
+      `• Selected Retainer Plan: ${matchedMonthlyPlan.name} (${symbol}${formatNum(monthly)}/mo + ${symbol}${formatNum(setup)} one-time setup — Save ${symbol}${formatNum(savedSetup)} on setup)`,
       `• Delivery SLA: ${matchedMonthlyPlan.deliveryTimeline}${tagNote}`,
     ].join('\n');
 
@@ -1049,7 +1060,7 @@ export function buildQuotationForServiceTier(
       symbol,
       kexoraPrice: monthly,
       marketPrice: marketMonthly,
-      savedAmount: marketMonthly - monthly,
+      savedAmount: Math.max(0, marketMonthly - monthly),
       savingsPercent,
       setupFee: setup,
       marketSetupFee: marketSetup,
@@ -1065,15 +1076,15 @@ export function buildQuotationForServiceTier(
   const tierId = detectTierFromText(tierOrPlanValue, 'standard');
   const activeTier = tiers[tierId];
 
-  const kexoraPrice =
-    currency === 'INR'
-      ? activeTier.kexoraPriceInr
-      : activeTier.kexoraPriceUsd;
-  const marketPrice =
-    currency === 'INR'
-      ? activeTier.marketPriceInr
-      : activeTier.marketPriceUsd;
-  const savedAmount = marketPrice - kexoraPrice;
+  const kexoraPrice = resolveAmount(
+    activeTier.kexoraPriceInr,
+    activeTier.kexoraPriceUsd
+  );
+  const marketPrice = resolveAmount(
+    activeTier.marketPriceInr,
+    activeTier.marketPriceUsd
+  );
+  const savedAmount = Math.max(0, marketPrice - kexoraPrice);
   const savingsPercent = Math.round(((marketPrice - kexoraPrice) / marketPrice) * 100);
   const quoteCode = `QT-KX-${serviceItem.index}-${tierId.slice(0, 3).toUpperCase()}`;
 
@@ -1083,7 +1094,7 @@ export function buildQuotationForServiceTier(
     `• Quotation Ref: ${quoteCode}`,
     `• Service: ${serviceItem.title} (${serviceItem.pillarName})`,
     `• Selected Tier: ${activeTier.tierLabel} Tier — ${activeTier.tierBadge}`,
-    `• Kexora Studio Rate: ${symbol}${kexoraPrice.toLocaleString()} (${serviceItem.billingLabel}) [Market Rate: ${symbol}${marketPrice.toLocaleString()} · You Save ${symbol}${savedAmount.toLocaleString()}]`,
+    `• Kexora Studio Rate: ${symbol}${formatNum(kexoraPrice)} (${serviceItem.billingLabel}) [Market Rate: ${symbol}${formatNum(marketPrice)} · You Save ${symbol}${formatNum(savedAmount)}]`,
     `• Delivery Turnaround: ${activeTier.turnaround} · ${activeTier.revisions}${tagNote}`,
   ].join('\n');
 

@@ -36,16 +36,36 @@ test('formatDynamicTabTitle compacts long activity titles while preserving brand
   assert.ok(formatted.length <= 46);
 });
 
-test('getTabTitleForPath resolves exact vertical-bar titles for all 12 routes and errors', () => {
+test('getTabTitleForPath resolves exact vertical-bar titles for all 36 routes and errors', () => {
   assert.equal(getTabTitleForPath('/'), 'Kexora');
   assert.equal(getTabTitleForPath('/services'), 'Services | Kexora');
   assert.equal(getTabTitleForPath('/services/'), 'Services | Kexora');
+  assert.equal(
+    getTabTitleForPath('/services/ecommerce-custom-web-design'),
+    'Ecommerce & Custom Web | Kexora'
+  );
+  assert.equal(
+    getTabTitleForPath('/services/seo-optimization/'),
+    'SEO Optimization | Kexora'
+  );
+  assert.equal(
+    getTabTitleForPath('/services/android-ios-mobile-apps'),
+    'Android & iOS Apps | Kexora'
+  );
+  assert.equal(
+    getTabTitleForPath('/services/iso-company-registration'),
+    'ISO & Company Setup | Kexora'
+  );
+  assert.equal(
+    getTabTitleForPath('/services/unknown-service'),
+    'Page Not Found | Kexora'
+  );
   assert.equal(getTabTitleForPath('/pricing'), 'Pricing | Kexora');
   assert.equal(getTabTitleForPath('/our-tools'), 'Tools | Kexora');
-  assert.equal(getTabTitleForPath('/our-tools/seo-audit'), 'SEO Audit | Kexora');
-  assert.equal(getTabTitleForPath('/our-tools/cost-calculator'), 'Cost Estimator | Kexora');
-  assert.equal(getTabTitleForPath('/our-tools/whatsapp-reader'), 'WhatsApp Reader | Kexora');
-  assert.equal(getTabTitleForPath('/our-tools/schema-generator'), 'Schema Builder | Kexora');
+  assert.equal(getTabTitleForPath('/our-tools/seo-audit'), 'Page Not Found | Kexora');
+  assert.equal(getTabTitleForPath('/our-tools/cost-calculator'), 'Page Not Found | Kexora');
+  assert.equal(getTabTitleForPath('/our-tools/whatsapp-reader'), 'Page Not Found | Kexora');
+  assert.equal(getTabTitleForPath('/our-tools/schema-generator'), 'Page Not Found | Kexora');
   assert.equal(getTabTitleForPath('/about-us'), 'About | Kexora');
   assert.equal(getTabTitleForPath('/contact'), 'Contact | Kexora');
   assert.equal(getTabTitleForPath('/news'), 'News | Kexora');

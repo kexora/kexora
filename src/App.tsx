@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { ActiveTab, ToolTab, CurrencyCode } from './types';
+import { ActiveTab, ToolTab } from './types';
 import {
   Header,
   Footer,
   ContactModal,
   ErrorStatePage,
+  CurrencyProvider,
   setBaseTabTitle,
   formatDynamicTabTitle,
 } from './public/universal';
 import { HomePage } from './public/home';
-import { ServicesPage } from './public/services';
+import { ServicesPage, ServiceDetailPage } from './public/services';
 import { PricingPage } from './public/pricing';
 import { OurToolsPage, ToolDetailPage } from './public/tools';
 import { AboutUsPage } from './public/about';
@@ -38,6 +39,7 @@ export const TAB_TO_PATH: Record<ActiveTab, string> = {
 export function getTabAndSlugFromPathname(pathname: string): {
   tab: ActiveTab;
   toolSlug: string | null;
+  serviceSlug: string | null;
   newsSection: NewsSectionKind | null;
   errorCode: ErrorCode | null;
   requestedPath: string;
@@ -47,6 +49,7 @@ export function getTabAndSlugFromPathname(pathname: string): {
     return {
       tab: resolution.tab,
       toolSlug: resolution.toolSlug,
+      serviceSlug: resolution.serviceSlug || null,
       newsSection: resolution.newsSection || null,
       errorCode: null,
       requestedPath: resolution.canonicalPath,
@@ -55,6 +58,7 @@ export function getTabAndSlugFromPathname(pathname: string): {
   return {
     tab: 'home',
     toolSlug: null,
+    serviceSlug: null,
     newsSection: null,
     errorCode: resolution.errorCode,
     requestedPath: resolution.requestedPath,
@@ -121,6 +125,7 @@ export default function App() {
       : {
           tab: 'home' as ActiveTab,
           toolSlug: null,
+          serviceSlug: null,
           newsSection: null as NewsSectionKind | null,
           errorCode: null,
           requestedPath: '/',
@@ -129,6 +134,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialRoute.tab);
   const [activeToolSlug, setActiveToolSlug] = useState<string | null>(
     initialRoute.toolSlug
+  );
+  const [activeServiceSlug, setActiveServiceSlug] = useState<string | null>(
+    initialRoute.serviceSlug
   );
   const [activeNewsSection, setActiveNewsSection] = useState<NewsSectionKind | null>(
     initialRoute.newsSection
@@ -150,7 +158,6 @@ export default function App() {
   const [contactIntentService, setContactIntentService] = useState<string | null>(
     null
   );
-  const [currency, setCurrency] = useState<CurrencyCode>('INR');
 
   // Listen to browser Back / Forward navigation (popstate)
   useEffect(() => {
@@ -158,6 +165,7 @@ export default function App() {
       const next = getTabAndSlugFromPathname(window.location.pathname);
       setActiveTab(next.tab);
       setActiveToolSlug(next.toolSlug);
+      setActiveServiceSlug(next.serviceSlug);
       setActiveNewsSection(next.newsSection);
       setRouteErrorCode(next.errorCode);
       setRequestedPath(next.requestedPath);
@@ -200,29 +208,19 @@ export default function App() {
     };
   }, []);
 
-  // Live Font Watcher: Automatically reloads website, heading & logo fonts whenever system.otf, heading.otf, or logos.ttf changes
+  // Live Logo Font Watcher: Reloads the Kexora brand wordmark font if logos.ttf changes
   useEffect(() => {
-    let lastSystemVer = '';
-    let lastHeadingVer = '';
     let lastLogosVer = '';
     let isMounted = true;
 
-    const syncLiveFonts = async () => {
+    const syncLiveLogoFont = async () => {
       try {
         const res = await fetch('/api/fonts/meta', { cache: 'no-store' });
         if (!res.ok || !isMounted) return;
         const data = await res.json();
-        const sysVer = String(data.systemVersion || '');
-        const headVer = String(data.headingVersion || '');
         const logVer = String(data.logosVersion || '');
 
-        if (
-          sysVer !== lastSystemVer ||
-          headVer !== lastHeadingVer ||
-          logVer !== lastLogosVer
-        ) {
-          lastSystemVer = sysVer;
-          lastHeadingVer = headVer;
+        if (logVer !== lastLogosVer) {
           lastLogosVer = logVer;
 
           const styleId = 'kexora-live-font-faces';
@@ -233,97 +231,28 @@ export default function App() {
             document.head.appendChild(styleEl);
           }
 
-          const systemUrl = `/api/media/v_4e82b9d1?v=${encodeURIComponent(sysVer)}`;
-          const headingUrl = `/api/media/v_7b93c8f2?v=${encodeURIComponent(headVer)}`;
           const logosUrl = `/api/media/v_1c67d4e5?v=${encodeURIComponent(logVer)}`;
-
-          const mathDigitRange =
-            'U+0030-0039, U+00B2-00B3, U+00B9, U+2070-209F, U+2150-215F';
-          const nonDigitRange =
-            'U+0000-002F, U+003A-00B1, U+00B4-00B8, U+00BA-206F, U+20A0-214F, U+2160-10FFFF';
-
           styleEl.textContent = `
-            @font-face {
-              font-family: 'KexoraSystem';
-              src: url('${systemUrl}');
-              font-weight: 100 900;
-              font-style: normal;
-              font-display: swap;
-            }
-            @font-face {
-              font-family: 'Plus Jakarta Sans';
-              src: url('${systemUrl}');
-              font-weight: 100 900;
-              font-style: normal;
-              font-display: swap;
-            }
-            @font-face {
-              font-family: 'KexoraMathDigits';
-              src: url('${systemUrl}');
-              font-weight: 100 900;
-              font-style: normal;
-              font-display: swap;
-              unicode-range: ${mathDigitRange};
-            }
-            @font-face {
-              font-family: 'KexoraHeading';
-              src: url('${headingUrl}');
-              font-weight: 100 900;
-              font-style: normal;
-              font-display: swap;
-              unicode-range: ${nonDigitRange};
-            }
-            @font-face {
-              font-family: 'Outfit';
-              src: url('${headingUrl}');
-              font-weight: 100 900;
-              font-style: normal;
-              font-display: swap;
-              unicode-range: ${nonDigitRange};
-            }
             @font-face {
               font-family: 'KexoraLogos';
               src: url('${logosUrl}');
               font-weight: 100 900;
               font-style: normal;
               font-display: swap;
-              unicode-range: ${nonDigitRange};
             }
           `;
 
           if (typeof FontFace !== 'undefined' && document.fonts) {
-            const sysFace = new FontFace('KexoraSystem', `url(${systemUrl})`, {
-              weight: '100 900',
-              style: 'normal',
-            });
-            const digitsFace = new FontFace('KexoraMathDigits', `url(${systemUrl})`, {
-              weight: '100 900',
-              style: 'normal',
-              unicodeRange: mathDigitRange,
-            });
-            const headFace = new FontFace('KexoraHeading', `url(${headingUrl})`, {
-              weight: '100 900',
-              style: 'normal',
-              unicodeRange: nonDigitRange,
-            });
             const logoFace = new FontFace('KexoraLogos', `url(${logosUrl})`, {
               weight: '100 900',
               style: 'normal',
-              unicodeRange: nonDigitRange,
             });
-            Promise.allSettled([
-              sysFace.load(),
-              digitsFace.load(),
-              headFace.load(),
-              logoFace.load(),
-            ]).then((results) => {
-              if (!isMounted) return;
-              results.forEach((r) => {
-                if (r.status === 'fulfilled') {
-                  document.fonts.add(r.value);
-                }
-              });
-            });
+            logoFace
+              .load()
+              .then((loaded) => {
+                if (isMounted) document.fonts.add(loaded);
+              })
+              .catch(() => {});
           }
         }
       } catch {
@@ -331,13 +260,13 @@ export default function App() {
       }
     };
 
-    syncLiveFonts();
-    const intervalId = window.setInterval(syncLiveFonts, 3000);
-    window.addEventListener('focus', syncLiveFonts);
+    syncLiveLogoFont();
+    const intervalId = window.setInterval(syncLiveLogoFont, 5000);
+    window.addEventListener('focus', syncLiveLogoFont);
     return () => {
       isMounted = false;
       window.clearInterval(intervalId);
-      window.removeEventListener('focus', syncLiveFonts);
+      window.removeEventListener('focus', syncLiveLogoFont);
     };
   }, []);
 
@@ -361,10 +290,15 @@ export default function App() {
       return;
     }
 
-    const seo = getRouteSeo(activeTab, activeToolSlug, activeNewsSection);
+    const seo = getRouteSeo(
+      activeTab,
+      activeToolSlug,
+      activeNewsSection,
+      activeServiceSlug
+    );
     const canonicalUrl = getCanonicalUrl(seo.path);
 
-    // Cleanly normalize trailing-slash, .html, uppercase, or legacy alias paths (e.g. /news/soniclet/ -> /news/soniclet)
+    // Cleanly normalize trailing-slash, .html, uppercase, or legacy alias paths (e.g. /services/seo-optimization/ -> /services/seo-optimization)
     if (
       typeof window !== 'undefined' &&
       window.location.pathname !== seo.path
@@ -373,6 +307,7 @@ export default function App() {
         {
           tab: activeTab,
           toolSlug: activeToolSlug,
+          serviceSlug: activeServiceSlug,
           newsSection: activeNewsSection,
         },
         '',
@@ -422,6 +357,7 @@ export default function App() {
   }, [
     activeTab,
     activeToolSlug,
+    activeServiceSlug,
     activeNewsSection,
     routeErrorCode,
     isOffline,
@@ -439,6 +375,7 @@ export default function App() {
         {
           tab: next.tab,
           toolSlug: next.toolSlug,
+          serviceSlug: next.serviceSlug,
           newsSection: next.newsSection,
         },
         '',
@@ -450,6 +387,7 @@ export default function App() {
     }
     setActiveTab(next.tab);
     setActiveToolSlug(next.toolSlug);
+    setActiveServiceSlug(next.serviceSlug);
     setActiveNewsSection(next.newsSection);
     setRouteErrorCode(next.errorCode);
     setRequestedPath(next.requestedPath);
@@ -476,13 +414,14 @@ export default function App() {
       window.location.pathname !== targetPath
     ) {
       window.history.pushState(
-        { tab: 'contact', toolSlug: null, newsSection: null },
+        { tab: 'contact', toolSlug: null, serviceSlug: null, newsSection: null },
         '',
         targetPath
       );
     }
     setActiveTab('contact');
     setActiveToolSlug(null);
+    setActiveServiceSlug(null);
     setActiveNewsSection(null);
     setRouteErrorCode(null);
     setRequestedPath(targetPath);
@@ -492,23 +431,29 @@ export default function App() {
     navigateToTool(tabName);
   };
 
+  const hideActiveNav = Boolean(routeErrorCode || isOffline);
   const isLightTopPage = Boolean(
     routeErrorCode ||
       isOffline ||
+      activeTab === 'services' ||
+      activeTab === 'pricing' ||
+      activeTab === 'tools' ||
+      activeTab === 'about' ||
       (activeTab === 'news' && activeNewsSection === 'soniclet')
   );
 
   return (
-    <div className="min-h-screen bg-white text-zinc-950 flex flex-col font-[Plus_Jakarta_Sans] selection:bg-zinc-950 selection:text-white">
-      {/* Public Header Component with Adaptive Contrast & USD/INR Switch on Pricing Page */}
-      <Header
-        activeTab={activeTab}
-        setActiveTab={handleNavChange}
-        openContactModal={openContactModal}
-        currency={currency}
-        onCurrencyChange={setCurrency}
-        isLightTopPage={isLightTopPage}
-      />
+    <CurrencyProvider>
+      <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-slate-900 selection:text-white">
+        {/* Public Header Component with Adaptive Contrast, Anchored Services Mega-Menu & Single Global Auto-Currency Switch */}
+        <Header
+          activeTab={activeTab}
+          setActiveTab={handleNavChange}
+          onNavigatePath={navigateToPath}
+          openContactModal={openContactModal}
+          isLightTopPage={isLightTopPage}
+          hideActiveNav={hideActiveNav}
+        />
 
       {/* Active Public Page View or Error Suite */}
       <main className="flex-1">
@@ -545,21 +490,29 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'services' && (
-              <ServicesPage
-                openContactModal={openContactModal}
-                onNavigatePage={handleNavChange}
-                openToolsWithTab={openToolsWithTab}
-              />
-            )}
+            {activeTab === 'services' &&
+              (activeServiceSlug ? (
+                <ServiceDetailPage
+                  slug={activeServiceSlug}
+                  openContactModal={openContactModal}
+                  onNavigatePage={handleNavChange}
+                  onNavigatePath={navigateToPath}
+                />
+              ) : (
+                <ServicesPage
+                  openContactModal={openContactModal}
+                  onNavigatePage={handleNavChange}
+                  onNavigatePath={navigateToPath}
+                  openToolsWithTab={openToolsWithTab}
+                />
+              ))}
 
             {activeTab === 'pricing' && (
               <PricingPage
                 openContactModal={openContactModal}
                 onNavigatePage={handleNavChange}
+                onNavigatePath={navigateToPath}
                 onNavigateTool={navigateToTool}
-                currency={currency}
-                onCurrencyChange={setCurrency}
               />
             )}
 
@@ -569,12 +522,14 @@ export default function App() {
                   slug={activeToolSlug}
                   onNavigatePage={handleNavChange}
                   onNavigateTool={navigateToTool}
+                  onNavigatePath={navigateToPath}
                   openContactModal={openContactModal}
                 />
               ) : (
                 <OurToolsPage
                   onNavigatePage={handleNavChange}
                   onNavigateTool={navigateToTool}
+                  onNavigatePath={navigateToPath}
                   openContactModal={openContactModal}
                 />
               ))}
@@ -583,6 +538,7 @@ export default function App() {
               <AboutUsPage
                 openContactModal={openContactModal}
                 onNavigatePage={handleNavChange}
+                onNavigatePath={navigateToPath}
               />
             )}
 
@@ -611,6 +567,7 @@ export default function App() {
       {/* Public Footer Component */}
       <Footer
         setActiveTab={handleNavChange}
+        onNavigatePath={navigateToPath}
         openContactModal={openContactModal}
         openToolsWithTab={openToolsWithTab}
       />
@@ -622,6 +579,7 @@ export default function App() {
         initialDetails={modalDetails}
         initialService={modalService}
       />
-    </div>
+      </div>
+    </CurrencyProvider>
   );
 }

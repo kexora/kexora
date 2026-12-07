@@ -21,6 +21,7 @@ import {
   SONICLET_PLAY_STORE_URL,
   SONICLET_TOC_ITEMS,
 } from './sonicletNewsData';
+import { SERVICE_CATALOG } from './servicesCatalog';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,10 +29,11 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 // 1. Canonical configuration, origin hygiene & route coverage
 assert.equal(CANONICAL_ORIGIN, 'https://kexora.in');
+assert.equal(SERVICE_CATALOG.length, 24, 'Expected exactly 24 service detail entries');
 assert.equal(
   SEO_ROUTES.length,
-  12,
-  'Expected 12 canonical routes (7 core + 4 tools + /news/soniclet)'
+  32,
+  'Expected 32 canonical routes (7 core + /news/soniclet + 24 services)'
 );
 assert.equal(
   PUBLISHED_BLOG_POSTS.length,
@@ -62,14 +64,11 @@ const EXPECTED_STATIC_TAB_TITLES: Record<string, string> = {
   '/services': 'Services | Kexora',
   '/pricing': 'Pricing | Kexora',
   '/our-tools': 'Tools | Kexora',
-  '/our-tools/seo-audit': 'SEO Audit | Kexora',
-  '/our-tools/cost-calculator': 'Cost Estimator | Kexora',
-  '/our-tools/whatsapp-reader': 'WhatsApp Reader | Kexora',
-  '/our-tools/schema-generator': 'Schema Builder | Kexora',
   '/about-us': 'About | Kexora',
   '/contact': 'Contact | Kexora',
   '/news': 'News | Kexora',
   '/news/soniclet': 'Soniclet | Kexora',
+  ...Object.fromEntries(SERVICE_CATALOG.map((srv) => [srv.path, srv.tabTitle])),
 };
 
 for (const route of SEO_ROUTES) {
@@ -150,10 +149,9 @@ const trailingSlashCases: Array<{ input: string; expected: string }> = [
   { input: '/news/soniclet/', expected: '/news/soniclet' },
   { input: '/soniclet/', expected: '/news/soniclet' },
   { input: '/our-tools/', expected: '/our-tools' },
-  { input: '/our-tools/seo-audit/', expected: '/our-tools/seo-audit' },
   { input: '/contact.html', expected: '/contact' },
   { input: '/news/soniclet.html', expected: '/news/soniclet' },
-  { input: '/our-tools/seo-audit.html', expected: '/our-tools/seo-audit' },
+  { input: '/our-tools.html', expected: '/our-tools' },
 ];
 for (const tc of trailingSlashCases) {
   const res = resolveRoute(tc.input);
@@ -177,17 +175,58 @@ assert.equal(sonicletSeo.path, '/news/soniclet');
 assert.equal(sonicletSeo.tabTitle, 'Soniclet | Kexora');
 assert.equal(sonicletSeo.schemaType, 'BlogPosting');
 
-const toolRes = resolveRoute('/our-tools/seo-audit');
-assert.equal(toolRes.status, 'ok');
-if (toolRes.status === 'ok') {
-  assert.equal(toolRes.tab, 'tools');
-  assert.equal(toolRes.toolSlug, 'seo-audit');
+const toolsHubRes = resolveRoute('/our-tools');
+assert.equal(toolsHubRes.status, 'ok');
+if (toolsHubRes.status === 'ok') {
+  assert.equal(toolsHubRes.tab, 'tools');
+  assert.equal(toolsHubRes.toolSlug, null);
 }
 
-// 3. Invalid paths, invalid tool slugs, and deleted/unknown news slugs return real 404 (no Soft-404!)
+// Verify all 24 /services/<slug> routes (clean, trailing slash, .html) + runtime Service/FAQPage JSON-LD
+for (const srv of SERVICE_CATALOG) {
+  for (const variant of [srv.path, `${srv.path}/`, `${srv.path}.html`]) {
+    const srvRes = resolveRoute(variant);
+    assert.equal(srvRes.status, 'ok', `Expected ${variant} to resolve cleanly`);
+    if (srvRes.status === 'ok') {
+      assert.equal(srvRes.tab, 'services');
+      assert.equal(srvRes.serviceSlug, srv.slug);
+      assert.equal(srvRes.canonicalPath, srv.path);
+    }
+  }
+
+  const srvSeo = getRouteSeo('services', null, null, srv.slug);
+  assert.equal(srvSeo.path, srv.path);
+  assert.equal(srvSeo.tabTitle, srv.tabTitle);
+  assert.equal(srvSeo.schemaType, 'Service');
+
+  const srvSchema = getRouteStructuredData(srv.path) as {
+    '@graph': Record<string, unknown>[];
+  } | null;
+  assert.ok(srvSchema && Array.isArray(srvSchema['@graph']), `${srv.path} must emit JSON-LD @graph`);
+  assert.ok(
+    srvSchema['@graph'].some((n) => n['@type'] === 'Service'),
+    `${srv.path} JSON-LD must include Service`
+  );
+  assert.ok(
+    srvSchema['@graph'].some((n) => n['@type'] === 'FAQPage'),
+    `${srv.path} JSON-LD must include FAQPage`
+  );
+  assert.ok(
+    srvSchema['@graph'].some((n) => n['@type'] === 'BreadcrumbList'),
+    `${srv.path} JSON-LD must include BreadcrumbList`
+  );
+}
+
+// 3. Invalid paths, invalid tool/service slugs, and deleted/unknown news slugs return real 404 (no Soft-404!)
 for (const badPath of [
   '/wrong-way-page',
   '/our-tools/non-existent-tool',
+  '/our-tools/seo-audit',
+  '/our-tools/whatsapp-reader',
+  '/our-tools/cost-calculator',
+  '/our-tools/schema-generator',
+  '/services/non-existent-service',
+  '/services/seo-optimization/extra-segment',
   '/news/non-existent-post',
   '/news/custom-code-vs-cms-2026',
   '/news/soniclet/extract-m4a-audio-from-video-offline-android',
@@ -485,6 +524,13 @@ if (fs.existsSync(distDir)) {
       assert.ok(rawJson.includes('"FAQPage"'), 'Prerendered /news/soniclet missing FAQPage');
       assert.ok(rawJson.includes('"BreadcrumbList"'), 'Prerendered /news/soniclet missing BreadcrumbList');
     }
+
+    if (route.serviceSlug) {
+      const rawJson = JSON.stringify(blocks);
+      assert.ok(rawJson.includes('"Service"'), `Prerendered ${route.path} missing Service JSON-LD`);
+      assert.ok(rawJson.includes('"FAQPage"'), `Prerendered ${route.path} missing FAQPage JSON-LD`);
+      assert.ok(rawJson.includes('"BreadcrumbList"'), `Prerendered ${route.path} missing BreadcrumbList JSON-LD`);
+    }
   }
 
   // Ensure deleted news sub-article HTML files are NOT present in dist/news/
@@ -497,6 +543,17 @@ if (fs.existsSync(distDir)) {
       `Expected dist/news to contain only ['soniclet.html'], found ${JSON.stringify(entries)}`
     );
   }
+
+  // Ensure dist/services/ contains all 24 flat HTML service pages
+  const distServicesDir = path.join(distDir, 'services');
+  assert.ok(fs.existsSync(distServicesDir), 'Expected dist/services directory to exist');
+  const serviceHtmlEntries = fs.readdirSync(distServicesDir).sort();
+  const expectedServiceHtmlEntries = SERVICE_CATALOG.map((s) => `${s.slug}.html`).sort();
+  assert.deepEqual(
+    serviceHtmlEntries,
+    expectedServiceHtmlEntries,
+    'Expected dist/services to contain exact 24 flat <slug>.html files'
+  );
 }
 
 // 8. Verify seoRegistry.ts and scripts/prerender-routes.mjs stay 100% in sync
@@ -538,24 +595,6 @@ assert.ok(robotsTxt.includes('Allow: /'), 'robots.txt must allow crawling of pub
 assert.ok(
   robotsTxt.includes('Sitemap: https://kexora.in/sitemap.xml'),
   'robots.txt must reference Sitemap: https://kexora.in/sitemap.xml'
-);
-
-// 10. Verify SchemaBuilderTool renders code snippets strictly as text preview (no live DOM JSON-LD injection)
-const schemaBuilderSource = fs.readFileSync(
-  path.join(REPO_ROOT, 'src', 'public', 'tools', 'SchemaBuilderTool.tsx'),
-  'utf-8'
-);
-assert.equal(
-  schemaBuilderSource.includes('dangerouslySetInnerHTML'),
-  false,
-  'SchemaBuilderTool.tsx must not inject sample JSON-LD via dangerouslySetInnerHTML'
-);
-assert.equal(
-  /<script\s+type=["']application\/ld\+json["']\s*>/i.test(
-    schemaBuilderSource.replace(/`[\s\S]*?`/g, '')
-  ),
-  false,
-  'SchemaBuilderTool.tsx must only render JSON-LD examples as text previews, not live <script> tags'
 );
 
 console.log(

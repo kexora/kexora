@@ -1,295 +1,331 @@
-import React, { useState } from 'react';
-import { SERVICES_DATA, KEXORA_SERVICE_PILLARS } from '../../data/agencyData';
+import React, { useMemo, useState } from 'react';
 import {
-  buildQuotationForServiceTier,
-  formatTierOptionValue,
-  getServiceTiers,
-  TIER_ORDER,
-} from '../../data/tieredPricingEngine';
-import { ServiceTierId } from '../../types';
-import { KEXORA_THEME, BlurKex } from '../universal';
+  SERVICE_CATALOG,
+  SERVICE_PILLAR_META,
+  ServicePillarId,
+} from '../../data/servicesCatalog';
+import { BlurKex } from '../universal';
 import {
-  Zap,
-  Code2,
-  Search,
-  Palette,
-  ShoppingBag,
-  ShieldCheck,
-  ArrowUpRight,
   ArrowRight,
-  Check,
+  ArrowUpRight,
+  Clock,
+  Code2,
+  Megaphone,
+  Palette,
+  Search,
+  Smartphone,
+  X,
 } from 'lucide-react';
 
 interface ServicesBentoProps {
   onSelectService: (serviceTitle: string, details?: string) => void;
-  onViewAllPage?: () => void;
+  onNavigatePath?: (path: string) => void;
 }
+
+const PILLAR_ICONS: Record<ServicePillarId, React.ReactNode> = {
+  'web-dev': <Code2 className="w-3.5 h-3.5" />,
+  'app-game': <Smartphone className="w-3.5 h-3.5" />,
+  'seo-marketing': <Megaphone className="w-3.5 h-3.5" />,
+  'creative-business': <Palette className="w-3.5 h-3.5" />,
+};
 
 export const ServicesBento: React.FC<ServicesBentoProps> = ({
   onSelectService,
-  onViewAllPage,
+  onNavigatePath,
 }) => {
-  const [selectedTiers, setSelectedTiers] = useState<
-    Record<string, ServiceTierId>
-  >({});
+  const [activePillar, setActivePillar] = useState<'all' | ServicePillarId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const getTierForService = (serviceId: string): ServiceTierId => {
-    return selectedTiers[serviceId] || 'standard';
-  };
+  const filteredServices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return SERVICE_CATALOG.filter((service) => {
+      const matchesPillar =
+        activePillar === 'all' || service.pillarId === activePillar;
+      if (!matchesPillar) return false;
+      if (!q) return true;
+      return (
+        service.title.toLowerCase().includes(q) ||
+        service.shortTitle.toLowerCase().includes(q) ||
+        service.pillarName.toLowerCase().includes(q) ||
+        service.plainSummary.toLowerCase().includes(q) ||
+        service.microDeliverables.some((item) => item.toLowerCase().includes(q))
+      );
+    });
+  }, [activePillar, searchQuery]);
 
-  const setTierForService = (serviceId: string, tierId: ServiceTierId) => {
-    setSelectedTiers((prev) => ({
-      ...prev,
-      [serviceId]: tierId,
-    }));
-  };
+  const activePillarMeta = useMemo(
+    () => SERVICE_PILLAR_META.find((p) => p.id === activePillar),
+    [activePillar]
+  );
 
-  const getIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Zap':
-        return <Zap className="w-5 h-5" />;
-      case 'Code2':
-        return <Code2 className="w-5 h-5" />;
-      case 'Search':
-        return <Search className="w-5 h-5" />;
-      case 'Palette':
-        return <Palette className="w-5 h-5" />;
-      case 'ShoppingBag':
-        return <ShoppingBag className="w-5 h-5" />;
-      case 'ShieldCheck':
-        return <ShieldCheck className="w-5 h-5" />;
-      default:
-        return <Code2 className="w-5 h-5" />;
+  const handleOpenService = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    path: string
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    if (onNavigatePath) {
+      event.preventDefault();
+      onNavigatePath(path);
     }
   };
 
   return (
-    <section id="services" className={KEXORA_THEME.classes.sectionWhite}>
-      <div className={KEXORA_THEME.classes.container}>
-        {/* Clean Modern Section Header */}
+    <section
+      id="services-explorer"
+      className="py-16 sm:py-24 bg-white text-slate-900"
+      data-accent-focus="indigo"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Heading */}
         <BlurKex
           direction="up"
-          blurPx={14}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6"
+          blurPx={12}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200/80"
         >
           <div className="max-w-2xl">
-            <div className={KEXORA_THEME.classes.kicker}>
-              What We Do · 3-Tier Studio Packages (Basic, Standard &amp; Premium)
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-700 mb-2.5">
+              Complete 24-Service Capabilities Catalog
             </div>
             <h2
-              className={KEXORA_THEME.classes.heading2}
+              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-[Outfit]"
               style={{ textWrap: 'balance' }}
             >
-              Everything You Need to Build &amp; Grow — With 3 Tiers for Every Budget
+              Choose a Service to Explore Deliverables &amp; Packages
             </h2>
-            <p className={`${KEXORA_THEME.classes.subtitle} mt-3`}>
-              Switch between <strong>Basic</strong> (Sabse Sasta), <strong>Standard</strong> (Middle), and <strong>Premium</strong> (Max) on any capability below to inspect deliverables and request an instant quotation.
+            <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+              Every service opens a dedicated guide with what is included,
+              delivery timelines, FAQs, and side-by-side Basic, Standard, and
+              Premium packages.
             </p>
           </div>
 
-          {onViewAllPage && (
-            <button
-              type="button"
-              onClick={onViewAllPage}
-              className={KEXORA_THEME.classes.btnSecondaryOutline}
-            >
-              <span>Explore All Services</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
+          {/* Search Pill */}
+          <div className="w-full lg:w-80 shrink-0">
+            <label htmlFor="services-catalog-search" className="sr-only">
+              Search all 24 Kexora services
+            </label>
+            <div className="relative flex items-center">
+              <Search className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" />
+              <input
+                id="services-catalog-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search all 24 services..."
+                className="w-full pl-11 pr-10 py-3 rounded-full bg-slate-50 border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 transition-all"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear service search"
+                  className="absolute right-3 p-1 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
         </BlurKex>
 
-        {/* Box-Free Hairline-Divided 3-Column Service Capabilities with Interactive 3-Tier Switcher */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 mb-16">
-          {SERVICES_DATA.map((service, idx) => {
-            const tiers = getServiceTiers(service.title);
-            const activeTierId = getTierForService(service.id);
-            const activeTier = tiers[activeTierId];
-            const savedInr =
-              activeTier.marketPriceInr - activeTier.kexoraPriceInr;
-
-            return (
-              <BlurKex
-                key={service.id}
-                as="article"
-                direction="up"
-                staggerIndex={idx}
-                blurPx={14}
-                className="group pt-7 border-t border-zinc-200 hover:border-zinc-950 transition-colors flex flex-col justify-between"
+        {/* Unified Segmented Pillar Filter Pills */}
+        <div className="py-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filter services by capability pillar"
+            className="flex flex-wrap items-center gap-2"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activePillar === 'all'}
+              onClick={() => setActivePillar('all')}
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                activePillar === 'all'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+              }`}
+            >
+              <span>All 24 Services</span>
+              <span
+                className={`text-[11px] font-mono tabular-nums ${
+                  activePillar === 'all' ? 'text-slate-300' : 'text-slate-400'
+                }`}
               >
-                <div>
-                  {/* Top Icon & Number Row */}
-                  <div className="flex items-center justify-between gap-4 mb-5">
-                    <div className="w-11 h-11 rounded-full bg-zinc-950 text-white flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-                      {getIcon(service.iconName)}
+                24
+              </span>
+            </button>
+
+            {SERVICE_PILLAR_META.map((pillar) => {
+              const isSelected = activePillar === pillar.id;
+              return (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActivePillar(pillar.id)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                    isSelected
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                  }`}
+                >
+                  <span className={isSelected ? 'text-indigo-300' : 'text-slate-500'}>
+                    {PILLAR_ICONS[pillar.id]}
+                  </span>
+                  <span>{pillar.shortName}</span>
+                  <span
+                    className={`text-[11px] font-mono tabular-nums ${
+                      isSelected ? 'text-slate-300' : 'text-slate-400'
+                    }`}
+                  >
+                    6
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
+            Showing {filteredServices.length} of {SERVICE_CATALOG.length} services
+          </div>
+        </div>
+
+        {/* Active Pillar Context Strip */}
+        {activePillarMeta && (
+          <div className="py-4 border-b border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+            <div>
+              <span className="font-bold text-slate-900">
+                {activePillarMeta.name}:
+              </span>{' '}
+              {activePillarMeta.tagline}
+            </div>
+            <button
+              type="button"
+              onClick={() => setActivePillar('all')}
+              className="text-xs font-bold text-indigo-700 hover:text-slate-900 rounded-full transition-colors self-start sm:self-auto cursor-pointer"
+            >
+              Show all pillars
+            </button>
+          </div>
+        )}
+
+        {/* Open Box-Free 2-Column Hairline-Divided Service Directory */}
+        {filteredServices.length === 0 ? (
+          <div className="py-20 text-center space-y-4 border-b border-slate-200/80">
+            <p className="text-base font-bold text-slate-900 font-[Outfit]">
+              No services matched &ldquo;{searchQuery}&rdquo;
+            </p>
+            <p className="text-sm text-slate-600 max-w-md mx-auto">
+              Try searching for WordPress, Mobile Apps, SEO, Branding, or clear
+              the filter to view all 24 Kexora services.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setActivePillar('all');
+              }}
+              className="px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              Reset Service Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16">
+            {filteredServices.map((service) => (
+              <article
+                key={service.id}
+                className="group py-8 border-b border-slate-200/80 hover:border-slate-900/40 transition-colors flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-3.5">
+                  {/* Top Metadata Hairline Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                      <span className="font-mono text-slate-400 tabular-nums">
+                        {service.index}
+                      </span>
+                      <span aria-hidden="true" className="text-slate-300">
+                        /
+                      </span>
+                      <span className="text-indigo-700/90">
+                        {service.pillarName}
+                      </span>
                     </div>
-                    <span className="text-xs font-mono font-bold text-zinc-400 group-hover:text-zinc-950 transition-colors tabular-nums">
-                      {service.index} / 06 · {activeTier.turnaround}
+
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600 tabular-nums">
+                      <Clock className="w-3 h-3 text-slate-400" />
+                      <span>{service.turnaround}</span>
                     </span>
                   </div>
 
-                  {/* Title */}
-                  <h3 className="text-xl font-extrabold text-zinc-950 font-[Outfit] leading-snug mb-3">
-                    {service.title}
+                  {/* Clickable Service Title */}
+                  <h3 className="text-xl sm:text-[22px] font-extrabold tracking-tight text-slate-900 font-[Outfit] leading-snug">
+                    <a
+                      href={service.path}
+                      onClick={(e) => handleOpenService(e, service.path)}
+                      className="inline-flex items-center gap-2 rounded-full group-hover:text-indigo-700 transition-colors"
+                    >
+                      <span>{service.title}</span>
+                    </a>
                   </h3>
 
-                  {/* 3-Tier Pill Switcher (Basic | Standard | Premium) */}
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-zinc-100 border border-zinc-200/80 mb-4">
-                    {TIER_ORDER.map((tId) => {
-                      const pkg = tiers[tId];
-                      const isCurrent = activeTierId === tId;
-                      return (
-                        <button
-                          key={tId}
-                          type="button"
-                          onClick={() => setTierForService(service.id, tId)}
-                          className={`py-2 px-2 rounded-full text-center transition-all cursor-pointer ${
-                            isCurrent
-                              ? 'bg-zinc-950 text-white shadow-xs font-extrabold'
-                              : 'text-zinc-600 hover:text-zinc-950'
-                          }`}
-                        >
-                          <div className="text-[11px] font-bold leading-none">
-                            {pkg.tierLabel}
-                          </div>
-                          <div className="text-[11px] price-num font-extrabold mt-1">
-                            <span className="currency-symbol">₹</span>
-                            {pkg.kexoraPriceInr.toLocaleString('en-IN')}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Active Tier Price Hairline Readout */}
-                  <div className="py-3.5 border-y border-zinc-200/80 mb-4 flex items-center justify-between gap-2">
-                    <div>
-                      <div className="text-[11px] font-mono text-zinc-500">
-                        {activeTier.tierLabel} Studio Rate:
-                      </div>
-                      <div className="text-2xl font-black text-zinc-950 price-num">
-                        <span className="currency-symbol">₹</span>
-                        {activeTier.kexoraPriceInr.toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                    <div className="text-right font-mono text-[11px]">
-                      <div className="line-through text-zinc-400 price-num">
-                        Market: <span className="currency-symbol">₹</span>
-                        {activeTier.marketPriceInr.toLocaleString('en-IN')}
-                      </div>
-                      <div className="font-bold text-emerald-700 price-num">
-                        Save <span className="currency-symbol">₹</span>
-                        {savedInr.toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-zinc-600 leading-relaxed mb-4">
-                    {activeTier.subtitle}
+                  {/* Plain-English 2-line Summary */}
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {service.plainSummary}
                   </p>
 
-                  {/* Clean Key Deliverables */}
-                  <ul className="space-y-2 mb-6 text-xs text-zinc-700 pt-4 border-t border-zinc-200/75">
-                    {activeTier.deliverables.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-zinc-950 shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
+                  {/* 4 Scannable Micro-Deliverable Pills */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {service.microDeliverables.map((deliverable) => (
+                      <span
+                        key={deliverable}
+                        className="px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-700"
+                      >
+                        {deliverable}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 </div>
 
-                {/* Card Footer CTA */}
-                <div className="pt-4 border-t border-zinc-200/75 flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-mono text-zinc-500 tabular-nums truncate">
-                    {activeTier.revisions}
-                  </span>
+                {/* Action Pills (ZERO Pricing Shown Here) */}
+                <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={service.path}
+                    onClick={(e) => handleOpenService(e, service.path)}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold transition-colors"
+                  >
+                    <span>View Details &amp; Pricing</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+
                   <button
                     type="button"
-                    onClick={() => {
-                      const quote = buildQuotationForServiceTier(
-                        service.title,
-                        formatTierOptionValue(activeTierId),
-                        'INR'
-                      );
+                    onClick={() =>
                       onSelectService(
-                        `${service.title} — ${activeTier.tierLabel} Tier`,
-                        quote.formattedBrief
-                      );
-                    }}
-                    className="px-4 py-2.5 text-xs font-extrabold text-white bg-zinc-950 hover:bg-zinc-800 rounded-full flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all duration-300 cursor-pointer"
+                        service.title,
+                        `Hi Kexora team, I would like a tailored scope and timeline for ${service.title}.`
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white text-slate-800 border border-slate-200 hover:border-slate-900 hover:text-slate-900 text-xs font-bold transition-colors cursor-pointer"
                   >
-                    <span>Book {activeTier.tierLabel} Quote</span>
+                    <span>Get Quote</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </BlurKex>
-            );
-          })}
-        </div>
-
-        {/* Open Hairline-Divided 4-Pillar Complete Service Directory */}
-        <BlurKex
-          direction="up"
-          blurPx={16}
-          className="pt-12 border-t-2 border-zinc-950"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-8 border-b border-zinc-200">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2">
-                Complete 24-Service Directory · Basic, Standard &amp; Premium
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 font-[Outfit]">
-                All 24 Services With 3-Tier Live Quotations
-              </h3>
-            </div>
-            <p className="text-xs sm:text-sm text-zinc-600 max-w-md">
-              Click any service below to open its Basic, Standard, and Premium quotation inside our Contact Desk.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {KEXORA_SERVICE_PILLARS.map((pillar) => (
-              <div key={pillar.category} className="space-y-4">
-                <h4 className="text-sm font-extrabold text-zinc-950 pb-2.5 border-b border-zinc-200 font-[Outfit]">
-                  {pillar.category}
-                </h4>
-                <ul className="space-y-1.5 text-xs sm:text-sm text-zinc-700">
-                  {pillar.items.map((item) => {
-                    const t = getServiceTiers(item);
-                    return (
-                      <li key={item}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const quote = buildQuotationForServiceTier(
-                              item,
-                              formatTierOptionValue('standard'),
-                              'INR'
-                            );
-                            onSelectService(
-                              `${item} — Standard Tier`,
-                              quote.formattedBrief
-                            );
-                          }}
-                          className="w-full px-3 py-2 -mx-3 rounded-full text-left hover:bg-zinc-100 hover:text-zinc-950 transition-colors flex items-center justify-between gap-2 group cursor-pointer"
-                        >
-                          <span className="leading-snug font-medium">
-                            {item}
-                          </span>
-                          <span className="text-[11px] font-mono text-emerald-700 font-bold shrink-0 price-num">
-                            <span className="currency-symbol">₹</span>
-                            {t.basic.kexoraPriceInr.toLocaleString('en-IN')}+
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              </article>
             ))}
           </div>
-        </BlurKex>
+        )}
       </div>
     </section>
   );

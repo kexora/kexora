@@ -7,11 +7,7 @@ export type ActiveTab =
   | 'news'
   | 'contact';
 
-export type ToolTab =
-  | 'whatsapp-reader'
-  | 'seo-audit'
-  | 'cost-calculator'
-  | 'schema-generator';
+export type ToolTab = string;
 
 export type CurrencyCode = 'INR' | 'USD';
 
@@ -169,6 +165,7 @@ export interface CalculationInput {
   includeBranding: boolean;
   includeCompliance: boolean;
   currency: CurrencyCode;
+  usdToInrRate?: number;
 }
 
 export interface CalculationResult {
